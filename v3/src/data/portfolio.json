@@ -1,0 +1,52 @@
+{
+  "classification": "한국거래소 산업분류(KRICS) 섹터",
+  "source": {
+    "doc": "한국거래소 KRICS 종목 분류(2026-10-26 발표) · 미래에셋증권 「12월 정기변경」(2026-10-27) 표 2·3",
+    "url": "https://securities.miraeasset.com/bbs/download/2148041.pdf?attachmentId=2148041",
+    "checkedAt": "2026-11-04"
+  },
+  "industries": [
+    { "name": "정보기술", "color": "industry-1" },
+    { "name": "모빌리티", "color": "industry-2" },
+    { "name": "미디어·콘텐츠", "color": "industry-3" }
+  ],
+  "stocks": [
+    { "ticker": "005930", "name": "삼성전자", "industry": "정보기술", "hasSummary": true },
+    { "ticker": "000660", "name": "SK하이닉스", "industry": "정보기술", "hasSummary": false },
+    { "ticker": "035420", "name": "NAVER", "industry": "미디어·콘텐츠", "hasSummary": false },
+    { "ticker": "005380", "name": "현대차", "industry": "모빌리티", "hasSummary": false },
+    { "ticker": "035720", "name": "카카오", "industry": "미디어·콘텐츠", "hasSummary": false }
+  ],
+  "other": { "label": "기타", "meaning": "지원하지 않는 종목 · 현금" },
+  "example": [
+    { "ticker": "005930", "weight": 40 },
+    { "ticker": "000660", "weight": 15 },
+    { "ticker": "035420", "weight": 20 },
+    { "ticker": "005380", "weight": 15 }
+  ],
+  "copy": {
+    "brand": "Polaris Navigator",
+    "inputTitle": "보유 종목과\n비중을 넣어 주세요",
+    "inputHint": "지원 종목 5개 중에서 고르고, 내 돈 비중을 %로 적어요.",
+    "otherRow": "기타 (지원하지 않는 종목 · 현금)",
+    "exampleButton": "예제로 보기",
+    "analyzeButton": "분석",
+    "portfolioTitle": "내 포트폴리오",
+    "topLabel": "가장 큰 산업 비중",
+    "topValue": "{industry} · {pct}%",
+    "treemapCaption": "칸 넓이는 내 돈 비중, 색은 산업이에요.",
+    "summaryHint": "삼성전자 칸을 누르면 회사 요약을 볼 수 있어요.",
+    "barsTitle": "산업별 내 돈 비중",
+    "noSummary": "이 종목은 회사 요약이 아직 없어요.",
+    "sourceLink": "산업 분류 출처 보기",
+    "backToPortfolio": "포트폴리오로",
+    "errors": {
+      "empty": "종목을 하나 이상 골라 주세요.",
+      "notNumber": "{name} 비중을 숫자로 적어 주세요.",
+      "negative": "{name} 비중은 음수일 수 없어요.",
+      "zero": "{name} 비중을 0보다 크게 적어 주세요.",
+      "duplicate": "같은 종목이 두 번 들어갔어요: {name}",
+      "over": "합계가 {sum}%예요. 100%를 넘을 수 없어요."
+    }
+  }
+}
