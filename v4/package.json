@@ -1,0 +1,26 @@
+{
+  "name": "polaris-navigator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node scripts/check-data.mjs",
+    "test": "node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs",
+    "prebuild": "node scripts/check-data.mjs && node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pretendard": "1.3.9",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.0",
+    "vite": "^7.0.0"
+  }
+}

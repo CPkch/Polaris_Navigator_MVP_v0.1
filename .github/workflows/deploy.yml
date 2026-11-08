@@ -1,5 +1,5 @@
-# main에 푸시하면 v1·v2·v3를 빌드해 GitHub Pages에 올린다.
-# 주소: <pages>/v1/, <pages>/v2/, <pages>/v3/ — 루트는 v3로 보낸다.
+# main에 푸시하면 v1·v2·v3·v4를 빌드해 GitHub Pages에 올린다.
+# 주소: <pages>/v1/, <pages>/v2/, <pages>/v3/, <pages>/v4/ — 루트는 v3로 보낸다.
 # 저장소 Settings → Pages → Source가 "GitHub Actions"여야 한다.
 name: Deploy to GitHub Pages
 
@@ -31,6 +31,7 @@ jobs:
             v1/package-lock.json
             v2/package-lock.json
             v3/package-lock.json
+            v4/package-lock.json
 
       - name: Build v1
         working-directory: v1
@@ -44,12 +45,17 @@ jobs:
         working-directory: v3
         run: npm ci && npm run build
 
+      - name: Build v4
+        working-directory: v4
+        run: npm ci && npm run build
+
       - name: Assemble site
         run: |
           mkdir site
           cp -r v1/dist site/v1
           cp -r v2/dist site/v2
           cp -r v3/dist site/v3
+          cp -r v4/dist site/v4
           cat > site/index.html <<'EOF'
           <!doctype html>
           <html lang="ko">
@@ -59,7 +65,7 @@ jobs:
               <title>Polaris Navigator</title>
             </head>
             <body>
-              <a href="./v3/">Polaris Navigator v3</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
+              <a href="./v3/">Polaris Navigator v3</a> · <a href="./v4/">v4</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
             </body>
           </html>
           EOF

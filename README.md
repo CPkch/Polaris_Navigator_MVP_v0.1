@@ -4,6 +4,7 @@
 
 | 폴더 | 내용 |
 |---|---|
+| `v4/` | v3를 고친 판(2026-11-06). 흐름은 마스터 v7 21쪽 기준으로 입력 → 포트폴리오 → 삼성전자 요약(디오라마 · 대화창 · 선택 퀴즈) → 출처, Sprint 2 범위까지 구현(대화창은 LLM 없이 검수 문장으로 답함). 디자인은 v2(피그마 민트 시안) 틀에 그라데이션 그래프 · Pretendard 글꼴. 결정 기록은 `v4/DECISIONS.md` |
 | `v3/` | **Sprint 1 판.** 입력 → 포트폴리오(트리맵 + 가장 큰 산업 한 줄 + 산업 막대) → 삼성전자 요약 → 출처. 뼈대와 디자인은 v2 그대로. 결정 기록은 `v3/DECISIONS.md` |
 | `v2/` | 옛 범위(삼성전자 하나를 질문으로 이해하기). Screens v1 웜그레이 디자인, S1~S5 사진 흐름(시연용 흉내) 포함. 비교용으로 남김 |
 | `v1/` | 옛 범위, A안 목록형(피그마 파일 1, v4 페이지). 비교용으로 남김 |
@@ -33,6 +34,7 @@ npm run dev
 
 `main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 v1 · v2 · v3를 빌드해 GitHub Pages에 올린다.
 
+- v4: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v4/
 - v3: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v3/ (루트 주소도 여기로 이동)
 - v2: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v2/
 - v1: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v1/
