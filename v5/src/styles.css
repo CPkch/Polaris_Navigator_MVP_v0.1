@@ -1,0 +1,2253 @@
+/* 토큰 — Figma PN 0.3v 모음(2026-11-16): 잉크 #2C2A26 · 캔버스 #F4F4F5 · 둥근 시트 #FAFAF8 · 노란 클릭 안내 · 푸른빛.
+   글꼴은 Pretendard 유지(Figma는 Noto Sans KR). 작은 흐린 글자와 링크는 대비 4.5를 넘게 한 단계 진하게 쓴다(CLAUDE.md 접근성). */
+:root {
+  --ink: #2c2a26;
+  --ink-2: #43413e; /* 어두운 카드 안 상자 */
+  --canvas: #f4f4f5;
+  --sheet: #fafaf8;
+  --card: #ffffff;
+  --subtle: #f7f7f8;
+  --field: #efeff0;
+  --warm: #f0ede8;
+  --line: #d1d1d6;
+  --line-soft: #e4e4e7;
+  --hair: #efeff0;
+  --text: #2c2a26;
+  --text-2: #66666b; /* --field · --warm 위에서도 대비 4.5 이상(4.97 · 4.84) */
+  --text-3: #9a9aa0; /* 자리 표시 · 비활성 전용 */
+  --on-dark: #ffffff;
+  --on-dark-2: #b8b2ac;
+  --pill-text: #f0ede8;
+  --link: #15803d; /* Figma #1F9D55 → 흰 바탕 대비 4.5 이상 */
+  --mark: rgba(31, 157, 85, 0.18);
+  --chip-on: rgba(31, 157, 85, 0.12);
+  --chip-on-line: rgba(31, 157, 85, 0.45);
+  --chip-on-text: #116b33; /* 초록 칩 바탕 위 대비 5.8 */
+  --hint: #ffe133;
+  --dim: rgba(18, 20, 18, 0.45);
+  --glow: 0 0 0 1px rgba(56, 184, 255, 0.4), 0 0 16px 3px rgba(56, 184, 255, 0.3), 0 0 36px 5px rgba(56, 184, 255, 0.2),
+    0 8px 18px rgba(44, 42, 38, 0.2);
+  --shadow-sheet: 0 -4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 5px 14px rgba(0, 0, 0, 0.12);
+
+  /* 산업 색(포트폴리오 · S5). -a: 그 산업에서 가장 큰 종목 칸, -b: 다음 칸. 순서는 portfolio.json industries 순서 */
+  --industry-1-a: #136f62;
+  --industry-1-b: #1c574d;
+  --industry-2-a: #2b4da5;
+  --industry-2-b: #233f88;
+  --industry-3-a: #8e4c14;
+  --industry-3-b: #723c10;
+  --industry-4-a: #6a3699;
+  --industry-4-b: #552b7b;
+  --industry-none-a: #9a9aa0;
+  --industry-none-b: #9a9aa0;
+
+  /* 삼성전자 갈래 색(S6 ~ S8) */
+  --segment-dx: #2a5bd7;
+  --segment-ds: #0f7b6c;
+  --segment-sdc: #b4590d;
+  --segment-harman: #7b3fb3;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-2xl: 24px;
+  --r-sheet: 28px;
+  --r-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+  line-height: 23px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  text-align: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid #1a8fd6;
+  outline-offset: 2px;
+}
+
+/* 글자 */
+.t-title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.t-heading {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.t-body {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+}
+
+.t-body-strong {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+}
+
+.t-section {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+.t-caption {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+.t-label {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.c-secondary,
+.c-muted {
+  color: var(--text-2);
+}
+
+/* 화면 틀: 위 띠(캔버스) + 아래 둥근 시트. 390 기준, 넓은 창에서는 가운데 430 */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--canvas);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 24px 28px;
+}
+
+.sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--sheet);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--shadow-sheet);
+  padding: 28px 24px max(32px, env(safe-area-inset-bottom, 0px));
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 위 띠: 뒤로 · 브랜드 알약 · 큰 제목 · 부제 */
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.back-btn {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+
+/* 원은 36이지만 누르는 자리는 44 이상(inset은 테두리 안쪽부터 재므로 -6) */
+.back-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.brand-pill {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--pill-text);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.headline {
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+.subtitle {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text);
+}
+
+/* 카드 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 16px;
+}
+
+.dark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: var(--r-2xl);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.dark-card__label {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--on-dark-2);
+}
+
+.dark-card__value {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+.section-link {
+  position: relative;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+/* 작은 글자 링크도 누르는 자리는 44 이상 */
+.section-link::after,
+.small-link::after {
+  content: '';
+  position: absolute;
+  inset: -14px -12px;
+}
+
+/* 버튼 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 53px;
+  padding: 15px 20px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-dark);
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.btn--outline {
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.text-btn {
+  align-self: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.small-link {
+  position: relative;
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--link);
+}
+
+/* 다음 단계 표시: 푸른빛(노란 안내와 같은 곳에) */
+.glow {
+  box-shadow: var(--glow);
+}
+
+/* 눌렀을 때 반응 */
+.btn:active:not(:disabled),
+.text-btn:active,
+.back-btn:active,
+.option-row:active,
+.chip:active,
+.ask__send:active {
+  transform: scale(0.98);
+}
+
+/* 노란 클릭 안내 — 대상 위 가운데에 12px 걸쳐 붙고, 위아래로 6px 통통 */
+.hinted {
+  position: relative;
+}
+
+.hinted--inline {
+  display: inline-flex;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--hint);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -25px) rotate(-3deg);
+  animation: hint-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes hint-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -22px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(-50%, -28px) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+  }
+}
+
+/* 고지 — 모든 화면 맨 아래 한 번 */
+.disclaimer {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+/* 칩 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 37px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-soft);
+  background: var(--card);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+}
+
+/* 칩은 37이지만 누르는 자리는 45 */
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+
+.chip--on {
+  border-color: var(--chip-on-line);
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+}
+
+/* 옵션 줄(S2 앨범에서 선택 · S10 원문 보기) */
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--subtle);
+  text-align: left;
+}
+
+.option-row__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+}
+
+.option-row__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 글쓰기 칸: 16px 미만이면 아이폰이 입력칸을 누를 때 화면을 확대한다 */
+.field {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 16px;
+  line-height: 24px;
+  resize: none;
+}
+
+.field::placeholder,
+.ask__input::placeholder {
+  color: var(--text-2);
+}
+
+.field:focus,
+.ask__input:focus {
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--ink);
+}
+
+/* 대화 입력창 */
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 7px 7px 7px 18px; /* 테두리까지 56 */
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.ask:focus-within {
+  border-color: var(--ink);
+}
+
+.ask__input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 23px;
+}
+
+.ask__send {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+/* 보내기 원은 40이지만 누르는 자리는 44 */
+.ask__send::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+/* 바닥 시트(S2 · S7) */
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--dim);
+}
+
+.bottom-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 430px;
+  padding: 12px 24px max(32px, env(safe-area-inset-bottom, 0px));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--card);
+  box-shadow: var(--shadow-sheet);
+  transform: translateX(-50%);
+}
+
+.bottom-sheet__handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* ===== 화면별 규칙 (공통 규칙 뒤에 둔다. 같은 세기의 규칙은 뒤쪽이 이긴다) ===== */
+
+/* ----- S1 시작 · S2 사진 시트 ----- */
+/* S1 시작 · S2 사진 시트 — Figma PN 0.3v 2002:671 · 2002:681. 통합할 때 styles.css로 옮긴다. */
+
+/* 시트 위 여백 40: 노란 안내가 카드 위 끝에 걸칠 자리(Figma: 시트 위 끝 y=211 → 카드 y=251) */
+.sheet.start-sheet {
+  padding-top: 40px;
+}
+
+/* 사진 선택 카드: 흰 바탕 · 잉크 테두리 1.5 · 모서리 24 · 푸른빛(.glow). 높이 158(Figma y=251~409) */
+.start-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 32px 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-2xl);
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+}
+
+.start-upload:active {
+  transform: scale(0.98);
+}
+
+.start-upload__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.start-upload__label {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+/* 직접 입력 · 준비중: 누를 수 없음(aria-disabled). 고지 문구 위 가운데(Figma 중심 y≈712) */
+.start-manual {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 28px;
+  cursor: default;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.start-manual__soon {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--warm);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+/* S2 바닥 시트: Figma는 위 모서리 24(공용 시트는 28) */
+.bottom-sheet.start-pick {
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+}
+
+.start-pick__head {
+  position: relative;
+}
+
+/* 열릴 때 화면 읽기용으로만 초점을 받는 제목이라 테두리를 그리지 않는다(누르는 자리가 아님) */
+.start-pick__title:focus {
+  outline: none;
+}
+
+/* 노란 안내: 제목 줄 오른쪽 끝에서 아래 "앨범에서 선택"을 가리킨다(Figma 2002:681).
+   .hint의 통통 애니메이션이 transform을 쓰므로, 오른쪽 맞춤은 따로 translate 속성으로 반 칸 더 민다(라벨 오른쪽 끝 = 줄 오른쪽 끝). */
+.hint.start-pick__hint {
+  left: 100%;
+  top: 15px; /* Figma(x=240에서 잼): 라벨 위 끝이 제목 글자 위 끝보다 11, 앨범 줄 위 끝보다 48 위 */
+  translate: -50% 0;
+}
+
+/* 앨범에서 선택: 제목 한 줄, 높이 68 = 위아래 14 + 아이콘 원 40(Figma y=701~769). 원과 글자 사이는 공용 14 그대로(Figma 글자 x=94).
+   오른쪽 여백 14: 꺾쇠가 Figma처럼 x=339~345에 온다 */
+.option-row.start-pick__album {
+  min-height: 68px;
+  padding-right: 14px;
+}
+
+/* Figma 2002:681의 앨범 줄 푸른빛은 맑은 하늘색 번짐뿐이다(S1 카드와 달리 아래 회색 그림자가 없다).
+   --glow-halo(푸른 번짐만)가 :root에 생기면 그것을 쓰고, 그 전까지는 공용 --glow 그대로 */
+.option-row.start-pick__album.glow {
+  box-shadow: var(--glow-halo, var(--glow));
+}
+
+/* 취소: 글자 줄은 22(Figma)지만 누르는 자리는 44 — 위아래 11을 바깥 여백과 겹쳐 쓴다 */
+.text-btn.start-pick__cancel {
+  margin: -11px 0;
+  padding: 11px 16px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* ----- S2c 올린 사진 · S3 읽는 중 ----- */
+/* photo — S2c 올린 사진 · S3 읽는 중(Figma PN 0.3v 모음). 통합할 때 styles.css로 옮긴다. */
+
+/* 올린 사진(예시) 그림: 흰 카드(모서리 24, 안쪽 12) 안에 증권 앱 보유 종목 화면(테두리 1, 모서리 16, 안쪽 16, 줄 간격 12) */
+.photo-shot {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-2xl);
+  background: var(--card);
+}
+
+.photo-shot__screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--text);
+}
+
+.photo-shot__head,
+.photo-shot__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.photo-shot__title {
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+/* 이름표: --text-2는 --field 위에서 대비 4.41이라 잉크 쪽으로 조금 진하게 섞는다(4.88). color-mix를 못 읽는 브라우저는 잉크 */
+.photo-shot__tag {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+  color: color-mix(in srgb, var(--text-2) 90%, var(--text));
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+}
+
+.photo-shot__total-label,
+.photo-shot__weight {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.photo-shot__total-label {
+  line-height: 15px;
+}
+
+/* 비중 줄은 Figma처럼 종목 이름에서 2px 더 띄운다. 줄 높이(이름 17 + 비중 14 = 31)는 그대로 두고 글자만 내린다 */
+.photo-shot__weight {
+  position: relative;
+  top: 2px;
+  line-height: 14px;
+}
+
+.photo-shot__total-value {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.photo-shot__rule {
+  height: 1px;
+  background: var(--hair);
+}
+
+.photo-shot__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.photo-shot__holding {
+  min-width: 0;
+}
+
+.photo-shot__name,
+.photo-shot__amount {
+  font-size: 14px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.photo-shot__amount {
+  flex: none;
+}
+
+/* S2c: 노란 안내가 카드에 걸리지 않게 버튼을 더 띄운다(Figma 카드 → 버튼 44 = 시트 간격 16 + 28) */
+.photo-cta {
+  margin-top: 28px;
+}
+
+/* 글자 버튼은 누르는 자리 44를 지키되 글자는 Figma처럼 버튼 아래 18에서 시작한다(시트 간격 16 - 14 + 안쪽 12 = 버튼 아래 14에 글자 줄) */
+.photo-other {
+  margin-top: -14px;
+}
+
+/* S3 읽는 중 막대: 카드 아래 16, 높이 6, 바탕 --field 위에 잉크가 2.4초 동안 0 → 100%로 찬다.
+   움직임 줄이기 설정이면 미끄러지지 않고 Reading.tsx가 적는 너비(10%씩, aria-valuenow와 같은 값)로 끊어서 찬다.
+   움직임이 있으면 애니메이션이 그 너비를 덮어쓴다. */
+.photo-progress {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--field);
+}
+
+.photo-progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  animation: photo-fill 2.4s linear both;
+}
+
+@keyframes photo-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-progress__bar {
+    animation: none;
+  }
+}
+
+/* ----- S4 읽은 종목 ----- */
+/* read — S4 읽은 종목(Figma PN 0.3v 모음). 통합할 때 styles.css로 옮긴다. */
+
+/* 카드 목록: 카드 사이 8. 아래 28은 버튼 위 노란 안내 자리(시트 간격 16과 합쳐 44, Figma 그대로) */
+.read-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+/* 종목 카드 342×167: 흰 바탕 · 테두리 1 · 모서리 20.
+   안쪽 여백은 테두리를 넣어 위 · 오른쪽 · 아래 11, 왼쪽 15(Figma 픽셀 그대로: 칸이 왼쪽 15, 오른쪽 11에서 끝난다) */
+.read-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+
+/* 첫 줄: 이름 칸 + 지우기(사이 10) */
+.read-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 칸 모양: 회색 바탕 · 모서리 10 · 높이 43 · 좌우 12. 보여 주기만 한다(입력칸이 아니다) */
+.read-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--field);
+}
+
+.read-name {
+  flex: 1 1 0;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* 지우기: 자리 36 + 휴지통 20(Figma: 잉크색, 획 16×15), 누르는 자리 44. 목업이라 동작 없이 꺼 둔다 */
+.read-remove {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+}
+
+.read-remove::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.read-remove:disabled {
+  cursor: default;
+}
+
+/* Figma S4: 휴지통 가운데가 자리 가운데(x=337)보다 1 오른쪽(x=338)이다 */
+.read-remove svg {
+  translate: 1px 0;
+}
+
+/* 둘째 줄: 수량 · 비중 반반(사이 10), 셋째 줄: 평가금액 한 칸 */
+.read-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin: 0;
+}
+
+.read-fact--wide {
+  grid-column: 1 / -1;
+}
+
+/* 칸(--field) 위 작은 회색 글자(이름표 · 단위). Figma는 --text-3(대비 2.4)이라
+   한 단계 진한 --text-2를 쓴다(--field 위 대비 4.97, CLAUDE.md 접근성: 글자 대비 4.5 이상) */
+.read-fact__label {
+  flex: none;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* 값은 오른쪽 끝에, 단위는 값 바로 뒤(사이 4) */
+.read-fact__value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.read-fact__unit {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+/* 노란 안내: Figma S4는 안내(높이 34) 가운데가 버튼 윗변보다 4.5 위다(공용 자리는 8.5 위). 4 내려 맞춘다.
+   통통 움직임은 공용 .hint 그대로(transform) */
+.read-screen .hint {
+  top: 4px;
+}
+
+/* 버튼과 고지 사이 56(시트 간격 16 + 24 + 16, Figma 그대로). 화면이 남으면 남는 자리를 채운다 */
+.read-spacer {
+  flex: 1 1 0;
+  min-height: 24px;
+}
+
+/* ----- S5 오버뷰 ----- */
+/* S5 오버뷰 · 홈 (Figma PN 0.3v S5). 통합할 때 styles.css로 옮긴다. */
+
+/* 시트: 덩어리 사이 24(Figma), 고지는 맨 아래 */
+.ov-sheet {
+  gap: 24px;
+}
+
+.ov-sheet > .disclaimer {
+  margin-top: auto;
+}
+
+.ov-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 노란 클릭 안내가 제목에 닿지 않게 제목과 판 사이를 띄운다(Figma 30) */
+.ov-section--board {
+  gap: 30px;
+}
+
+/* 1) 산업 상자 트리맵 — 검정 카드 안 318×220(390 폭 기준). 자리는 src/overview.ts가 계산한 % */
+.ov-map-card {
+  padding: 20px 12px 12px;
+  border-radius: var(--r-2xl);
+  background: var(--ink);
+}
+
+.ov-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.ov-box {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--ink-2);
+}
+
+/* 산업 이름 줄(높이 13 · 글자 11) — overview.ts LABEL_H · LABEL_INSET과 맞춘다 */
+.ov-box__label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.ov-box__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--on-dark-2);
+}
+
+.ov-box__pct {
+  flex: none;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+
+/* 종목 칸: 산업에서 가장 큰 종목 --c1, 나머지 --c2.
+   글자 배치(large · medium · row · stack · small)의 크기 · 줄 높이 · 여백은 overview.ts TEXT_SPECS와 맞춘다.
+   어림이 빗나가도 글자는 칸 밖으로 나가지 않는다(넘치면 잘리고 이름은 말줄임). */
+.ov-tile {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--c2);
+  color: var(--on-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ov-tile--lead {
+  background: var(--c1);
+}
+
+.ov-tile__name,
+.ov-tile__share {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-tile__share {
+  flex: none;
+}
+
+/* 두 줄: 이름 위 · 비중 아래 */
+.ov-tile--large,
+.ov-tile--medium,
+.ov-tile--stack {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.ov-tile--large,
+.ov-tile--medium {
+  padding: 10px 10px 8px;
+}
+
+.ov-tile--large .ov-tile__name {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ov-tile--large .ov-tile__share {
+  font-size: 26px;
+  line-height: 30px;
+}
+
+.ov-tile--medium .ov-tile__name {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.ov-tile--medium .ov-tile__share {
+  font-size: 22px;
+  line-height: 26px;
+}
+
+.ov-tile--stack {
+  padding: 7px 8px 6px;
+}
+
+/* 한 줄: 이름 왼쪽 · 비중 오른쪽 */
+.ov-tile--row,
+.ov-tile--small {
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.ov-tile--row {
+  gap: 8px;
+}
+
+.ov-tile--row .ov-tile__name {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.ov-tile--row .ov-tile__share {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ov-tile--small {
+  gap: 6px;
+}
+
+.ov-tile--stack .ov-tile__name,
+.ov-tile--small .ov-tile__name {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ov-tile--stack .ov-tile__share,
+.ov-tile--small .ov-tile__share {
+  font-size: 13px;
+  line-height: 17px;
+}
+
+/* 2) 산업별 비중 — 흰 카드, 줄 47 + 사이 머리카락 선 */
+.ov-industries {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+
+.ov-industry {
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 47px;
+}
+
+.ov-industry + .ov-industry {
+  border-top: 1px solid var(--hair);
+}
+
+.ov-industry__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--c1);
+}
+
+.ov-industry__name,
+.ov-industry__stocks {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Figma S5: 산업 이름은 14 굵게(오른쪽 비중 15 굵게와 같은 무게) */
+.ov-industry__name {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.ov-industry__stocks {
+  flex: 1 1 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-2);
+}
+
+.ov-industry__pct {
+  flex: none;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+/* "수정": 작은 글자라도 누르는 자리는 44 이상 */
+.section-link.ov-edit::after {
+  inset: -13px -12px;
+}
+
+/* 3) 내 회사들 판 — 회사 하나 = 구역 하나(164×124), 비중 큰 순 2열.
+   요약이 있는 회사만 디오라마 그림이 있고 누를 수 있다. 나머지는 빈 구역 + 이름표.
+   Figma S5: 줄마다 흰 바탕(구역 사이 14도 흰색), 줄 사이 14는 캔버스색 띠, 판의 바깥 네 모서리만 둥글다.
+   칸 사이 14는 gap 대신 칸 안쪽 여백 7 + 7로 만든다(흰 바탕이 칸 사이까지 이어지게). 구역 폭은 그대로 164. */
+.ov-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+}
+
+.ov-board > li {
+  background: var(--card);
+}
+
+.ov-board > li:nth-child(odd) {
+  padding-right: 7px;
+}
+
+.ov-board > li:nth-child(even) {
+  padding-left: 7px;
+}
+
+/* 판의 바깥 모서리: 흰 바탕을 구역과 같은 반지름으로 깎는다(안쪽 모서리는 각진 흰 바탕이 구역 둘레로 보인다) */
+.ov-board > li:first-child {
+  border-top-left-radius: var(--r-lg);
+}
+
+.ov-board > li:nth-child(2) {
+  border-top-right-radius: var(--r-lg);
+}
+
+.ov-board > li:nth-last-child(-n + 2):nth-child(odd) {
+  border-bottom-left-radius: var(--r-lg);
+}
+
+.ov-board > li:last-child:nth-child(even) {
+  border-bottom-right-radius: var(--r-lg);
+}
+
+/* 홀수 개면 마지막 줄 오른쪽 칸이 빈다. 빈 칸에 판 바탕(--canvas)이 비치면 빈 구역처럼 보이므로
+   마지막 구역이 줄 전체를 차지해 흰 바탕을 오른쪽 끝까지 잇고, 오른쪽 여백(줄 폭의 반 + 7)으로 구역 폭은 다른 칸과 같게(164) 둔다 */
+.ov-board > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  padding-right: calc(50% + 7px);
+  border-bottom-right-radius: var(--r-lg);
+}
+
+/* 회사가 하나면 그 한 줄이 판 전체: 네 모서리를 모두 깎는다 */
+.ov-board > li:only-child {
+  border-radius: var(--r-lg);
+}
+
+.ov-district {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  aspect-ratio: 164 / 124;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  /* 빈 구역 Figma #E9E9EC: 맞는 토큰이 없어 --field와 --line-soft를 반씩 섞는다(≈ #EAEAEC). color-mix를 못 읽는 브라우저는 --field */
+  background: var(--field);
+  background: color-mix(in srgb, var(--field), var(--line-soft));
+}
+
+.ov-district--open {
+  background: var(--segment-ds);
+}
+
+.ov-district--open:active {
+  transform: scale(0.98);
+}
+
+.ov-district__img {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  object-fit: cover;
+  border-radius: var(--r-md);
+}
+
+.ov-district__tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px; /* 이름표 높이 24(Figma) */
+  font-weight: 500;
+}
+
+.ov-district__tag--open {
+  padding-right: 8px;
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.ov-district__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-district__check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background: var(--link);
+  color: var(--on-dark);
+}
+
+.ov-district__check svg {
+  stroke-width: 3.5;
+}
+
+/* ----- S6 디오라마 · S7 갈래 ----- */
+/* company — S6 회사 요약 · 디오라마 / S7 갈래 펼침(Figma PN 0.3v 모음). 통합할 때 styles.css로 옮긴다. */
+
+/* 위 띠: 그림이 맨 위를 꽉 채우고(Figma 0~420), 그 아래 캔버스에 큰 제목 · 기준 줄 */
+.co-screen > .top {
+  padding: 0;
+  gap: 0;
+}
+
+.co-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px 18px;
+}
+
+/* 디오라마: 390×420 비율 상자에 그림(cover) + 선 + 점 + 이름표 */
+.co-hero {
+  /* 색은 :root 토큰에서만 만든다(잉크 86%, 흰 글자 78%) */
+  --co-tag-bg: color-mix(in srgb, var(--ink) 86%, transparent);
+  --co-tag-name: color-mix(in srgb, var(--on-dark) 78%, transparent);
+  /* 푸른빛이 반투명 이름표 밑으로 비쳐 보이는 몫(Figma S6). :root에 --glow-color가 생기면 그 색을 쓰고, 없으면 비치지 않는다 */
+  --co-tag-glow-under: var(--glow-color, transparent);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 390 / 420;
+  overflow: hidden;
+  background: var(--warm);
+}
+
+.co-hero__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.co-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--on-dark);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: opacity 0.2s;
+}
+
+.co-dot,
+.co-ring {
+  position: absolute;
+  border-radius: var(--r-pill);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* 점: 흰 12 + 갈래 색 테두리 3 */
+.co-dot {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--seg);
+  background: var(--card);
+  transition: opacity 0.2s;
+}
+
+/* S7 고른 점 뒤 고리: 40, 갈래 색 28% */
+.co-ring {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--seg);
+}
+
+.co-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+  opacity: 0.28;
+}
+
+/* 이름표 한 줄: 그림 폭 전체에 걸친 띠. 앞 빈칸(::before, 기본 --x)은 줄어들 수 있고 이름표와 뒤 여백 8(::after)은
+   그대로라, 이름표가 오른쪽 끝을 넘을 만큼 좁은 폰에서는 이름표가 안쪽으로 밀린다. 띠는 누름을 통과시킨다 */
+.co-tag-row {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.co-tag-row::before {
+  content: '';
+  flex: 0 1 var(--x);
+  min-width: 0;
+}
+
+.co-tag-row::after {
+  content: '';
+  flex: none;
+  width: 8px;
+}
+
+/* 이름표(누르면 그 갈래 S7) */
+.co-tag {
+  position: relative;
+  flex: none;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 10px;
+  border-radius: var(--r-md);
+  background: var(--co-tag-bg);
+  color: var(--on-dark);
+  white-space: nowrap;
+  text-align: left;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
+}
+
+.co-tag:active {
+  transform: scale(0.98);
+}
+
+/* 푸른빛을 받은 이름표(S6 반도체): Figma처럼 바깥 빛이 반투명 바탕 밑으로도 비쳐 푸르스름한 짙은 회색이 된다 */
+.co-tag.glow {
+  background: linear-gradient(var(--co-tag-bg), var(--co-tag-bg)), var(--co-tag-glow-under);
+}
+
+.co-tag__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+}
+
+.co-tag__text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 글자 크기는 공용 글자 클래스(이름 t-label 12/17, 비중 t-body-strong 15/23)에서 온다 */
+.co-tag__name {
+  color: var(--co-tag-name);
+}
+
+.co-tag__check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+  color: var(--on-dark);
+}
+
+.co-tag__check svg {
+  stroke-width: 3.5;
+}
+
+/* 노란 안내는 이름표 윗변에 걸친다(Figma S6: 노란 칸 가운데가 이름표 윗변보다 9 위, 이름 글자 바로 위까지) */
+.hint.co-tag__hint {
+  top: -1px;
+}
+
+/* S7: 고른 이름표는 흰 바탕, 나머지 이름표 · 점은 흐리게, 선은 반쯤 */
+.co-tag--on {
+  background: var(--card);
+}
+
+.co-tag--on .co-tag__name {
+  color: var(--text-2);
+}
+
+.co-tag--on .co-tag__share {
+  color: var(--text);
+}
+
+/* 흐린 이름표도 누를 수 있는 버튼이라 글자 대비 4.5를 지킨다. 이름표 전체를 반투명하게 하면 그림이 비쳐 대비가 1.5까지
+   떨어지므로, 바탕을 그림이 비치지 않는 --ink-2로 막고 글자만 --on-dark-2(대비 4.8)로 낮춘다. 갈래 색 점만 흐리게 한다 */
+.co-tag--dim {
+  background: var(--ink-2);
+}
+
+.co-tag--dim .co-tag__name,
+.co-tag--dim .co-tag__share {
+  color: var(--on-dark-2);
+}
+
+.co-tag--dim .co-tag__dot,
+.co-dot--dim {
+  opacity: 0.42;
+}
+
+@media (hover: hover) {
+  .co-tag--dim:hover .co-tag__name,
+  .co-tag--dim:hover .co-tag__share {
+    color: var(--on-dark);
+  }
+}
+
+.co-hero--open .co-lines {
+  opacity: 0.55;
+}
+
+/* 뒤로: 그림 위 왼쪽 위(다른 화면의 뒤로와 같은 자리) */
+.co-back {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  top: max(20px, env(safe-area-inset-top, 0px));
+}
+
+/* 그림 위 뒤로 원은 Figma S6 · S7에서 40(다른 화면은 36), 꺾쇠도 그만큼 커서 20.
+   누르는 자리는 공용 ::after(테두리 1.5 안쪽에서 -4)로 45 */
+.co-back .back-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.co-back .back-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* S6 시트(Figma y 569~844): 이름 · 한 줄 답 · DART 링크 → 기업 분석 → 고지 */
+.sheet.co-sheet {
+  gap: 0;
+  padding: 24px 24px max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Figma S6: 이름 → 12 → 한 줄 답 → 8 → DART 링크 → (남는 자리) → 기업 분석(위 712) → 20 → 고지 → 24.
+   844 높이에서 남는 자리가 1이 되게 버튼 위 여백을 28로 둔다(29면 한 칸 넘쳐 스크롤이 생긴다) */
+.co-answer {
+  margin-top: 12px;
+}
+
+.co-sheet .small-link {
+  margin-top: 8px;
+}
+
+.co-sheet .btn {
+  margin-top: 28px;
+}
+
+.co-sheet .disclaimer {
+  margin-top: 20px;
+}
+
+/* S7: 아래 둥근 시트 자리는 비워 두고(캔버스), 바닥 시트 높이만큼만 스크롤 자리를 둔다 */
+.sheet.co-under {
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.co-under__space {
+  flex: none;
+}
+
+/* 화면에는 안 보이고 화면 읽기에만 읽히는 제목 */
+.co-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* S7 바닥 시트(Figma 위 453, 모서리 24, 그림자 없음): 손잡이 · 갈래 머리 · 설명 · 출처 · 칩 → 28 → 기업 분석 · 고지, 사이 12.
+   그림(390×420) 아래 33에서 시작해 화면 바닥까지 채운다. Figma 시트는 813에서 끝나 아래 31이 캔버스로 비어 있지만,
+   바닥 시트라 바닥까지 잇고 그 자리는 시트 안 아래 여백이 된다. 내용이 더 길면(키 작은 폰) 내용 높이만큼 올라와
+   그림 아래쪽을 덮고, 위 띠 아래 자리(co-under__space)만큼 스크롤해 가린 이름표를 본다. */
+.bottom-sheet.co-seg {
+  gap: 12px;
+  min-height: calc(100dvh - min(100vw, 430px) * 420 / 390 - 33px);
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+  box-shadow: none;
+  animation: co-sheet-in 0.24s ease-out;
+}
+
+@keyframes co-sheet-in {
+  from {
+    transform: translate(-50%, 100%);
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}
+
+.co-seg__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.co-seg__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+}
+
+.co-seg__name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.co-seg__share {
+  flex: none;
+}
+
+/* 갈래 칩(Figma: 높이 31, 옅은 회색 바탕, 고른 칩은 테두리 없이 초록 바탕). 글자 12/17은 안쪽 span의 t-label.
+   두 줄로 접혀도 줄마다 44를 따로 누를 수 있게 줄 간격을 31 + 13 = 44로 둔다(Figma 줄 사이 8 → 13) */
+.co-chips {
+  row-gap: 13px;
+  margin-top: 3px;
+}
+
+.co-chips .chip {
+  position: relative;
+  min-height: 31px;
+  padding: 6px 13px;
+  background: var(--subtle);
+}
+
+.co-chips .chip--on {
+  border-color: transparent;
+  background: var(--chip-on);
+}
+
+/* ::after는 테두리 안쪽(padding box) 기준이라 테두리 1을 빼고 잡는다: 위 4 + 31 + 아래 9 = 44.
+   위는 4만 늘려 출처 링크 자리를 남기고, 아래 9는 다음 줄 위 4와 줄 사이 13에서 딱 맞닿는다(겹치지 않는다) */
+.co-chips .chip::after {
+  content: '';
+  position: absolute;
+  inset: -5px -4px -10px;
+}
+
+/* 출처 링크(17): 설명 문장과 16, 칩과 15(시트 사이 12 + 3) 떨어뜨려 설명 글자와도 칩과도 겹치지 않고
+   누르는 자리 44를 채운다: 위 16(설명 문장 아랫변까지) + 17 + 아래 11(칩 누르는 자리 4 앞까지) */
+.co-seg .small-link {
+  margin-top: 4px;
+}
+
+.co-seg .small-link::after {
+  inset: -16px -12px -11px;
+}
+
+/* 칩 → 기업 분석 28(시트 사이 12 + 16). 노란 안내는 Figma S7처럼 버튼 윗변에 더 깊이 걸친다(가운데가 윗변보다 4 위) */
+.co-seg .hinted {
+  margin-top: 16px;
+}
+
+.co-seg .hinted > .hint {
+  top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-lines,
+  .co-dot,
+  .co-tag {
+    transition: none;
+  }
+
+  .bottom-sheet.co-seg {
+    animation: none;
+  }
+}
+
+/* ----- S8 기업 분석 ----- */
+/* analysis — S8 기업 분석 · 짧게 (Figma PN 0.3v 모음 S8). 통합할 때 styles.css로 옮긴다. */
+
+/* 위 띠: 검색 알약(목업 — 입력칸이 아니라 누를 수 없음). 뒤로 원과 같은 높이 36 · 잉크 테두리 1.5 */
+.an-search {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 16px 0 10.5px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--text);
+}
+
+.an-search > svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.an-search__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+}
+
+/* 한 줄 답: 공용 검정 카드(안쪽 20 · 간격 8)에 모서리 20 + Figma처럼 왼쪽 위가 더 어두운 그러데이션(거의 검정 → 잉크).
+   더 어두운 토큰이 없어 잉크를 검정과 섞는다. 바탕색과 그림을 나눠 적어서, color-mix를 못 읽는 브라우저는
+   그림만 빠지고 잉크 단색이 남는다(한 줄 background로 쓰면 var() 때문에 바탕까지 투명해진다) */
+.an-sheet .dark-card {
+  border-radius: var(--r-xl);
+  background-color: var(--ink);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--ink) 45%, black) 0%, var(--ink) 80%);
+}
+
+.an-verdict-source {
+  position: relative;
+  align-self: flex-start;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--on-dark-2);
+}
+
+/* 글자는 19지만 누르는 자리는 45 */
+.an-verdict-source::after {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+/* 어디서 돈을 벌까: 제목 줄과 카드 사이는 시트 간격보다 좁은 10 */
+.an-money {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* "출처"는 두 글자라 공용 누르는 자리(38 × 43)가 44에 못 미친다 → 이 화면에서만 44 × 45로 넓힌다 */
+.an-money .section-link::after {
+  inset: -13px -11px;
+}
+
+/* 흰 카드(선 없음 · 모서리 20). 높이는 Figma처럼 225 = 4 + 막대 자리 26 + 줄 48 × 4 + 3 */
+.an-segs {
+  padding: 4px 16px 3px;
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+
+/* 비중 막대: 높이 8, 칸 사이 2, 칸 너비는 비중에 비례(flex-grow = 비중) */
+.an-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: 14px 0 4px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.an-bar__part {
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--seg);
+}
+
+.an-seg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 갈래 줄: 높이 48, 줄 사이 머리카락 선 */
+.an-seg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  color: var(--text);
+  text-align: left;
+}
+
+.an-seg-list > li:not(:last-child) > .an-seg {
+  border-bottom: 1px solid var(--hair);
+}
+
+.an-seg:active {
+  transform: scale(0.98);
+}
+
+.an-seg__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--seg);
+}
+
+.an-seg__name {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+}
+
+.an-seg__code {
+  flex: none;
+  margin-left: 2px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.an-seg__share {
+  flex: none;
+  margin-left: auto;
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+.an-seg > svg {
+  flex: none;
+}
+
+/* 비즈니스 모델: 흰 카드(모서리 16 · 안쪽 12). 칸 셋(회색 90×99)을 화살표 칸(24)으로 잇는다 */
+.an-bm {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 13px;
+  border-radius: var(--r-lg);
+  background: var(--card);
+}
+
+.an-bm__title {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.an-bm__nodes {
+  display: flex;
+  align-items: stretch;
+  margin: 30px 0 31px;
+}
+
+.an-bm__node {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 99px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  border-radius: var(--r-md);
+  background: var(--subtle);
+  text-align: center;
+}
+
+/* 아이콘 원 28: 갈래 색 14%를 칸 바탕에 얹고, 아이콘은 갈래 색 그대로 */
+.an-bm__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 4px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--seg) 14%, transparent);
+  color: var(--seg);
+}
+
+.an-bm__label {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.an-bm__sub {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 400;
+  color: var(--text-2);
+  white-space: pre-line;
+}
+
+/* 화살표는 꾸밈(글자 아님)이라 Figma처럼 흐린 회색. 아이콘 21(선 굵기 1.75)이 Figma 화살표와 크기 · 굵기가 같다 */
+.an-bm__arrow {
+  flex: none;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+  width: 24px;
+  color: var(--text-3);
+}
+
+/* Figma 화살표는 칸 가운데보다 오른쪽 3 · 아래 3.5에 있다(다음 칸 쪽으로, 이름표 높이에 가깝게) */
+.an-bm__arrow > svg {
+  transform: translate(3px, 3.5px);
+}
+
+.an-bm__flow {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 400;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* 노란 안내 자리: 퀴즈 버튼과 대화창 사이를 Figma처럼 38(시트 간격 16 + 22)로 둔다 */
+.an-ask {
+  margin-top: 22px;
+}
+
+/* 공용 입력칸은 높이 25뿐이라 안내가 가리키는 알약 윗부분을 눌러도 입력칸이 안 잡힌다.
+   알약 안쪽 위아래 여백(7)까지 입력칸으로 덮어 누르는 자리를 54로 한다. 글자 위치 · 알약 높이는 그대로 */
+.an-ask .ask__input {
+  align-self: stretch;
+  margin: -7px 0;
+}
+
+/* ----- S9 대화 ----- */
+/* chat — S9 묻기 · 대화 중(Figma PN 0.3v 모음). 통합할 때 styles.css로 옮긴다. */
+
+/* 대화 줄: 말은 위에서부터 쌓이고, Figma처럼 QUIZ 버튼이 시트 간격(16) 아래에 바로 이어진다.
+   남는 높이는 Chat.tsx의 spacer(고지 위)가 맡는다 */
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* 대화가 비어 있으면 시트 간격만큼 당겨 버튼이 시트 맨 위(28)에서 시작한다. 읽기 프로그램용 대화 영역(role=log)은 남겨 둔다 */
+.chat-thread:empty {
+  margin-bottom: -16px;
+}
+
+/* 새 질문으로 스크롤할 때 화면 맨 위에 붙지 않게 */
+.chat-msg {
+  scroll-margin-top: 16px;
+}
+
+/* S8에서 묻고 넘어오면 새 질문이 초점을 받는다(Thread). 누르는 단추가 아니라 읽기 시작점이라 초점 테두리는 그리지 않는다 */
+.chat-msg:focus {
+  outline: none;
+}
+
+/* 내 질문: 오른쪽 검정 말풍선, 오른쪽 아래 모서리만 4 */
+.chat-msg--user {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+/* 답: 왼쪽 카드(폭 300, 좁은 화면에서는 줄 폭), 왼쪽 위 모서리만 4. 문장과 출처 줄 사이 6 */
+.chat-msg--bot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 300px;
+  padding: 14px 16px;
+  border-radius: 4px 18px 18px 18px;
+  background: var(--card);
+  color: var(--text);
+}
+
+/* 권유 질문에는 답하지 않는다: 따뜻한 회색 카드 */
+.chat-msg--blocked {
+  background: var(--warm);
+}
+
+/* 대화창. QUIZ 버튼과 알약 사이는 Figma처럼 38(시트 간격 16 - 8 + 위 여백 30).
+   노란 안내는 위 여백 30 안에 걸치고, 그 자리를 눌러도 입력칸으로 간다(Chat.tsx). 버튼 바로 아래 8은 비워 둔다(버튼을 빗나간 누름).
+   대화가 길어 알약이 화면 아래로 밀리면 화면 맨 아래(키보드가 열리면 그 위, --kb)에 붙는다. 짧은 대화에서는 제자리라 Figma 그대로.
+   붙었을 때 뒤의 말이 비치지 않게 시트 바탕을 시트 폭 끝까지 깐다. 아래 여백(12, 아이폰은 홈 막대 높이)은 붙었을 때만
+   보이도록 같은 크기의 음수 바깥 여백으로 되돌려, 제자리일 때 고지까지의 간격은 그대로다 */
+.chat-dock {
+  position: sticky;
+  bottom: var(--kb, 0px);
+  margin: -8px -24px min(-12px, calc(-1 * env(safe-area-inset-bottom, 0px)));
+  padding: 30px 24px max(12px, env(safe-area-inset-bottom, 0px));
+  background: var(--sheet);
+}
+
+/* 붙은 대화창(위 여백 30 + 알약 56 + 아래 여백)이 Tab으로 초점 받은 링크 · 버튼을 가리지 않게,
+   이 화면에서는 초점 스크롤이 그 높이(+8)만큼 위에서 멈춘다 */
+html:has(.chat-dock) {
+  scroll-padding-bottom: calc(94px + max(12px, env(safe-area-inset-bottom, 0px)));
+}
+
+/* 공용 입력칸은 높이 25뿐이라 알약 여백을 누르면 입력칸이 안 잡힌다. 알약 안 위아래(7) · 왼쪽(18) 여백까지 입력칸으로 덮어
+   누르는 자리를 54로 한다(S8 .an-ask와 같은 방법). 글자 자리는 그대로(알약 왼쪽 여백 18 + 입력칸 기본 2 = 20) */
+.chat-dock .ask__input {
+  align-self: stretch;
+  margin: -7px 0 -7px -18px;
+  padding-left: 20px;
+}
+
+/* 노란 안내: Figma S9는 안내(높이 34) 가운데가 입력창 위 테두리보다 4.5 위다(공용 자리는 8.5 위). 4 내려 맞춘다.
+   통통 움직임은 공용 .hint 그대로(transform) */
+.chat-dock .hint {
+  top: 4px;
+}
+
+/* ----- S10 출처 ----- */
+/* source — S10 출처 · 한 줄 답 (Figma PN 0.3v 2088:712). 통합할 때 styles.css로 옮긴다. */
+
+/* 확인하는 문장: 검정 카드(.dark-card — 잉크 · 모서리 24 · 간격 8). Figma는 안쪽 16 */
+.src-claim {
+  padding: 16px;
+}
+
+.src-claim__label,
+.src-claim__where {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--on-dark-2);
+}
+
+.src-claim__text {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+
+/* 원문: 흰 카드(.card — 선 1 · 모서리 20 · 안쪽 16) 안에 8 간격으로 쌓는다 */
+.src-original {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.src-original__label {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+/* 형광 앞뒤 원문 · 말줄임. 붙여 넣은 원문의 줄바꿈은 그대로 */
+.src-original__rest {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+  color: var(--text-2);
+  white-space: pre-line;
+}
+
+/* 형광 = 이 문장의 근거 */
+.src-original__mark {
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: var(--mark);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+}
+
+/* 원문 보기 줄(.option-row): 흰 알약 + 잉크 테두리 1.5, 높이 71. 오른쪽 꺾쇠는 Figma처럼 끝에 더 붙인다.
+   Chromium은 1px보다 큰 테두리 두께를 정수 px로 내려(1.5 → 1) 그리므로, 테두리 1 + 안쪽 그림자 0.5로 Figma의 1.5를 맞춘다 */
+.src-dart {
+  min-height: 71px;
+  padding-right: 14px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  box-shadow: inset 0 0 0 0.5px var(--ink);
+  color: var(--text);
+}
+
+/* 큰 버튼 위에 노란 안내가 걸칠 자리. Figma S10: 원문 보기 줄과 버튼 사이 36 = 시트 간격 16 + 20 */
+.src-cta {
+  margin-top: 20px;
+}
+
+/* ----- S11 · S12 한 문장 · S13 다 봤어요 ----- */
+/* S11 · S12 한 문장으로 · S13 다 봤어요 (접두어 sen-). 통합할 때 styles.css로 옮긴다. */
+
+/* 칩(Figma S11 · S12): 바탕 --subtle, 테두리 --line-soft, 글자는 잉크(공용 .chip은 흰 바탕 · 흐린 글자) */
+.sen-chips .chip {
+  background: var(--subtle);
+  color: var(--text);
+}
+
+/* 문장에 들어간 칩: 연한 초록 바탕(시트 위에 비쳐 Figma #E0EFE4와 같아짐) + 잉크 테두리.
+   글자는 Figma 초록(#1F9D55) 대신 대비 4.5를 넘는 진한 초록 */
+.sen-chips .chip--on {
+  border-color: var(--ink);
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+}
+
+/* 보이는 크기는 공용 .chip(높이 37) 그대로 두고, 누르는 자리만 45로 넓힌다.
+   inset은 테두리(1) 안쪽 기준이라 겉으로 4씩 = 칩 사이 간격 8의 절반. 옆 칩 · 아랫줄 칩의 누르는 자리와 겹치지 않는다. */
+.sen-chips .chip::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+/* "반도체" 칩 위 노란 안내: 안내(151)가 칩(64)보다 넓어 기울어진 왼쪽 끝이 옆 칩 글자 바로 위까지 내려온다.
+   Figma S11은 칩에 8 걸치고 옆 칩 글자와 2 떨어져 있다. 1 올려 7 걸치고 2.5 떨어지게 한다
+   (통통 움직이는 가장 낮은 자리에서도 0.5 떨어져 글자를 가리지 않는다. 움직임은 공용 .hint 그대로). */
+.sen-chips .hint {
+  top: -1px;
+}
+
+/* 글쓰기 칸(Figma S11 · S12): 모서리 12, 비었을 때 연한 테두리, 글이 들어가면(또는 누르고 있으면) 잉크 테두리 */
+.sen-field {
+  border-color: var(--line-soft);
+  border-radius: var(--r-md);
+}
+
+.sen-field:not(:placeholder-shown) {
+  border-color: var(--ink);
+}
+
+/* 큰 버튼 위에 노란 안내가 걸칠 자리. Figma S13: 위 칸과 버튼 사이 36 = 시트 간격 16 + 20 */
+.sen-cta {
+  margin-top: 20px;
+}
+
+/* S11 · S12: 입력칸에 쓰는 동안(포커스) 큰 버튼은 키보드 바로 위(--kb)에 붙어 다음 안내가 가려지지 않는다.
+   버튼이 화면 안에 들어오면(데스크톱 · 키보드 없음) 제자리 그대로라 Figma와 같다. */
+.sen-field:focus ~ .sen-cta--kb {
+  position: sticky;
+  bottom: calc(var(--kb, 0px) + 8px);
+  z-index: 1;
+}
+
+/* 건너뛰기: Figma는 버튼 아래 16에 글자(19)를 둔다. 누르는 자리 44를 지키면서 글자 자리를 맞추려고 12 끌어올린다
+   (위 버튼과는 4 떨어져 겹치지 않는다). */
+.sen-skip {
+  margin-top: -12px;
+}
+
+/* S13 내가 쓴 한 문장(공용 .dark-card): Figma 모서리 20 */
+.sen-done .dark-card {
+  border-radius: var(--r-xl);
+}
+
+/* S13 회사 한 줄 요약 카드(틀은 공용 .card: 흰 바탕 · 테두리 1 · 모서리 20 · 안쪽 16). Figma 줄 사이 8 */
+.sen-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 출처 링크: Figma는 13/19 보통 굵기(공용 .small-link는 12/17 · 500) */
+.sen-summary .small-link {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+/* S13 다시 보기 줄: 공용 .option-row 틀(높이 72 · 안쪽 14 16 · 아이콘 칸 40 · 사이 14 · 모서리 16)에
+   흰 바탕, 테두리 없음. 아이콘 칸의 흰 원은 흰 바탕에 묻혀 체크만 보인다(Figma와 같음).
+   Figma는 오른쪽 화살표가 끝에서 14 안쪽이다. */
+.option-row.sen-recap {
+  padding-right: 14px;
+  background: var(--card);
+}
+
+.sen-recap__go {
+  flex: none;
+  display: flex;
+}

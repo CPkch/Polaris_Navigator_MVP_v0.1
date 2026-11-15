@@ -1,0 +1,261 @@
+{
+  "classification": "한국거래소 산업분류(KRICS) 섹터",
+  "source": {
+    "doc": "한국거래소 KRICS 종목 분류(2026-10-26 발표) · 미래에셋증권 「12월 정기변경」(2026-10-27) 표 2·3",
+    "url": "https://securities.miraeasset.com/bbs/download/2148041.pdf?attachmentId=2148041",
+    "checkedAt": "2026-11-04"
+  },
+  "industries": [
+    {
+      "name": "정보기술",
+      "color": "industry-1"
+    },
+    {
+      "name": "모빌리티",
+      "color": "industry-2"
+    },
+    {
+      "name": "미디어·콘텐츠",
+      "color": "industry-3"
+    }
+  ],
+  "stocks": [
+    {
+      "ticker": "005930",
+      "name": "삼성전자",
+      "industry": "정보기술",
+      "hasSummary": true
+    },
+    {
+      "ticker": "000660",
+      "name": "SK하이닉스",
+      "industry": "정보기술",
+      "hasSummary": false
+    },
+    {
+      "ticker": "035420",
+      "name": "NAVER",
+      "industry": "미디어·콘텐츠",
+      "hasSummary": false
+    },
+    {
+      "ticker": "005380",
+      "name": "현대차",
+      "industry": "모빌리티",
+      "hasSummary": false
+    },
+    {
+      "ticker": "035720",
+      "name": "카카오",
+      "industry": "미디어·콘텐츠",
+      "hasSummary": false
+    }
+  ],
+  "other": {
+    "label": "기타",
+    "meaning": "지원하지 않는 종목 · 현금"
+  },
+  "example": [
+    {
+      "ticker": "005930",
+      "weight": 40
+    },
+    {
+      "ticker": "000660",
+      "weight": 15
+    },
+    {
+      "ticker": "035420",
+      "weight": 20
+    },
+    {
+      "ticker": "005380",
+      "weight": 15
+    }
+  ],
+  "photo": {
+    "label": "예시 화면",
+    "date": "2026.10.30",
+    "total": 7000000,
+    "holdings": [
+      {
+        "ticker": "005930",
+        "qty": 12,
+        "weight": 40,
+        "amount": 2800000
+      },
+      {
+        "ticker": "000660",
+        "qty": 2,
+        "weight": 10,
+        "amount": 700000
+      },
+      {
+        "ticker": "005380",
+        "qty": 5,
+        "weight": 20,
+        "amount": 1400000
+      },
+      {
+        "ticker": "035720",
+        "qty": 35,
+        "weight": 30,
+        "amount": 2100000
+      }
+    ]
+  },
+  "copy": {
+    "brand": "Polaris Navigator",
+    "inputTitle": "내 돈이 종목마다\n몇 % 있나요?",
+    "exampleButton": "예제로 보기",
+    "clearButton": "모두 지우기",
+    "analyzeButton": "어디에 쏠렸는지 보기",
+    "portfolioTitle": "내 포트폴리오",
+    "topLabel": "가장 큰 산업 비중",
+    "topValue": "{industry} · {pct}%",
+    "summaryButton": "{name}는 뭘로 돈 벌까",
+    "barsTitle": "산업별 내 돈 비중",
+    "noSummary": "회사 요약은 아직 없어요.",
+    "classSourceLink": "산업 분류 출처 보기",
+    "sourceLink": "출처 보기",
+    "chat": {
+      "send": "보내기",
+      "sourcePrefix": "출처",
+      "openOriginal": "원문 보기",
+      "threadLabel": "대화"
+    },
+    "diorama": {
+      "alt": "{name} 디오라마 그림"
+    },
+    "editButton": "비중 고치기",
+    "quiz": {
+      "entry": "QUIZ · 방금 본 비중 맞혀 보기",
+      "guessTitle": "어디서 얼마나 벌까?",
+      "guessSub": "매출을 100으로 나눠 보세요.",
+      "remaining": "아직 {n} 남았어요",
+      "exact": "100을 다 나눴어요",
+      "reveal": "정답지 보기",
+      "keyTitle": "정답지",
+      "myAnswer": "내 답",
+      "next": "다음",
+      "sentenceTitle": "한 문장으로 설명해 보세요",
+      "sentencePlaceholder": "{name}는 …",
+      "sentenceDone": "다 썼어요",
+      "sentenceSkip": "건너뛰기",
+      "doneTitle": "다 봤어요",
+      "mineLabel": "내가 쓴 한 문장",
+      "summaryLabel": "회사 한 줄 요약",
+      "hint": "비슷하면 잘 읽은 거예요. 다르면 요약 화면을 다시 봐요.",
+      "finish": "요약으로 돌아가기"
+    },
+    "x1": {
+      "title": "이 문장은 어디서 왔나",
+      "sentenceLabel": "확인하는 문장",
+      "originalLabel": "원문",
+      "pending": "… (원문 전체는 확인 중)",
+      "highlightCaption": "형광 = 이 문장의 근거",
+      "openOriginal": "원문 보기"
+    },
+    "errors": {
+      "empty": "종목을 하나 이상 골라 주세요.",
+      "notNumber": "{name} 비중을 숫자로 적어 주세요.",
+      "negative": "{name} 비중은 음수일 수 없어요.",
+      "zero": "{name} 비중을 0보다 크게 적어 주세요.",
+      "duplicate": "같은 종목이 두 번 들어갔어요: {name}",
+      "over": "합계가 {sum}%예요. 100%를 넘을 수 없어요."
+    },
+    "flow": {
+      "hint": "여기를 클릭해 주세요",
+      "back": "뒤로",
+      "start": {
+        "title": "보유 종목 사진을\n올려주세요",
+        "pick": "사진 선택",
+        "manual": "직접 포트폴리오 입력하기",
+        "soon": "준비중"
+      },
+      "pick": {
+        "title": "사진 올리기",
+        "album": "앨범에서 선택",
+        "albumSub": "미리 캡처해 둔 화면을 골라요",
+        "cancel": "취소"
+      },
+      "photo": {
+        "title": "사진을\n올렸어요",
+        "read": "이 사진으로 읽기",
+        "other": "다른 사진 고르기",
+        "cardTitle": "보유 종목",
+        "total": "총 평가금액",
+        "weight": "비중 {pct}%",
+        "won": "{amount}원"
+      },
+      "reading": {
+        "title": "사진을\n읽고 있어요",
+        "progress": "사진을 읽는 중"
+      },
+      "read": {
+        "title": "{n}종목을\n읽었어요",
+        "section": "읽은 종목",
+        "addRow": "줄 추가",
+        "qty": "수량",
+        "qtyUnit": "주",
+        "weight": "비중",
+        "weightUnit": "%",
+        "amount": "평가금액",
+        "amountUnit": "원",
+        "remove": "{name} 지우기",
+        "next": "오버뷰 보기"
+      },
+      "overview": {
+        "basis": "{date} 사진 기준",
+        "mapLabel": "산업별 비중 지도",
+        "industriesTitle": "산업별 비중",
+        "companiesTitle": "내 회사들",
+        "edit": "수정",
+        "district": "{name} {pct}%"
+      },
+      "company": {
+        "title": "{name}는\n무엇으로 돈을 벌까요",
+        "basis": "{industry} · 내 비중 {pct}% · 2025 사업보고서 기준",
+        "dart": "DART 페이지",
+        "analyze": "기업 분석",
+        "imageAlt": "{name} 디오라마 그림"
+      },
+      "segment": {
+        "hint": "다른 이름표나 칩을 누르면 그 갈래로 바뀌어요.",
+        "source": "출처 · {label}",
+        "close": "닫기"
+      },
+      "analysis": {
+        "title": "{name}를\n짧게 정리했어요",
+        "verdictSource": "사업보고서 문장 기준 · 출처 보기",
+        "sectionSource": "출처",
+        "quiz": "QUIZ · 한 문장으로 정리하기",
+        "openSegment": "{name} 설명 열기"
+      },
+      "chat": {
+        "title": "궁금한 걸\n물어보세요",
+        "answerSource": "{label} · 출처 보기"
+      },
+      "source": {
+        "title": "이 문장은\n어디서 왔나요",
+        "dart": "DART에서 원문 보기",
+        "back": "돌아가기",
+        "ellipsis": "…"
+      },
+      "sentence": {
+        "title": "한 문장으로\n설명해 보세요",
+        "done": "다 썼어요",
+        "skip": "건너뛰기"
+      },
+      "done": {
+        "title": "{name}를\n다 봤어요",
+        "mine": "내가 쓴 한 문장",
+        "summary": "회사 한 줄 요약",
+        "summarySource": "{label} · 출처 보기",
+        "recapQuestion": "{name}는 무엇으로 돈을 버나요?",
+        "recapSub": "{label} 문장 · 출처 보기",
+        "restart": "처음으로"
+      }
+    }
+  }
+}

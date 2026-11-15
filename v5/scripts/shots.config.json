@@ -1,0 +1,31 @@
+{
+  "baseUrl": "http://localhost:4173/",
+  "outDir": "shots",
+  "disclaimerSelector": ".disclaimer",
+  "seed": {
+    "polaris-v5-chat": [
+      { "id": 1, "role": "user", "text": "삼성전자는 무엇으로 돈을 버나요?" },
+      { "id": 2, "role": "bot", "reply": { "text": "메모리 반도체와 스마트폰을 만들어 파는 회사", "sourceId": "P1", "kind": "answer", "faqId": "what" } },
+      { "id": 3, "role": "user", "text": "지금 사도 될까요?" },
+      { "id": 4, "role": "bot", "reply": { "text": "정보 탐색 도구입니다. 매수·매도 권유가 아닙니다.", "sourceId": null, "kind": "blocked" } }
+    ],
+    "polaris-v5-sentence": ""
+  },
+  "screens": [
+    { "name": "S01_start", "hash": "#/start" },
+    { "name": "S02_pick", "hash": "#/start/pick" },
+    { "name": "S02c_photo", "hash": "#/photo" },
+    { "name": "S03_reading", "hash": "#/reading" },
+    { "name": "S04_read", "hash": "#/read", "fullPage": true },
+    { "name": "S05_portfolio", "hash": "#/portfolio", "fullPage": true },
+    { "name": "S06_company", "hash": "#/company" },
+    { "name": "S07_segment_ds", "hash": "#/company/ds" },
+    { "name": "S08_analysis", "hash": "#/analysis", "fullPage": true },
+    { "name": "S09_chat", "hash": "#/chat", "fullPage": true },
+    { "name": "S10_source_verdict", "hash": "#/source/verdict" },
+    { "name": "S10b_source_ds", "hash": "#/source/ds" },
+    { "name": "S11_sentence", "hash": "#/sentence" },
+    { "name": "S12_sentence_typed", "hash": "#/sentence", "seed": { "polaris-v5-sentence": "삼성전자는 반도체랑 갤럭시 스마트폰을 만들어서 파는 회사" } },
+    { "name": "S13_done", "hash": "#/done", "seed": { "polaris-v5-sentence": "삼성전자는 반도체랑 갤럭시 스마트폰을 만들어서 파는 회사" } }
+  ]
+}
