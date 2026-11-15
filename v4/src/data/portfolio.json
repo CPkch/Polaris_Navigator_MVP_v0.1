@@ -1,0 +1,81 @@
+{
+  "classification": "한국거래소 산업분류(KRICS) 섹터",
+  "source": {
+    "doc": "한국거래소 KRICS 종목 분류(2026-10-26 발표) · 미래에셋증권 「12월 정기변경」(2026-10-27) 표 2·3",
+    "url": "https://securities.miraeasset.com/bbs/download/2148041.pdf?attachmentId=2148041",
+    "checkedAt": "2026-11-04"
+  },
+  "industries": [
+    { "name": "정보기술", "color": "industry-1" },
+    { "name": "모빌리티", "color": "industry-2" },
+    { "name": "미디어·콘텐츠", "color": "industry-3" }
+  ],
+  "stocks": [
+    { "ticker": "005930", "name": "삼성전자", "industry": "정보기술", "hasSummary": true },
+    { "ticker": "000660", "name": "SK하이닉스", "industry": "정보기술", "hasSummary": false },
+    { "ticker": "035420", "name": "NAVER", "industry": "미디어·콘텐츠", "hasSummary": false },
+    { "ticker": "005380", "name": "현대차", "industry": "모빌리티", "hasSummary": false },
+    { "ticker": "035720", "name": "카카오", "industry": "미디어·콘텐츠", "hasSummary": false }
+  ],
+  "other": { "label": "기타", "meaning": "지원하지 않는 종목 · 현금" },
+  "example": [
+    { "ticker": "005930", "weight": 40 },
+    { "ticker": "000660", "weight": 15 },
+    { "ticker": "035420", "weight": 20 },
+    { "ticker": "005380", "weight": 15 }
+  ],
+  "copy": {
+    "brand": "Polaris Navigator",
+    "inputTitle": "내 돈이 종목마다\n몇 % 있나요?",
+    "exampleButton": "예제로 보기",
+    "clearButton": "모두 지우기",
+    "analyzeButton": "어디에 쏠렸는지 보기",
+    "portfolioTitle": "내 포트폴리오",
+    "topLabel": "가장 큰 산업 비중",
+    "topValue": "{industry} · {pct}%",
+    "summaryButton": "{name}는 뭘로 돈 벌까",
+    "barsTitle": "산업별 내 돈 비중",
+    "noSummary": "회사 요약은 아직 없어요.",
+    "classSourceLink": "산업 분류 출처 보기",
+    "sourceLink": "출처 보기",
+    "chat": { "send": "보내기", "sourcePrefix": "출처", "openOriginal": "원문 보기", "threadLabel": "대화" },
+    "diorama": { "alt": "{name} 디오라마 그림" },
+    "editButton": "비중 고치기",
+    "quiz": {
+      "entry": "QUIZ · 방금 본 비중 맞혀 보기",
+      "guessTitle": "어디서 얼마나 벌까?",
+      "guessSub": "매출을 100으로 나눠 보세요.",
+      "remaining": "아직 {n} 남았어요",
+      "exact": "100을 다 나눴어요",
+      "reveal": "정답지 보기",
+      "keyTitle": "정답지",
+      "myAnswer": "내 답",
+      "next": "다음",
+      "sentenceTitle": "한 문장으로 설명해 보세요",
+      "sentencePlaceholder": "{name}는 …",
+      "sentenceDone": "다 썼어요",
+      "sentenceSkip": "건너뛰기",
+      "doneTitle": "다 봤어요",
+      "mineLabel": "내가 쓴 한 문장",
+      "summaryLabel": "회사 한 줄 요약",
+      "hint": "비슷하면 잘 읽은 거예요. 다르면 요약 화면을 다시 봐요.",
+      "finish": "요약으로 돌아가기"
+    },
+    "x1": {
+      "title": "이 문장은 어디서 왔나",
+      "sentenceLabel": "확인하는 문장",
+      "originalLabel": "원문",
+      "pending": "… (원문 전체는 확인 중)",
+      "highlightCaption": "형광 = 이 문장의 근거",
+      "openOriginal": "원문 보기"
+    },
+    "errors": {
+      "empty": "종목을 하나 이상 골라 주세요.",
+      "notNumber": "{name} 비중을 숫자로 적어 주세요.",
+      "negative": "{name} 비중은 음수일 수 없어요.",
+      "zero": "{name} 비중을 0보다 크게 적어 주세요.",
+      "duplicate": "같은 종목이 두 번 들어갔어요: {name}",
+      "over": "합계가 {sum}%예요. 100%를 넘을 수 없어요."
+    }
+  }
+}

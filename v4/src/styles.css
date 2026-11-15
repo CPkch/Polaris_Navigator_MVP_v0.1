@@ -1,0 +1,998 @@
+/* 토큰 — v2(피그마 파일 1 "민트 첫 시안" 실측값): 웜그레이 바탕, 흰 시트, 민트 포인트.
+   그래프 색은 산업마다 진한 색(-a) → 밝은 색(-b) 스펙트럼. 글자는 진한 쪽(왼쪽 아래)에 놓여 흰 글자 대비 4.5 이상. */
+:root {
+  --bg-canvas: #f5f4f2;
+  --bg-sheet: #fafaf9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f7f6f4;
+  --bg-field: #efeeec;
+  --bg-tile: #ede9e3;
+  --surface-dark: #141414;
+  --surface-dark-2: #2a2a2a;
+  --accent: #141414;
+  --mint: #4a7c6f;
+  --text: #111111;
+  --text-2: #6e6e73;
+  --text-3: #9a9aa0;
+  --on-dark: #ffffff;
+  --on-dark-2: #a1a1a6;
+  --border: #e6e6e8;
+  --border-warm: #e8e6e1;
+  --border-strong: #d1d1d6;
+  --industry-1-a: #0b6e63;
+  --industry-1-b: #34d3b4;
+  --industry-2-a: #3346c8;
+  --industry-2-b: #6cb6ff;
+  --industry-3-a: #c2410c;
+  --industry-3-b: #ffb648;
+  --industry-4-a: #6d28d9;
+  --industry-4-b: #f08bd9;
+  --industry-none-a: #6e6e73;
+  --industry-none-b: #b8b8bd;
+  --glass: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 60%);
+  --other: #e6e1d9;
+  --other-text: #4a4640;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+  line-height: 23px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* 글자 */
+.t-heading {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.t-body {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+}
+
+.t-body-strong {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 500;
+}
+
+.t-caption {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+}
+
+.t-label {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+/* 흐린 글자도 읽을 수 있게 보조 색(대비 4.5 이상). --text-3은 비활성 전용 */
+.c-secondary,
+.c-muted {
+  color: var(--text-2);
+}
+
+/* 화면 틀: 390 기준, 최대 430 가운데. 위 띠 + 시트 */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 24px 28px;
+}
+
+.sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-sheet);
+  border-radius: 24px 24px 0 0;
+  padding: 28px 24px max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 스크롤해도 머리글은 위에 붙는다 */
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -14px -24px -8px;
+  padding: 14px 24px 8px;
+  background: var(--bg-canvas);
+}
+
+/* 머리글 */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+}
+
+.header__title {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+.icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* 원은 40이지만 누르는 자리는 44 */
+.icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+}
+
+.icon-btn--hidden {
+  visibility: hidden;
+}
+
+/* 입력 화면 위 띠: 브랜드 알약 + 큰 제목 (v2 S1) */
+.brand-pill {
+  align-self: flex-start;
+  background: var(--accent);
+  color: var(--bg-canvas);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.headline {
+  font-size: 30px;
+  line-height: 40px;
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+.screen--input .top {
+  padding-top: max(28px, env(safe-area-inset-top, 0px));
+}
+
+/* 검정 카드 (v2 Verdict Card / Dark) */
+.dark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--surface-dark), var(--surface-dark-2));
+}
+
+.dark-card__label {
+  color: var(--on-dark-2);
+}
+
+.dark-card__value {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+
+.dark-card__link {
+  align-self: flex-start;
+  padding-block: 13px;
+  margin-block: -9px -13px;
+  color: var(--on-dark-2);
+  text-align: left;
+}
+
+/* 흰 카드 — 따뜻한 테두리 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+}
+
+.section-title {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 700;
+}
+
+/* 버튼 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  min-height: 53px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-dark);
+}
+
+.btn:disabled {
+  background: var(--bg-field);
+  color: var(--text-3);
+  cursor: default;
+}
+
+.btn--outline {
+  background: none;
+  border: 1.5px solid var(--accent);
+  color: var(--text);
+}
+
+.cta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.text-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.small-link {
+  align-self: flex-start;
+  padding-block: 13px;
+  margin-block: -13px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--mint);
+  text-decoration: none;
+  text-align: left;
+}
+
+/* 눌렀을 때 반응 */
+.btn:active:not(:disabled),
+.text-btn:active,
+.icon-btn:active,
+.small-link:active,
+.dark-card__link:active,
+.row:active,
+.treemap__cell:active,
+.option-row:active {
+  opacity: 0.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* 고지 */
+.disclaimer {
+  padding: 8px 16px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* 입력 줄: 흰 카드 + 따뜻한 테두리 */
+.hold-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hold-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 6px 14px 6px 16px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+}
+
+.hold-row--other {
+  background: var(--bg-subtle);
+}
+
+.hold-row__name {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hold-row__value {
+  width: 72px;
+  padding-right: 13px;
+  text-align: right;
+  color: var(--text-2);
+}
+
+.hold-row__unit {
+  color: var(--text-2);
+}
+
+/* 16px 미만이면 아이폰이 입력칸을 누를 때 화면을 확대한다 */
+.num-field {
+  width: 72px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-card);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.num-field:focus {
+  border-color: var(--text);
+}
+
+.form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -8px;
+}
+
+.form-error {
+  font-weight: 500;
+}
+
+.form-foot .text-btn {
+  margin-left: auto;
+  flex: none;
+}
+
+/* 트리맵: 칸 넓이 = 비중, 색 = 산업. 칸 사이를 띄우고 모서리를 둥글게 */
+.map-card {
+  padding: 10px;
+  gap: 12px;
+}
+
+.treemap {
+  position: relative;
+  width: 100%;
+  flex: none;
+}
+
+.treemap__cell {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 4px 9px 10px;
+  border: 2px solid var(--bg-card);
+  border-radius: 12px;
+  /* 유리 광택(오른쪽 위 반투명 흰빛) + 진한 색(왼쪽 아래) → 밝은 색(오른쪽 위) */
+  background: var(--glass), linear-gradient(45deg, var(--c1) 30%, var(--c2));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  color: var(--on-dark);
+  text-align: left;
+  overflow: hidden;
+}
+
+.treemap__cell--other {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0 6px, rgba(255, 255, 255, 0) 6px 12px), var(--other);
+  box-shadow: none;
+  color: var(--other-text);
+}
+
+.treemap__cell--on {
+  box-shadow: inset 0 0 0 2px var(--on-dark), inset 0 0 0 4px var(--c1);
+}
+
+.treemap__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.treemap__pct {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 큰 칸은 한 단계 크게, 좁은 칸은 한 단계 작게 */
+.treemap__cell--sm {
+  padding-left: 8px;
+}
+
+.treemap__cell--sm .treemap__name {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+
+.treemap__cell--sm .treemap__pct {
+  font-size: 16px;
+}
+
+.treemap__cell--lg .treemap__name {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.treemap__cell--lg .treemap__pct {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.picked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 6px 4px;
+}
+
+/* 산업 막대 */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bars .card {
+  gap: 16px;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar__head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.bar__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+  background: linear-gradient(45deg, var(--c1), var(--c2));
+}
+
+.dot--other {
+  background: var(--other);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.bar__track {
+  height: 10px;
+  background: var(--bg-tile);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar__value {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--glass), linear-gradient(90deg, var(--c1), var(--c2));
+}
+
+.bar__value--other {
+  background: #cfc8bd;
+}
+
+/* 회사 요약: 얇은 비중 막대 + 갈래 목록 (v2 Flow Card 식 행) */
+.stack-bar {
+  display: flex;
+  gap: 4px;
+  height: 12px;
+}
+
+.stack-bar__part {
+  flex: 0 1 0px;
+  min-width: 8px;
+  border-radius: 999px;
+  background: var(--glass), linear-gradient(90deg, var(--c1), var(--c2));
+}
+
+.seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seg {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 12px 12px 14px;
+  text-align: left;
+}
+
+.row__tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  /* 산업 색을 옅게 깐 반투명 타일, 아이콘은 진한 색 */
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 16%, transparent), color-mix(in srgb, var(--c2) 26%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c1) 14%, transparent);
+  color: var(--c1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.row__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.row__share {
+  font-variant-numeric: tabular-nums;
+}
+
+.row__chev {
+  display: flex;
+  color: var(--text-2);
+  transition: transform 160ms ease;
+}
+
+.seg--open .row__chev {
+  transform: rotate(90deg);
+}
+
+.seg__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-warm);
+}
+
+/* 출처 (X1) — 민트 12% 형광, 민트 원 아이콘 행 */
+.highlight {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(74, 124, 111, 0.14);
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.option-row__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.option-row__label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* 디오라마 카드 (US-04): 누르는 곳이 아니다. 높이를 눌러 한 줄 답과 비중 막대가 스크롤 전에 보이게 한다 */
+.diorama {
+  position: relative;
+  height: clamp(88px, 15dvh, 128px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bg-tile);
+}
+
+.diorama__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.diorama__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-3);
+}
+
+.diorama__tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
+}
+
+/* 대화창 (US-02b): 입력창은 화면 아래에 붙고, 흐름 안에 있어 내용을 가리지 않는다 */
+.screen--summary .top {
+  gap: 14px;
+}
+
+.screen--summary .sheet {
+  padding-bottom: 0;
+}
+
+.dock {
+  position: sticky;
+  bottom: var(--kb, 0px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -24px;
+  padding: 10px 24px max(4px, env(safe-area-inset-bottom, 0px));
+  background: var(--bg-sheet);
+  border-top: 1px solid var(--border-warm);
+}
+
+/* 입력창 바로 위 추천 질문: 한 줄로 두고 옆으로 넘긴다. 타자 칠 때는 자리를 비운다 */
+.dock .chips {
+  flex-wrap: nowrap;
+  margin: 0 -24px 6px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock .chips::-webkit-scrollbar {
+  display: none;
+}
+
+.dock .chip {
+  flex: none;
+}
+
+.dock:has(.ask__input:focus) .chips {
+  display: none;
+}
+
+.dock .disclaimer {
+  padding: 4px 0;
+}
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ask__input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 16px; /* 16px보다 작으면 아이폰이 입력칸을 누를 때 화면을 확대한다 */
+}
+
+.ask__input::placeholder,
+.field::placeholder {
+  color: var(--text-2);
+}
+
+.ask__input:focus,
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ask__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-dark);
+}
+
+.ask__send:disabled {
+  background: var(--bg-field);
+  color: var(--text-3);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.bubble--me {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--on-dark);
+}
+
+.bubble--bot {
+  align-self: flex-start;
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+}
+
+.bubble--notice {
+  align-self: flex-start;
+  background: var(--bg-field);
+}
+
+.bubble__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.chip--on {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 12%, var(--bg-card));
+  color: #2f5d52;
+}
+
+.chip:active {
+  opacity: 0.7;
+}
+
+/* 퀴즈 */
+.steps {
+  display: flex;
+  gap: 4px;
+}
+
+.steps__part {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-tile);
+}
+
+.steps__part--on {
+  background: var(--accent);
+}
+
+.guesses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guess__head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.guess__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* 포커스 표시는 긴 네모 대신 손잡이에 */
+.slider:focus-visible {
+  outline: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c1), var(--c2)) no-repeat 0 / var(--pct) 100%, var(--bg-tile);
+}
+
+.slider::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c1), var(--c2)) no-repeat 0 / var(--pct) 100%, var(--bg-tile);
+}
+
+.slider::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+}
+
+.status {
+  margin: 0;
+}
+
+.status--ok {
+  color: #2f5d52;
+}
+
+.row__mine {
+  display: block;
+}
+
+.field {
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  resize: none;
+}
+
+/* 입력 화면의 분석 버튼: 키보드가 올라와도 위에 붙어 있게 */
+.cta-bar {
+  position: sticky;
+  bottom: var(--kb, 0px);
+  z-index: 5;
+  margin: 0 -24px;
+  padding: 8px 24px;
+  background: var(--bg-sheet);
+}
+
+.center-btn {
+  align-self: center;
+}

@@ -1,0 +1,55 @@
+{
+  "company": { "name": "삼성전자", "ticker": "005930", "market": "코스피", "basis": "2025 사업보고서(제57기, 2026-03-10 제출)" },
+  "verdict": {
+    "question": "이 회사는 무엇을 하는 곳인가?",
+    "answer": "메모리 반도체와 스마트폰을 만들어 파는 회사",
+    "sourceId": "P1"
+  },
+  "segments": [
+    { "id": "dx", "name": "스마트폰·TV·가전", "share": "52%", "icon": "phone", "color": "industry-2",
+      "text": "갤럭시 스마트폰과 TV·가전을 만들어 소비자에게 직접 팝니다.", "sourceId": "F1" },
+    { "id": "ds", "name": "반도체", "share": "36%", "icon": "chip", "color": "industry-1",
+      "text": "메모리 반도체를 만들어 스마트폰·서버 회사에 팝니다.", "sourceId": "F1" },
+    { "id": "sdc", "name": "디스플레이", "share": "8%", "icon": "screen", "color": "industry-3",
+      "text": "자회사 삼성디스플레이가 OLED 화면을 만들어 삼성 스마트폰과 다른 회사에 팝니다.", "sourceId": "F1" },
+    { "id": "harman", "name": "자동차 부품·오디오", "share": "4%", "icon": "car", "color": "industry-4",
+      "text": "자회사 하만이 자동차용 전자 부품과 오디오를 팝니다.", "sourceId": "F1" }
+  ],
+  "segmentsTitle": "어디서 돈을 벌까?",
+  "segmentsCaption": "비중은 2025년 매출 기준이에요.",
+  "sources": {
+    "P1": { "type": "paragraph", "label": "2025 사업보고서", "doc": "2025 사업보고서(제57기)", "section": "I. 회사의 개요 › 1. 회사의 개요 › 라. 주요 사업의 내용",
+      "text": "", "highlight": "당사는 제품의 특성에 따라 DX(Device eXperience), DS(Device Solutions)",
+      "url": "https://kind.krx.co.kr/external/2026/03/10/001404/20260310003123/11011.htm", "status": "원문 전체 확인 필요 — 사람이 열어 그대로 붙여 넣을 것" },
+    "F1": { "type": "figure", "label": "지속가능경영 데이터 › 사업부문별 매출", "doc": "삼성전자 지속가능경영 데이터 · 2025 4Q 경영설명회(연결, FY2025)", "section": "사업부문별 매출(순매출액 기준 비율) · 사업부문별 매출 및 영업이익",
+      "text": "DX 52%(188.0조) · DS 36%(130.1조, 메모리 104.1조) · SDC 8%(29.8조) · Harman 4%(15.8조)", "url": "https://www.samsung.com/sec/sustainability/digital-library/facts-figures/" }
+  },
+  "images": { "diorama": "images/diorama.jpg" },
+  "chips": ["스마트폰·TV·가전", "반도체", "디스플레이", "만들어 판다"],
+  "faq": [
+    { "id": "what", "keywords": ["무엇", "뭐", "뭐하는", "어떤 회사", "무슨 회사", "하는 곳"],
+      "answer": "메모리 반도체와 스마트폰을 만들어 파는 회사", "sourceId": "P1" },
+    { "id": "memory", "keywords": ["메모리", "반도체", "DS", "칩"],
+      "answer": "메모리 반도체를 만들어 스마트폰·서버 회사에 팝니다.", "sourceId": "F1" },
+    { "id": "dx", "keywords": ["스마트폰", "갤럭시", "TV", "가전", "DX"],
+      "answer": "갤럭시 스마트폰과 TV·가전을 만들어 소비자에게 직접 팝니다.", "sourceId": "F1" },
+    { "id": "sdc", "keywords": ["디스플레이", "OLED", "화면", "SDC"],
+      "answer": "자회사 삼성디스플레이가 OLED 화면을 만들어 삼성 스마트폰과 다른 회사에 팝니다.", "sourceId": "F1" },
+    { "id": "harman", "keywords": ["하만", "자동차", "오디오", "Harman"],
+      "answer": "자회사 하만이 자동차용 전자 부품과 오디오를 팝니다.", "sourceId": "F1" },
+    { "id": "share", "keywords": ["비중", "어디서", "얼마나", "매출", "돈"],
+      "answer": "스마트폰·TV·가전 52%, 반도체 36%, 디스플레이 8%, 자동차 부품·오디오 4%예요. 비중은 2025년 매출 기준이에요.", "sourceId": "F1" },
+    { "id": "source", "keywords": ["출처", "근거", "어디서 왔", "사업보고서", "믿어도"],
+      "answer": "모든 문장은 2025 사업보고서(제57기)와 삼성전자 지속가능경영 데이터에서 왔어요. 문장마다 '출처 보기'로 원문을 열 수 있어요.", "sourceId": "P1" }
+  ],
+  "chat": {
+    "placeholder": "삼성전자에 대해 물어보세요",
+    "noAnswer": "이 질문에 맞는 검수된 문장이 아직 없어요. 사업보고서 원문에서 확인해 보세요.",
+    "blockedLabel": "고지",
+    "noSourceLabel": "출처 없음",
+    "suggestions": ["메모리 반도체가 뭐예요?", "하만이 뭐예요?", "이 말 믿어도 돼요?"]
+  },
+  "blockedPatterns": ["사도", "살까", "사야", "팔아", "팔까", "팔아야", "오를까", "내릴까", "떨어질", "오를", "주가", "수익률", "시가총액", "목표", "전망", "추천", "지금 사", "언제 사", "언제 팔"],
+  "disclaimer": "정보 탐색 도구입니다. 매수·매도 권유가 아닙니다.",
+  "forbiddenWords": ["매수", "매도", "추천", "목표가", "전망", "사라", "팔아라", "유망", "저평가", "고평가"]
+}

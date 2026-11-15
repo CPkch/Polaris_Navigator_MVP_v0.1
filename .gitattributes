@@ -1,0 +1,9 @@
+# 저장소 안은 LF, 작업 폴더도 LF로 받는다(윈도우 autocrlf 설정과 상관없이).
+# 11/8 v4 zip이 CRLF여서 줄바꿈이 섞이던 문제를 막는다. 이미 올라간 파일의 내용은 바뀌지 않는다(저장소에는 원래 LF).
+* text=auto eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.woff2 binary
+*.pdf binary
