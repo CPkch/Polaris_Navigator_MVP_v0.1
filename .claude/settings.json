@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm --prefix v5 ci)",
+      "Bash(npm --prefix v5 test *)",
+      "Bash(npm --prefix v5 run *)",
+      "Bash(npm ci)",
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "mcp__plugin_figma_figma__get_*",
+      "mcp__plugin_figma_figma__whoami",
+      "mcp__plugin_figma_figma__create_session",
+      "mcp__plugin_figma_figma__search_design_system",
+      "mcp__figma__get_*",
+      "mcp__figma__whoami",
+      "mcp__figma__create_session",
+      "mcp__figma__search_design_system"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(rm -rf *)",
+      "mcp__plugin_figma_figma__use_figma",
+      "mcp__plugin_figma_figma__create_new_file",
+      "mcp__plugin_figma_figma__upload_assets",
+      "mcp__plugin_figma_figma__generate_figma_design",
+      "mcp__figma__use_figma",
+      "mcp__figma__create_new_file",
+      "mcp__figma__upload_assets",
+      "mcp__figma__generate_figma_design"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)"
+    ]
+  },
+  "enabledPlugins": {
+    "figma@claude-plugins-official": true
+  },
+  "plansDirectory": "./docs/plans"
+}
