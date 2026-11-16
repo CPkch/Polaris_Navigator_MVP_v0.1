@@ -1,0 +1,81 @@
+/* Polaris 0.8v 디자인 토큰 — Figma 변수 컬렉션 "Polaris" + 0.8v ★ 페이지 실측값 (2026-11-16)
+   v6/src/styles.css의 :root를 이 값으로 바꾼다. 화면 파일(.tsx)에는 색 코드를 쓰지 않는다. */
+:root {
+  /* 글꼴 */
+  --font: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+
+  /* 바탕 */
+  --bg-canvas: #f4f4f5;      /* 화면 바탕 */
+  --bg-sheet: #fafaf8;       /* 화면 아래쪽 둥근 시트 */
+  --bg-card: #ffffff;        /* 카드 · 말풍선(답) · 입력칸 */
+  --bg-subtle: #f7f7f8;      /* 옵션 줄 · 칩 · 비즈니스 모델 상자 */
+  --bg-field: #efeff0;       /* S4 입력칸 · 막대 바탕 · 줄 구분선 */
+  --bg-warm: #f0ede8;        /* 답하지 않는 질문 말풍선 · 준비중 칩 · S1 알약 글자 */
+  --dim: rgba(18, 20, 18, 0.45); /* S2 시트 뒤 */
+
+  /* 글자 · 어두운 면 (먹색 하나) */
+  --ink: #2c2a26;            /* 글자 기본 · 검정 알약 버튼 · 어두운 카드 · 내 말풍선. Figma의 #111111·#141414도 이 값으로 */
+  --text-2: #6e6e73;         /* 보조 글자 */
+  --text-3: #9a9aa0;         /* 흐린 글자 · 단위 · 빈 입력 */
+  --text-on-dark: #ffffff;
+  --text-on-dark-2: #a1a1a6; /* 어두운 카드의 라벨 */
+  --text-warm: #b8b2ac;      /* 고지 문구 · 트리맵 산업 라벨 · S10 어두운 카드 라벨 */
+  --text-ready: #8a8580;     /* 준비중 칩 글자 */
+
+  /* 강조 (초록 하나) — 출처 링크 · 선택 칩 · 읽는 줄 · 체크 */
+  --accent: #1f9d55;
+  --accent-12: rgba(31, 157, 85, 0.12);
+  --accent-18: rgba(31, 157, 85, 0.18);   /* S10 원문 형광 */
+  --ratio-bg: #edf7f0;       /* S9c 재무 비율 카드 · S9b 예 */
+  --ratio-border: #43875a;
+  --yes-text: #285b3a;
+  --no-bg: #fbefed;
+  --no-border: #c96960;
+  --no-text: #93443e;
+
+  /* 선 */
+  --border: #e6e6e8;
+  --border-strong: #d1d1d6;
+
+  /* 삼성전자 갈래 색 (갈래 구분에만) */
+  --seg-dx: #2a5bd7;
+  --seg-ds: #0f7b6c;
+  --seg-sdc: #b4590d;
+  --seg-harman: #7b3fb3;
+
+  /* 포트폴리오 (S5) — 종목 칸 색은 demo_portfolio.json의 tile, 산업 점 색은 groups.color */
+  --tm-card: #2c2a26;
+  --tm-box: #43413e;
+  --lot-demo: #0f7b6c;       /* 회사 요약이 있는 종목 칸 */
+  --lot-mock: #e9e9ec;       /* 그 밖의 칸 */
+
+  /* 안내 모드 (?guide=off면 숨김) */
+  --guide-label: #ffe133;
+  --guide-glow: 0 0 0 2px rgba(56, 184, 255, 0.65), 0 0 16px 3px rgba(56, 184, 255, 0.36), 0 0 36px 5px rgba(56, 184, 255, 0.20);
+
+  /* 글자 크기 / 줄 높이 (Figma 글자 스타일) */
+  --t-display: 700 34px/42px var(--font);   /* 큰 제목 */
+  --t-title: 700 22px/30px var(--font);
+  --t-heading: 700 18px/26px var(--font);
+  --t-body: 400 15px/23px var(--font);
+  --t-body-strong: 500 15px/23px var(--font);
+  --t-caption: 400 13px/19px var(--font);
+  --t-label: 500 12px/17px var(--font);
+  --t-tiny: 500 11px/13px var(--font);      /* 트리맵 산업 라벨 · 준비중 */
+
+  /* 간격 */
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-20: 20px; --s-24: 24px; --s-32: 32px;
+  --side: 24px;              /* 화면 좌우 여백 */
+
+  /* 모서리 */
+  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+  --r-card: 16px;            /* 목록 카드 · 비즈니스 모델 · 재무 비율 */
+  --r-photo: 24px;           /* 사진 카드 · 드롭존 · S10 어두운 카드 */
+  --r-sheet: 28px;           /* 화면 시트 위쪽 */
+
+  /* 그림자 (이 넷만 쓴다) */
+  --sh-sheet: 0 -4px 20px rgba(0, 0, 0, 0.06);
+  --sh-button: 0 8px 18px rgba(44, 42, 38, 0.20);
+  --sh-pill: 0 1px 4px rgba(0, 0, 0, 0.12);   /* S6·S7 이름표 알약 */
+  /* --guide-glow 는 안내 모드에서만 */
+}

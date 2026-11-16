@@ -1,0 +1,253 @@
+{
+  "$comment": "v5의 src/data/samsung.json에 더할 것. 기존 키(company, verdict, segments, sources.P1, sources.F1, disclaimer, forbiddenWords 등)는 그대로 두고, sources에 F2를 더하고, 맨 위에 v08 키 하나를 더한다. 문장은 Figma 0.8v(★ 페이지)의 글자 그대로다.",
+  "addToSources": {
+    "F2": {
+      "type": "figure",
+      "doc": "Stock Analysis · Samsung Electronics (KRX: 005930) Statistics",
+      "label": "Stock Analysis",
+      "section": "Statistics · 2026-10-30 기준",
+      "text": "Market Cap 1,436.88T KRW · PE Ratio 6.93 · PB Ratio 2.34 · ROE 41.58%",
+      "url": "https://stockanalysis.com/quote/krx/005930/statistics/",
+      "checked": "2026-11-16"
+    }
+  },
+  "v08": {
+    "basisShort": "2025 사업보고서 기준",
+    "segmentCodes": {
+      "dx": "DX",
+      "ds": "DS",
+      "sdc": "SDC",
+      "harman": "하만"
+    },
+    "sourcePaths": {
+      "P1": "2025 사업보고서 › 주요 사업의 내용",
+      "F1": "지속가능경영 데이터 › 사업부문별 매출",
+      "F2": "Stock Analysis · 2026.10.30"
+    },
+    "diorama": {
+      "image": "images/diorama_005930.webp",
+      "imageSize": [
+        1254,
+        1254
+      ],
+      "hero": {
+        "width": 390,
+        "height": 420,
+        "fit": "cover"
+      },
+      "pinsOnImage": {
+        "$comment": "그림 상자(1254×1254) 대비 비율 [가로, 세로]. 390×420 cover에서 dx=(85,188) ds=(283,151) sdc=(65,231) harman=(288,240) px.",
+        "dx": [
+          0.2381,
+          0.4476
+        ],
+        "ds": [
+          0.7095,
+          0.3595
+        ],
+        "sdc": [
+          0.1905,
+          0.55
+        ],
+        "harman": [
+          0.7214,
+          0.5714
+        ]
+      },
+      "pillsOnHero": {
+        "$comment": "이름표 알약 자리(390×420 기준 px). right는 오른쪽 끝에서 12px 안쪽에 맞춘다는 뜻.",
+        "dx": {
+          "left": 70,
+          "top": 100
+        },
+        "ds": {
+          "right": 12,
+          "top": 72
+        },
+        "sdc": {
+          "left": 12,
+          "top": 262
+        },
+        "harman": {
+          "right": 12,
+          "top": 302
+        }
+      }
+    },
+    "how": {
+      "title": "어떻게 돈을 벌까?",
+      "caption": "비중 = 2025년 순매출액 기준(삼성전자 공시·IR)",
+      "items": {
+        "dx": {
+          "title": "스마트폰·TV·가전 (DX)",
+          "sub": "갤럭시 · TV · 냉장고·세탁기·에어컨",
+          "chips": [
+            {
+              "icon": "phone",
+              "label": "스마트폰"
+            },
+            {
+              "icon": "screen",
+              "label": "TV"
+            },
+            {
+              "icon": "screen",
+              "label": "가전"
+            }
+          ],
+          "detail": "갤럭시 스마트폰·태블릿과 TV·가전을 만들어 소비자에게 직접 팝니다. 2025년 이 갈래 매출 188조 원 중 126.5조 원이 스마트폰(MX)이에요. (F·IR)",
+          "detailNote": "126.5조(MX)는 F1 text에 없다. 사람이 IR 근거를 F1에 더하기 전까지 check:data 주의로 둔다."
+        },
+        "ds": {
+          "title": "반도체 (DS)",
+          "sub": "메모리(DRAM·낸드·HBM) · 시스템LSI · 파운드리",
+          "chips": [],
+          "detail": null
+        },
+        "sdc": {
+          "title": "디스플레이 (SDC)",
+          "sub": "스마트폰·TV·모니터용 OLED 패널",
+          "chips": [],
+          "detail": null
+        },
+        "harman": {
+          "title": "하만 (전장·오디오)",
+          "sub": "차량용 디지털 콕핏 · JBL 등 오디오",
+          "chips": [],
+          "detail": null
+        }
+      },
+      "detailFallback": "detail이 null이면 segments[].text의 첫 문장(첫 마침표까지)을 쓴다. S7 · S10 segment도 같은 규칙."
+    },
+    "businessModel": {
+      "caption": "비즈니스 모델",
+      "nodes": [
+        {
+          "icon": "factory",
+          "tint": "dx",
+          "title": "삼성전자",
+          "sub": "공급·판매"
+        },
+        {
+          "icon": "chip",
+          "tint": "sdc",
+          "title": "제품",
+          "sub": "반도체\n스마트폰"
+        },
+        {
+          "icon": "receipt",
+          "tint": "ds",
+          "title": "고객",
+          "sub": "기업\n전 세계 소비자"
+        }
+      ],
+      "returnLine": "← 매출 · 판매 대금",
+      "note": "출처 없는 목업 표기. check:data 주의로 둔다."
+    },
+    "market": {
+      "asOf": "2026-10-30",
+      "sourceId": "F2",
+      "sourceLine": "Stock Analysis · 2026.10.30",
+      "marketCap": {
+        "valueKrwTrillion": 1436.88,
+        "answer": "2026년 10월 30일 기준,\n약 1,437조 원이에요."
+      },
+      "ratios": [
+        {
+          "key": "ROE",
+          "value": "41.58",
+          "unit": "%"
+        },
+        {
+          "key": "PER",
+          "value": "6.93",
+          "unit": "배"
+        },
+        {
+          "key": "PBR",
+          "value": "2.34",
+          "unit": "배"
+        }
+      ]
+    },
+    "chatScript": {
+      "placeholder": "삼성전자에 대해 물어보세요",
+      "history": [
+        {
+          "q": "삼성전자는 무엇으로 돈을 버나요?",
+          "a": {
+            "kind": "answer",
+            "text": "메모리 반도체와 스마트폰을 만들어 파는 회사",
+            "link": {
+              "label": "2025 사업보고서 · 출처 보기 ›",
+              "to": "source:verdict"
+            }
+          }
+        },
+        {
+          "q": "지금 사도 될까요?",
+          "a": {
+            "kind": "refusal",
+            "text": "이 질문에는 답하지 않아요"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "q": "삼성전자 시가총액은 얼마인가요?",
+          "a": {
+            "kind": "answer",
+            "text": "2026년 10월 30일 기준,\n약 1,437조 원이에요.",
+            "link": {
+              "label": "Stock Analysis · 2026.10.30 ›",
+              "to": "url:F2"
+            }
+          }
+        },
+        {
+          "q": "ROE는 어떻게 되나요?",
+          "a": {
+            "kind": "offer",
+            "text": "기업 분석 화면에 ROE·PER·PBR 같은 주요 재무 비율을 추가해 드릴까요?",
+            "yes": "예",
+            "no": "아니요",
+            "onYes": "addRatios"
+          }
+        }
+      ],
+      "answerDelayMs": 500
+    },
+    "quiz": {
+      "placeholder": "삼성전자는 …",
+      "chips": [
+        {
+          "label": "스마트폰·TV·가전",
+          "match": [
+            "스마트폰",
+            "TV",
+            "가전"
+          ]
+        },
+        {
+          "label": "반도체",
+          "match": [
+            "반도체"
+          ]
+        },
+        {
+          "label": "디스플레이",
+          "match": [
+            "디스플레이"
+          ]
+        },
+        {
+          "label": "만들어 판다",
+          "match": [
+            "만들어 판다"
+          ]
+        }
+      ],
+      "sample": "삼성전자는 반도체랑 갤럭시 스마트폰을 만들어서 파는 회사"
+    }
+  }
+}
