@@ -3,7 +3,34 @@
 프레임 링크 만드는 법: `https://www.figma.com/design/<파일 키>/Polaris?node-id=<노드 ID에서 : 대신 ->`
 예: P1 디오라마 = https://www.figma.com/design/3cYwjtDxjqvJNtkXhIMouR/Polaris?node-id=129-206
 
-## 0. 지금 기준 — PN 0.3v 모음 `Hh2YLWt4xusZwnRwIXNiSG` (2026-11-16)
+## 0. 지금 기준 — PN 0.8v 모음 `ZffC90ry8cf5qqaqt0PTnQ` (2026-11-16, v6)
+
+★ 페이지 `2002:3` 「★ 모음 · 쓸만한 화면 한 줄 (첨삭용)」. 본 줄 y=236(S1 → S13), 곁가지 줄 y=1660(S8 아래 S8a, 그 오른쪽 S10). 「마스터 PDF」 0장과 같다. 캡처(390 폭 1x)는 `docs/master-0.8v/screens/`. 11/16 Figma MCP(claude.ai 연결, Pro 팀 Full 좌석)로 18프레임 모두 읽힘. 「* 이렇게 되면 좋겠다」(2005:2670) 페이지는 v1~v6 추구안을 모은 보관 페이지다.
+
+| 화면 | 프레임 ID | v6 주소 | v6 파일 |
+|---|---|---|---|
+| S1 시작 | 2002:671 | `#/start` | screens/Start.tsx |
+| S2 사진 선택 · 시트 | 2002:681 | `#/start/sheet` | screens/Start.tsx |
+| S2b 앨범에서 고르기 | 2075:1716 | `#/album` | screens/Album.tsx |
+| S2c 올린 사진 확인 | 2075:1806 | `#/photo` | screens/Photo.tsx · components/PhotoCard.tsx |
+| S3 읽는 중 | 2079:1774 | `#/reading`(?freeze=1~5) | screens/Reading.tsx · reading.ts |
+| S4 인식 확인 | 2079:1844 | `#/holdings` | screens/Holdings.tsx |
+| S5 오버뷰 · 홈 | 2096:854 | `#/overview` | screens/Overview.tsx · components/Treemap.tsx · treemap.ts |
+| S6 회사 요약 · 디오라마 | 2079:2117 | `#/company/005930` | screens/Company.tsx · components/Diorama.tsx |
+| S7 갈래 펼침 · 반도체 | 2048:1670 | `#/company/005930/seg/ds` | screens/Company.tsx |
+| S8 기업 분석 · 짧게 | 2103:934 | `#/analysis/005930` | screens/Analysis.tsx |
+| S8a 어떻게 돈을 벌까 · 펼침 | 2098:882 | `#/analysis/005930/how/dx` | screens/How.tsx |
+| S9 묻기 · 대화 중 | 2047:1657 | `#/chat/005930` | screens/Chat.tsx · components/Thread.tsx · chatScript.ts |
+| S9b 묻기 · 화면에 추가 제안 | 2117:861 | `#/chat/005930`(대본 2개) | screens/Chat.tsx |
+| S9c 기업 분석 · 재무 비율 추가됨 | 2111:895 | `#/analysis/005930`(ratios) | screens/Analysis.tsx |
+| S10 출처 · 한 줄 답 | 2088:712 | `#/source/verdict` · `segment/:id` · `segments` | screens/Source.tsx |
+| S11 한 문장으로 · 입력 전 | 2047:1835 | `#/quiz/005930` | screens/Quiz.tsx · quizChips.ts |
+| S12 한 문장으로 · 입력 중 | 2047:1912 | `#/quiz/005930`(글자 있음) | screens/Quiz.tsx |
+| S13 다 봤어요 | 2047:1988 | `#/done/005930` | screens/Done.tsx |
+
+변수 · 효과: `:root` = 마스터 tokens.css. Figma 실측과 다른 곳(파란 빛 퍼짐, 라벨 자리, 버튼 그림자)은 `v6/DECISIONS.md`.
+
+## 0b. 이전 기준 — PN 0.3v 모음 `Hh2YLWt4xusZwnRwIXNiSG` (2026-11-16)
 
 원본 파일(아래 1장)을 11/11에 초안으로 복제한 파일이다. 원본은 읽기 전용이라 여기서 작업한다. 첫 페이지 "★ 모음 · 쓸만한 화면 한 줄 (첨삭용)"(2002:3)의 y=236 줄이 지금 흐름이고, 0~6 · 보관 페이지는 창고다.
 노란 "여기를 클릭해 주세요" 라벨은 목업용 다음 단계 표시다(코드: `v5/src/components/Hint.tsx`, 위아래로 통통 움직임). 캡처: `v5/shots/figma/`(11/16).
