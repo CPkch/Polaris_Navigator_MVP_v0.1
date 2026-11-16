@@ -1,5 +1,6 @@
-# main에 푸시하면 v1~v6을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 해서 병합 전에 리눅스 빌드가 되는지 본다.
-# 주소: <pages>/v1/ … <pages>/v6/ — 루트는 v6(0.8v 시연판)으로 보낸다(바꾸려면 아래 url=./v6/).
+# main에 푸시하면 v1~v5와 release-1.0을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 해서 병합 전에 리눅스 빌드가 되는지 본다.
+# 주소: <pages>/v1/ … <pages>/v5/, <pages>/release-1.0/ — 루트는 release-1.0(0.8v 시연판, 이전 이름 v6)으로 보낸다(바꾸려면 아래 url=./release-1.0/).
+# 인터넷 없이 여는 시연 파일: <pages>/release-1.0/Polaris_release-1.0_offline.zip
 # 저장소 Settings → Pages → Source가 "GitHub Actions"여야 한다.
 name: Deploy to GitHub Pages
 
@@ -38,7 +39,7 @@ jobs:
             v3/package-lock.json
             v4/package-lock.json
             v5/package-lock.json
-            v6/package-lock.json
+            release-1.0/package-lock.json
 
       - name: Build v1
         working-directory: v1
@@ -60,9 +61,9 @@ jobs:
         working-directory: v5
         run: npm ci && npm run build
 
-      - name: Build v6
-        working-directory: v6
-        run: npm ci && npm run build
+      - name: Build release-1.0
+        working-directory: release-1.0
+        run: npm ci && npm run build && npm run build:file
 
       - name: Assemble site
         run: |
@@ -72,26 +73,28 @@ jobs:
           cp -r v3/dist site/v3
           cp -r v4/dist site/v4
           cp -r v5/dist site/v5
-          cp -r v6/dist site/v6
+          cp -r release-1.0/dist site/release-1.0
+          (cd release-1.0/dist-file && zip -q -X ../../site/release-1.0/Polaris_release-1.0_offline.zip Polaris_release-1.0_demo.html demo_guide_off.html)
           cat > site/index.html <<'EOF'
           <!doctype html>
           <html lang="ko">
             <head>
               <meta charset="UTF-8" />
-              <meta http-equiv="refresh" content="0; url=./v6/" />
+              <meta http-equiv="refresh" content="0; url=./release-1.0/" />
               <title>Polaris Navigator</title>
             </head>
             <body>
-              <a href="./v6/">Polaris Navigator v6 (0.8v 시연)</a> · <a href="./v6/?guide=off">v6 안내 끔</a> · <a href="./v5/">v5</a> · <a href="./v4/">v4</a> · <a href="./v3/">v3</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
+              <a href="./release-1.0/">Polaris Navigator release-1.0 (0.8v 시연)</a> · <a href="./release-1.0/?guide=off">안내 끔</a> · <a href="./release-1.0/Polaris_release-1.0_offline.zip">인터넷 없이 여는 파일(zip)</a> · <a href="./v5/">v5</a> · <a href="./v4/">v4</a> · <a href="./v3/">v3</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
             </body>
           </html>
           EOF
 
-      - name: Check v6 files
+      - name: Check release-1.0 files
         run: |
-          test -f site/v6/index.html
-          test "$(ls site/v6/images/*.webp | wc -l)" -eq 6
-          grep -q 'url=./v6/' site/index.html
+          test -f site/release-1.0/index.html
+          test "$(ls site/release-1.0/images/*.webp | wc -l)" -eq 6
+          unzip -l site/release-1.0/Polaris_release-1.0_offline.zip | grep -q Polaris_release-1.0_demo.html
+          grep -q 'url=./release-1.0/' site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

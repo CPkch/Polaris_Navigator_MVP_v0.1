@@ -1,13 +1,17 @@
-Polaris Navigator v6 — 0.8v 목업 · 시연판 (2026-11-16)
+Polaris Navigator release-1.0 — 0.8v 목업 · 시연판 (2026-11-16)
+이전 이름 v6. 11/16 최종본에 가까운 판이라 v 번호와 따로 release-1.0으로 이름을 바꿨다.
 기준: 「Polaris 0.8v 목업 · 시연 마스터」 PDF + Figma PN 0.8v 모음(ZffC90ry8cf5qqaqt0PTnQ) ★ 페이지 18화면.
 v5(0.3v 흐름)를 복사해 시작했다. 판단 기록은 DECISIONS.md, 프레임 지도는 ../docs/figma-map.md 0장.
 
 [여는 법]
-  배포 주소(main에 병합된 뒤): https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/  → v6로 넘어간다
-    안내 끄고 보기(사용자 시험용): …/v6/?guide=off
+  시연 주소(설치 없이 아무 컴퓨터 · 휴대폰에서): https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/  → release-1.0으로 넘어간다
+    바로: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/
+    안내 끄고 보기(사용자 시험용): https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/?guide=off
+  인터넷 없이 시연: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/Polaris_release-1.0_offline.zip 을 받아 압축을 풀고
+    Polaris_release-1.0_demo.html 을 더블클릭(크롬 · 엣지 · 사파리). 안내 끔은 demo_guide_off.html
   내 컴퓨터(저장소 맨 위에서):
-    npm --prefix v6 ci
-    npm --prefix v6 run dev        → http://localhost:5173/
+    npm --prefix release-1.0 ci
+    npm --prefix release-1.0 run dev        → http://localhost:5173/
   휴대폰 크기로 보려면 크롬 개발자 도구(F12) → 기기 모드(390×844)
 
 [시연 대본 16단계] 노란 「여기를 클릭해 주세요」를 따라 누르면 처음 화면으로 돌아온다(약 2분 15초).
@@ -35,9 +39,9 @@ v5(0.3v 흐름)를 복사해 시작했다. 판단 기록은 DECISIONS.md, 프레
 - 저장은 sessionStorage polaris-v6-*만(탭을 닫으면 사라짐).
 
 [명령] (저장소 맨 위에서)
-  npm --prefix v6 test          트리맵 · 읽기 · 대본 · 칩 · 세션 · 주소 · 입력 · 대화 차단 규칙 시험
-  npm --prefix v6 run check     데이터 · 금지어 · 합계 · 출처 · 마스터 첨부 대조
-  npm --prefix v6 run build     검사 → 시험 → 타입 검사 → 빌드(dist/)
-  npm --prefix v6 run preview -- --port 4173 을 띄워 두고
-  npm --prefix v6 run shots     화면 18장 캡처(v6/shots/) + 시연 16단계 자동 + ?guide=off 확인
-  npm --prefix v6 run build:file  더블클릭 시연 파일(dist-file/Polaris_v6_demo.html, 인터넷 없이 열림)
+  npm --prefix release-1.0 test          트리맵 · 읽기 · 대본 · 칩 · 세션 · 주소 · 입력 · 대화 차단 규칙 시험
+  npm --prefix release-1.0 run check     데이터 · 금지어 · 합계 · 출처 · 마스터 첨부 대조
+  npm --prefix release-1.0 run build     검사 → 시험 → 타입 검사 → 빌드(dist/)
+  npm --prefix release-1.0 run preview -- --port 4173 을 띄워 두고
+  npm --prefix release-1.0 run shots     화면 18장 캡처(release-1.0/shots/) + 시연 16단계 자동 + ?guide=off 확인
+  npm --prefix release-1.0 run build:file  더블클릭 시연 파일(dist-file/Polaris_release-1.0_demo.html, 인터넷 없이 열림)

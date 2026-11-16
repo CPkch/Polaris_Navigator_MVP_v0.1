@@ -1,12 +1,12 @@
 ---
 paths:
-  - "v6/src/data/**"
-  - "v6/src/chat.ts"
-  - "v6/src/chatScript.ts"
-  - "v6/scripts/**"
+  - "release-1.0/src/data/**"
+  - "release-1.0/src/chat.ts"
+  - "release-1.0/src/chatScript.ts"
+  - "release-1.0/scripts/**"
 ---
 
-# 데이터 · 문구 규칙 (v6, 마스터 0.8v 7장)
+# 데이터 · 문구 규칙 (release-1.0, 마스터 0.8v 7장)
 
 - `samsung.json` = v4 원본(company · verdict · segments · sources P1 · F1 · images · chips · faq · chat · blockedPatterns(19) · forbiddenWords(10) · disclaimer) + `sources.F2`(Stock Analysis) + 맨 위 `v08` 키(basisShort · segmentCodes · sourcePaths · diorama · how · businessModel · market · chatScript · quiz). `v08`과 F2는 마스터 첨부와 한 글자도 다르지 않아야 한다(check가 대조).
 - `demo_portfolio.json`: 시연 포트폴리오 5종목(사진에서 읽었다고 보는 사용자 값). 평가금액 합 = 7,000,000, 비중 = 평가금액 ÷ 총액 × 100. groups는 목업 표기.
@@ -16,6 +16,6 @@ paths:
 - 원문 글자는 고치지 않는다. 형광(`highlight`)은 원문(`text`) 안에 그대로 들어 있어야 한다. 갈래 설명은 화면에 첫 문장만 낸다(`firstSentence`).
 - `sources.P1.text`는 사람이 KIND의 2025 사업보고서("I. 회사의 개요 › 1. 회사의 개요 › 라. 주요 사업의 내용")에서 붙여 넣는다. 지어내거나 요약해서 채우지 않는다.
 - 숫자: 2025년 부문 매출 DX 188.0조 · DS 130.1조(메모리 104.1조) · SDC 29.8조 · Harman 15.8조 → 비중 52 · 36 · 8 · 4. 부문 합 363.7조 기준이다. 연결 매출 333.6조보다 큰 것은 부문 사이 내부거래 때문이다.
-- 바꾼 뒤 `npm --prefix v6 run check`로 금지어 · 합계 · 출처를 검사한다.
+- 바꾼 뒤 `npm --prefix release-1.0 run check`로 금지어 · 합계 · 출처를 검사한다.
 - 대화 차단 규칙(blockedPatterns · forbiddenWords)을 바꾸면 `scripts/test-chat.mjs`에 막아야 할 질문과 막지 말아야 할 질문을 둘 다 사례로 더한다.
 - 저장 키 이름(`polaris-v6-*`)을 바꾸면 `scripts/shots.v6.config.json`의 `seed`도 같이 바꾼다.

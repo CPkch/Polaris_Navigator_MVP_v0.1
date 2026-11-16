@@ -3,7 +3,7 @@
 // - 그림(public/images · 번들 자산)은 data: 주소로 넣는다. 같은 그림은 한 번만(상수로 두고 가리킨다).
 // - 글꼴(Noto Sans KR 400 · 500 · 700)은 앱 글자가 쓰는 범위 조각(woff2)만 넣는다(file://에서는 글꼴 파일도 막힌다).
 //   대화 입력 등 데이터 밖 글자는 시스템 글꼴로 보일 수 있다.
-// 쓰는 법(v6에서): npm run build && npm run build:file   → dist-file/Polaris_v6_demo.html · demo_guide_off.html
+// 쓰는 법(release-1.0에서): npm run build && npm run build:file   → dist-file/Polaris_release-1.0_demo.html · demo_guide_off.html
 //   (다른 곳: node scripts/build-file.mjs <dist 폴더> <출력 폴더>)
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
@@ -118,12 +118,12 @@ if (leftovers.length) throw new Error(`그림 주소가 남아 있음: ${leftove
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
-writeFileSync(join(out, 'Polaris_v6_demo.html'), html)
+writeFileSync(join(out, 'Polaris_release-1.0_demo.html'), html)
 writeFileSync(
   join(out, 'demo_guide_off.html'),
-  `<!doctype html>\n<html lang="ko"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0; url=Polaris_v6_demo.html?guide=off#/start" /><title>Polaris Navigator — 안내 끔</title></head>\n<body><a href="Polaris_v6_demo.html?guide=off#/start">Polaris Navigator (안내 끔)</a></body></html>\n`,
+  `<!doctype html>\n<html lang="ko"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0; url=Polaris_release-1.0_demo.html?guide=off#/start" /><title>Polaris Navigator — 안내 끔</title></head>\n<body><a href="Polaris_release-1.0_demo.html?guide=off#/start">Polaris Navigator (안내 끔)</a></body></html>\n`,
 )
 const mb = (n) => (n / 1024 / 1024).toFixed(1)
 console.log(
-  `dist-file/Polaris_v6_demo.html ${mb(Buffer.byteLength(html))}MB — 그림 ${consts.length}장(바꾼 곳 ${replaced}), 글꼴 조각 ${kept}개(${mb(fontBytes)}MB) · 뺀 조각 ${dropped}개`,
+  `dist-file/Polaris_release-1.0_demo.html ${mb(Buffer.byteLength(html))}MB — 그림 ${consts.length}장(바꾼 곳 ${replaced}), 글꼴 조각 ${kept}개(${mb(fontBytes)}MB) · 뺀 조각 ${dropped}개`,
 )

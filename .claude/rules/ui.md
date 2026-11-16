@@ -1,11 +1,11 @@
 ---
 paths:
-  - "v6/src/**/*.tsx"
-  - "v6/src/styles.css"
-  - "v6/src/styles/**"
+  - "release-1.0/src/**/*.tsx"
+  - "release-1.0/src/styles.css"
+  - "release-1.0/src/styles/**"
 ---
 
-# 화면 규칙 (v6, 마스터 0.8v 4 · 5장)
+# 화면 규칙 (release-1.0, 마스터 0.8v 4 · 5장)
 
 - 기준 화면은 390×844. 넓은 창에서는 가운데 390 열만 쓴다. 세로 스크롤은 허용(S4 1374 · S5 1259 · S8 1157 · S8a 966 · S9b 995 · S9c 1300).
 - 화면 뼈대: 상태 표시줄(장식, 9:41) → 위쪽(뒤로 · 큰 제목, 안쪽 20/24/28/24) → 시트(#fafaf8, 위 모서리 28) → 시트 안 내용 → 맨 아래 고지. S6 · S7만 그림이 맨 위를 차지한다. `components/Screen.tsx`를 쓴다.
@@ -17,4 +17,4 @@ paths:
 - 화면 전환 애니메이션 없음. 있는 것: S2 시트 200ms · S3 읽기 · S7 선택 200ms · S9 답 0.5초 뒤. `prefers-reduced-motion`이면 모두 즉시.
 - 입력칸 글자는 16px 이상(S11). 키보드 높이는 `--kb`(visualViewport).
 - 디오라마 그림은 회사마다 `public/images/diorama_<ticker>.webp`(1254×1254, 투명, 간판 · 로고 포함). 이름표 · 핀은 그 위에 얹은 레이어이고 자리는 `samsung.json` `v08.diorama`.
-- 화면을 바꾼 뒤에는 `npm --prefix v6 run shots`로 캡처를 다시 찍고, `docs/master-0.8v/screens/`의 같은 화면과 나란히 비교한다.
+- 화면을 바꾼 뒤에는 `npm --prefix release-1.0 run shots`로 캡처를 다시 찍고, `docs/master-0.8v/screens/`의 같은 화면과 나란히 비교한다.

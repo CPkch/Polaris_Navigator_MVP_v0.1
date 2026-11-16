@@ -1,11 +1,11 @@
 // Polaris 0.8v 목업 — 화면 18장 캡처 + 시연 대본 16단계 자동 실행 + ?guide=off 확인(Playwright, devDependency만 사용)
 // 마스터 첨부 초안(docs/master-0.8v/scripts/shots-v6.mjs)을 이 저장소에 맞게 고쳐 썼다.
 // 쓰는 법(저장소 맨 위에서):
-//   npm --prefix v6 run build
-//   npm --prefix v6 run preview -- --port 4173          (다른 터미널에 띄워 둔다)
-//   npm --prefix v6 run shots                           (= node scripts/shots-v6.mjs all · screens | demo | all)
-//   배포 주소에 대고: BASE_URL=https://…/v6/ npm --prefix v6 run shots:demo
-// 결과: v6/shots/S01_start.png … , demo_01.png … , guide_off.png, report-v6.json
+//   npm --prefix release-1.0 run build
+//   npm --prefix release-1.0 run preview -- --port 4173          (다른 터미널에 띄워 둔다)
+//   npm --prefix release-1.0 run shots                           (= node scripts/shots-v6.mjs all · screens | demo | all)
+//   배포 주소에 대고: BASE_URL=https://…/release-1.0/ npm --prefix release-1.0 run shots:demo
+// 결과: release-1.0/shots/S01_start.png … , demo_01.png … , guide_off.png, report-v6.json
 // 전제: 화면마다 다음에 누를 곳 하나에 data-guide="next"가 붙어 있다(안내 모드를 꺼도 속성은 남긴다).
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'

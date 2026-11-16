@@ -52,6 +52,7 @@
   (11/16: main은 그대로 8675dcc. 로컬 브랜치 `feature/v5-figma-0.3v-flow`에 11/8 zip의 v4를 `v4/`로 넣었다. 김찬혁의 v4와 다를 수 있다. 아직 커밋 · push 안 함)
 - 배포 워크플로(`.github/workflows/deploy.yml`)는 v1~v3만 빌드한다. v4 · v5를 올리려면 판마다 빌드 단계, `cache-dependency-path` 줄, `cp -r vN/dist site/vN` 줄을 더하고, 필요하면 루트 이동 주소를 바꾼다.
   → 11/16: v4 · v5 빌드 · 복사 줄을 더했다(루트는 v3 그대로).
+  → 11/16: `v6/`를 `release-1.0/`으로 이름을 바꿔 배포에 넣고 루트를 여기로 보냈다. 인터넷 없이 여는 시연 zip을 CI가 만든다.
 - v4 zip 파일들은 CRLF(Windows) 줄바꿈이었다. 저장소에 올릴 때 줄바꿈이 섞이지 않게 확인한다.
 
 ## 과정

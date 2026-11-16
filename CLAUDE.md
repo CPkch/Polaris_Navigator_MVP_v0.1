@@ -4,21 +4,21 @@
 
 ## 폴더
 
-- 지금 작업하는 폴더: `v6/` (11/16, `v5/`를 복사해 시작). 기준은 「Polaris 0.8v 목업 · 시연 마스터」 PDF(11/16)와 그 첨부 `docs/master-0.8v/`. 이전 판 `v1/`~`v5/`는 비교용이라 고치지 않는다.
+- 지금 작업하는 폴더: `release-1.0/` (11/16, `v5/`를 복사해 시작한 `v6/`의 새 이름. 최종본에 가까워 v 번호와 나눴다). 기준은 「Polaris 0.8v 목업 · 시연 마스터」 PDF(11/16)와 그 첨부 `docs/master-0.8v/`. 이전 판 `v1/`~`v5/`는 비교용이라 고치지 않는다.
 - `v5/` = Figma 0.3v 흐름(S1~S13) 목업(11/16, 얼림). `v4/` = 11/8 김찬혁 판(Sprint 2까지). 결정 기록은 판마다 `DECISIONS.md`.
 - `docs/master-0.8v/` = 마스터 첨부(데이터 3 · 토큰 · 그림 6 · Figma 화면 18장 · 점검 스크립트 초안). 화면 18장(`screens/`)이 캡처 비교 기준이다.
 - `docs/figma-map.md` = Figma 파일 · 페이지 · 프레임 ID. `docs/open-issues.md` = 열린 문제와 결정 대기 목록. `docs/plans/` = 계획서.
-- 배포: `main`에 병합하면 `.github/workflows/deploy.yml`이 판마다 빌드해 GitHub Pages에 올린다(루트 주소 → `v6/`).
+- 배포: `main`에 병합하면 `.github/workflows/deploy.yml`이 판마다 빌드해 GitHub Pages에 올린다(루트 주소 → `release-1.0/`, 인터넷 없이 여는 시연 zip도 함께).
 
 ## 명령 (저장소 맨 위에서)
 
-- 설치: `npm --prefix v6 ci`
-- 시험: `npm --prefix v6 test` (트리맵 배치 · 읽기 시간표 · 대화 대본 · 칩 · 세션 초기화 · 주소 · 입력 · 대화 차단 규칙, Node 내장 test)
-- 데이터 · 금지어 검사: `npm --prefix v6 run check` (「주의」는 알리기만, 「실패」면 빌드가 멈춤)
-- 빌드: `npm --prefix v6 run build` (prebuild에서 데이터 검사와 시험이 먼저 돈다)
-- 개발 서버: `npm --prefix v6 run dev` → http://localhost:5173
-- 화면 점검: 빌드한 뒤 `npm --prefix v6 run preview -- --port 4173`을 띄워 두고 `npm --prefix v6 run shots`. 화면 18장 캡처(`v6/shots/`) + 시연 16단계 자동 실행 + `?guide=off` 확인. 콘솔 오류 · 가로 스크롤 · 고지 개수 · 안내 대상 개수를 검사한다.
-- 한 화면 캡처: `node v6/scripts/snap.mjs <baseUrl> /chat/005930 <out.png> [full] '<seed JSON>'` (주소는 # 없이 — Git Bash가 `#/…`를 경로로 바꾼다).
+- 설치: `npm --prefix release-1.0 ci`
+- 시험: `npm --prefix release-1.0 test` (트리맵 배치 · 읽기 시간표 · 대화 대본 · 칩 · 세션 초기화 · 주소 · 입력 · 대화 차단 규칙, Node 내장 test)
+- 데이터 · 금지어 검사: `npm --prefix release-1.0 run check` (「주의」는 알리기만, 「실패」면 빌드가 멈춤)
+- 빌드: `npm --prefix release-1.0 run build` (prebuild에서 데이터 검사와 시험이 먼저 돈다)
+- 개발 서버: `npm --prefix release-1.0 run dev` → http://localhost:5173
+- 화면 점검: 빌드한 뒤 `npm --prefix release-1.0 run preview -- --port 4173`을 띄워 두고 `npm --prefix release-1.0 run shots`. 화면 18장 캡처(`release-1.0/shots/`) + 시연 16단계 자동 실행 + `?guide=off` 확인. 콘솔 오류 · 가로 스크롤 · 고지 개수 · 안내 대상 개수를 검사한다.
+- 한 화면 캡처: `node release-1.0/scripts/snap.mjs <baseUrl> /chat/005930 <out.png> [full] '<seed JSON>'` (주소는 # 없이 — Git Bash가 `#/…`를 경로로 바꾼다).
 
 ## 스택 (바꾸지 않는다)
 
@@ -51,7 +51,7 @@
 ## 일하는 순서
 
 - 큰 변경은 Plan 모드에서 계획부터 세운다. 바꿀 것과 지울 것을 기능 · 화면 · 데이터 · 문구로 나눈 표를 만들고, 승인을 받은 뒤 고친다.
-- 정해지지 않은 동작은 짐작해서 만들지 않고 묻는다. 판단한 것은 `v6/DECISIONS.md`에 날짜와 함께 적는다.
+- 정해지지 않은 동작은 짐작해서 만들지 않고 묻는다. 판단한 것은 `release-1.0/DECISIONS.md`에 날짜와 함께 적는다.
 - 끝내기 전에 반드시: 시험 → 빌드 → 화면 점검(콘솔 오류 0, 가로 스크롤 0, 화면마다 고지 1개, 안내 대상 1개 이하, 시연 16단계) → 바뀐 화면 캡처를 Figma 화면과 비교.
-- 커밋은 기능 단위로 `feature/v6-<이름>` 브랜치에 한다. push와 PR 병합은 사람이 한다.
+- 커밋은 기능 단위로 `feature/release-1.0-<이름>` 브랜치에 한다. push와 PR 병합은 사람이 한다.
 - 접근성: 누르는 자리 44px 이상(S6 · S7 핀은 12px 둘레로 44px 투명 영역), 입력칸 글자 16px 이상(S11), 글자 대비 4.5 이상. 예외: 고지 · 트리맵 라벨 등 마스터가 정한 색(#b8b2ac 등)은 PDF 값 그대로(DECISIONS).
