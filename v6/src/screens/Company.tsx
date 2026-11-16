@@ -1,0 +1,130 @@
+import { useRef } from 'react'
+import Screen from '../components/Screen'
+import NavBack from '../components/NavBack'
+import Button from '../components/Button'
+import Guide from '../components/Guide'
+import Diorama from '../components/Diorama'
+import { Headline, Subtitle } from '../components/Headline'
+import { SourceLine } from '../components/Links'
+import { copy, fill, firstSentence } from '../copy'
+import { data, segmentOf, segTone, v08 } from '../data'
+import { holdingOf } from '../demo'
+import type { SourceTarget } from './types'
+
+// S6 회사 요약 · 디오라마(#/company/:ticker) · S7 갈래 펼침(#/company/:ticker/seg/:id).
+// Figma 0.8v 2079:2117(S6) · 2048:1670(S7), 마스터 S6 · S7. 두 상태가 같은 그림(Diorama)을 쓰고, 큰 버튼은 둘 다 y=712.
+// S6: 큰 제목 y=380 · 부제 y=472 · 시트 y=511(회사 이름 · 한 줄 답 · DART 페이지 ›) · 안내 = 반도체 알약
+// S7: 시트 y=453(흰, 손잡이 · 갈래 머리 · 첫 문장 · 출처 줄) · 안내 = 기업 분석
+export interface CompanyProps {
+  ticker: string
+  seg: string | null // 고른 갈래(S7). null이면 S6
+  onBack: () => void
+  onSegment: (id: string) => void // 알약 · 핀 → S7(S6에서는 push, S7에서는 replace — App이 고른다)
+  onCloseSegment: () => void // 고른 알약 · 핀 다시 · 손잡이 → S6 (back)
+  onAnalyze: () => void // 기업 분석 → S8 (push)
+  onSource: (t: SourceTarget) => void // DART 페이지 › → verdict · 출처 줄 → segment
+}
+
+// 안내 대상 = 반도체 알약(마스터 2장 대본 7단계 「반도체 36%」 이름표)
+const GUIDE_SEG = 'ds'
+
+// S7 시트 손잡이(40×4): 누르거나 아래로 끌면 S6. 손가락용 표시라 읽기 도구에는 숨긴다(같은 일은 뒤로 버튼).
+function Handle({ onClose }: { onClose: () => void }) {
+  const startY = useRef<number | null>(null)
+  const handled = useRef(false)
+  return (
+    <div
+      className="seg-sheet__handle"
+      aria-hidden="true"
+      onPointerDown={(e) => {
+        startY.current = e.clientY
+        handled.current = false
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      }}
+      onPointerUp={(e) => {
+        if (startY.current === null) return
+        const dy = e.clientY - startY.current
+        startY.current = null
+        if (dy > 16) {
+          handled.current = true
+          onClose()
+        } else if (dy < -16) {
+          handled.current = true // 위로 끈 것은 닫지 않는다
+        }
+      }}
+      onPointerCancel={() => {
+        startY.current = null
+      }}
+      onClick={() => {
+        if (handled.current) {
+          handled.current = false
+          return
+        }
+        onClose()
+      }}
+    />
+  )
+}
+
+export default function Company({ ticker, seg, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
+  const segment = segmentOf(seg)
+  const holding = holdingOf(ticker)
+
+  const hero = (
+    <Diorama
+      selected={segment ? segment.id : null}
+      guideSeg={segment ? undefined : GUIDE_SEG}
+      onSelect={onSegment}
+      onClose={onCloseSegment}
+    >
+      <NavBack onBack={onBack} size={40} className="diorama__back" />
+    </Diorama>
+  )
+
+  if (segment) {
+    return (
+      <Screen className="company company--seg" hero={hero} sheetClassName="seg-sheet">
+        <Handle onClose={onCloseSegment} />
+        <div className="seg-sheet__head" style={segTone(segment.id)}>
+          <span className="seg-sheet__dot" aria-hidden="true" />
+          <h2 className="seg-sheet__name">{segment.name}</h2>
+          <span className="seg-sheet__share">{segment.share}</span>
+        </div>
+        <p className="seg-sheet__text">{firstSentence(segment.text)}</p>
+        <SourceLine
+          label={fill(copy.S7.sourceLink, { pathF1: v08.sourcePaths.F1 })}
+          onClick={() => onSource({ kind: 'segment', id: segment.id })}
+        />
+        <div className="spacer" />
+        {/* Figma 「label space」 4px — 안내 라벨 자리 */}
+        <div className="seg-sheet__label-space" aria-hidden="true" />
+        <Guide overlap={13}>
+          <Button onClick={onAnalyze}>{copy.S7.next}</Button>
+        </Guide>
+      </Screen>
+    )
+  }
+
+  return (
+    <Screen
+      className="company"
+      hero={hero}
+      topClassName="company-top"
+      sheetClassName="company-sheet"
+      top={
+        <>
+          <Headline text={fill(copy.S6.title, { name: data.company.name })} />
+          {holding && <Subtitle text={fill(copy.S6.subtitle, { weight: holding.weight, basisShort: v08.basisShort })} />}
+        </>
+      }
+    >
+      <h2 className="company-sheet__name">{data.company.name}</h2>
+      <p className="company-sheet__answer">{data.verdict.answer}</p>
+      <SourceLine label={copy.S6.sourceLink} onClick={() => onSource({ kind: 'verdict' })} />
+      <div className="spacer" />
+      <Button className="company-sheet__next" onClick={onAnalyze}>
+        {copy.S6.next}
+      </Button>
+    </Screen>
+  )
+}

@@ -1,0 +1,42 @@
+{
+  "$comment": "Polaris 0.8v 목업 · 시연용 포트폴리오. 사진(broker_holdings.png)에서 읽었다고 가정하는 고정 값이다. 수량·평가금액은 '사진에서 읽은 사용자 값'이고 회사 사실이 아니다. groups는 Figma 0.8v의 목업 표기이며 KRX 분류가 아니다.",
+  "asOf": "2026.10.30",
+  "currency": "원",
+  "total": 7000000,
+  "photo": {
+    "src": "images/broker_holdings.webp",
+    "width": 898,
+    "height": 1751,
+    "cropTop": 300,
+    "cropHeight": 816,
+    "thumbCropTop": 0,
+    "tableRows": [
+      { "ticker": "005930", "y0": 705, "y1": 777 },
+      { "ticker": "000660", "y0": 777, "y1": 851 },
+      { "ticker": "005380", "y0": 851, "y1": 924 },
+      { "ticker": "035720", "y0": 924, "y1": 997 },
+      { "ticker": "373220", "y0": 997, "y1": 1069 }
+    ]
+  },
+  "holdings": [
+    { "ticker": "005930", "name": "삼성전자",       "qty": 12, "amount": 2800000, "weight": 40, "group": "semi", "tile": "#136f62", "hasSummary": true,  "image": "images/diorama_005930.webp" },
+    { "ticker": "000660", "name": "SK하이닉스",     "qty": 2,  "amount": 700000,  "weight": 10, "group": "semi", "tile": "#1c574d", "hasSummary": false, "image": "images/diorama_000660.webp" },
+    { "ticker": "005380", "name": "현대차",         "qty": 3,  "amount": 1050000, "weight": 15, "group": "auto", "tile": "#2b4da5", "hasSummary": false, "image": "images/diorama_005380.webp" },
+    { "ticker": "035720", "name": "카카오",         "qty": 35, "amount": 2100000, "weight": 30, "group": "net",  "tile": "#8e4c14", "hasSummary": false, "image": "images/diorama_035720.webp" },
+    { "ticker": "373220", "name": "LG에너지솔루션", "qty": 1,  "amount": 350000,  "weight": 5,  "group": "batt", "tile": "#6b44a0", "hasSummary": false, "image": "images/diorama_373220.webp" }
+  ],
+  "groups": [
+    { "id": "semi", "name": "반도체",   "color": "#136f62" },
+    { "id": "net",  "name": "인터넷",   "color": "#8e4c14" },
+    { "id": "auto", "name": "자동차",   "color": "#2b4da5" },
+    { "id": "batt", "name": "2차전지", "color": "#6b44a0" }
+  ],
+  "order": {
+    "photoAndS4": ["005930", "000660", "005380", "035720", "373220"],
+    "listAndBoard": "weight desc (같으면 photoAndS4 순서)"
+  },
+  "valueNotes": {
+    "qty": "SK하이닉스 2주 · 카카오 35주는 임의 값. 현대차 3주(주당 35만 원) · LG에너지솔루션 1주(35만 원)는 2026년 10월 시세에 가깝게 맞춘 값. 삼성전자 12주(주당 약 23만 원)는 2026-10-30 시가총액과 맞춘 값.",
+    "check": "amount 합 = total, weight = amount / total × 100 (정수)"
+  }
+}

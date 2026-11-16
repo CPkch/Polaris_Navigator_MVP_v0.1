@@ -1,0 +1,168 @@
+import { Fragment } from 'react'
+import Screen from '../components/Screen'
+import NavBack from '../components/NavBack'
+import { Headline } from '../components/Headline'
+import Button from '../components/Button'
+import ChatButton from '../components/ChatButton'
+import Guide from '../components/Guide'
+import { copy, fill } from '../copy'
+import { data, v08, segTone } from '../data'
+import { Icon } from '../icons'
+import type { SourceTarget } from './types'
+
+// S8 기업 분석(#/analysis/:ticker) · S9c 재무 비율 추가됨(같은 주소, ratios). Figma 0.8v 2103:934 · 2111:895, 마스터 22 · 26쪽.
+// 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음) + 큰 제목.
+// 시트: 한 줄 카드 → (S9c: 재무 비율) → 어디서 돈을 벌까(막대 + 갈래 4줄) → 비즈니스 모델 → QUIZ → 대화 입력.
+// 안내 대상: S8 = 대화 입력, S9c = QUIZ. Figma에서 라벨 가운데가 대상 위끝보다 4.2px 위(= 아래끝 12.8px 겹침), 가로는 0.8px 오른쪽.
+const GUIDE_OVERLAP = 12.8
+const GUIDE_DX = 0.8
+
+export interface AnalysisProps {
+  ticker: string
+  ratios: boolean // S9b 「예」 뒤: 한 줄 카드 아래 재무 비율 섹션(S9c)
+  onBack: () => void
+  onHow: (id: string) => void // 갈래 줄 → S8a (push)
+  onSource: (t: SourceTarget) => void // 한 줄 카드 아래 줄 → verdict · 「출처」 → segments
+  onQuiz: () => void // QUIZ → S11 (push)
+  onChat: () => void // 대화 입력 → S9 (push)
+}
+
+export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onChat }: AnalysisProps) {
+  const name = data.company.name
+  return (
+    <Screen
+      className="analysis"
+      top={
+        <>
+          <div className="analysis__nav">
+            <NavBack onBack={onBack} />
+            {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
+            <div className="analysis__search" aria-disabled="true">
+              <Icon name="search" size={18} />
+              <span className="analysis__search-text">{name}</span>
+            </div>
+          </div>
+          <Headline text={fill(copy.S8.title, { name })} />
+        </>
+      }
+    >
+      <section className="analysis__verdict">
+        <p className="analysis__verdict-q">{data.verdict.question}</p>
+        <p className="analysis__verdict-a">{data.verdict.answer}</p>
+        <button type="button" className="analysis__verdict-foot" onClick={() => onSource({ kind: 'verdict' })}>
+          {copy.S8.verdictFoot}
+        </button>
+      </section>
+
+      {ratios && <Ratios />}
+
+      <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
+
+      <BusinessModel />
+
+      <Guide active={ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
+        <Button onClick={onQuiz}>{copy.S8.quiz}</Button>
+      </Guide>
+      <Guide active={!ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
+        <ChatButton className="analysis__chat" onClick={onChat} />
+      </Guide>
+    </Screen>
+  )
+}
+
+// S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
+function Ratios() {
+  const market = v08.market
+  const source = data.sources[market.sourceId]
+  return (
+    <section className="analysis__section">
+      <div className="section-head">
+        <h2 className="analysis__section-title">{copy.S8.ratiosTitle}</h2>
+        <a className="analysis__section-link" href={source.url} target="_blank" rel="noopener noreferrer">
+          {copy.S8.sourceShort}
+        </a>
+      </div>
+      <div className="analysis__ratios">
+        <dl className="analysis__ratio-row">
+          {market.ratios.map((r) => (
+            <div key={r.key} className="analysis__ratio">
+              <dt className="analysis__ratio-label">{r.key}</dt>
+              <dd className="analysis__ratio-value">
+                <span className="analysis__ratio-num">{r.value}</span>
+                <span className="analysis__ratio-unit">{r.unit}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="analysis__ratio-source">{market.sourceLine}</p>
+      </div>
+    </section>
+  )
+}
+
+// 어디서 돈을 벌까: 「출처」 → S10 segments. 카드 = 비중 막대(넓이 ∝ 비중, 사이 2px) + 갈래 4줄(누르면 S8a 그 갈래 펼침)
+function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources: () => void }) {
+  return (
+    <section className="analysis__section">
+      <div className="section-head">
+        <h2 className="analysis__section-title">{copy.S8.segmentsTitle}</h2>
+        <button type="button" className="analysis__section-link" onClick={onSources}>
+          {copy.S8.sourceShort}
+        </button>
+      </div>
+      <div className="analysis__segs">
+        {/* 막대는 그림(비중은 아래 줄마다 글자로 있다) */}
+        <div className="analysis__bar" aria-hidden="true">
+          {data.segments.map((s) => (
+            <span key={s.id} className="analysis__bar-part" style={{ ...segTone(s.id), flexGrow: parseFloat(s.share) }} />
+          ))}
+        </div>
+        <ul className="analysis__seg-list">
+          {data.segments.map((s) => (
+            <li key={s.id} className="analysis__seg-item">
+              {/* 칸 사이 {' '}: 줄 모양은 그대로(플렉스 안 공백은 그리지 않음), 읽기 도구에는 낱말 사이가 띄어진다 */}
+              <button type="button" className="analysis__seg" style={segTone(s.id)} onClick={() => onHow(s.id)}>
+                <span className="analysis__seg-dot" aria-hidden="true" />
+                <span className="analysis__seg-name">{s.name}</span>{' '}
+                <span className="analysis__seg-code">{v08.segmentCodes[s.id]}</span>{' '}
+                <span className="analysis__seg-share">{s.share}</span>
+                <Icon name="chevron-right" size={20} stroke={2.5} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 라벨 · 상자 3개(갈래색 15% 원 + 아이콘, 제목, 부제) 사이 → · 귀환 줄
+function BusinessModel() {
+  const bm = v08.businessModel
+  return (
+    <section className="analysis__bm">
+      <h2 className="analysis__bm-caption">{bm.caption}</h2>
+      <div className="analysis__bm-flow">
+        {bm.nodes.map((node, i) => (
+          <Fragment key={node.title}>
+            {i > 0 && (
+              <span className="analysis__bm-arrow" aria-hidden="true">
+                <Icon name="arrow-right" size={20} />
+              </span>
+            )}
+            <div className="analysis__bm-node" style={segTone(node.tint)}>
+              <span className="analysis__bm-icon" aria-hidden="true">
+                <Icon name={node.icon} size={18} />
+              </span>
+              <span className="analysis__bm-text">
+                <span className="analysis__bm-title">{node.title}</span>{' '}
+                <span className="analysis__bm-sub">{node.sub}</span>
+              </span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+      <p className="analysis__bm-return">{bm.returnLine}</p>
+    </section>
+  )
+}

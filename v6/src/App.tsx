@@ -1,0 +1,266 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { data } from './data'
+import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
+import { canGoBack, historyIndex, parentOf, parseHash, pushRoute, replaceRoute, START, toHash, type Route } from './router'
+import { clearSession, initGuide, KEYS, read, write } from './session'
+import { GuideMode } from './components/Guide'
+import Start from './screens/Start'
+import Album from './screens/Album'
+import Photo from './screens/Photo'
+import Reading from './screens/Reading'
+import Holdings from './screens/Holdings'
+import Overview from './screens/Overview'
+import Company from './screens/Company'
+import Analysis from './screens/Analysis'
+import How from './screens/How'
+import Chat from './screens/Chat'
+import Source from './screens/Source'
+import Quiz from './screens/Quiz'
+import Done from './screens/Done'
+import type { SourceTarget } from './screens/types'
+
+// 흐름(Figma PN 0.8v ★ 페이지, 마스터 3장): S1 시작 → S2 시트 → S2b 앨범 → S2c 확인 → S3 읽는 중 → S4 인식 → S5 오버뷰
+// → S6 디오라마 → S7 갈래 → S8 기업 분석 → S9 대화(S9b 제안) → S9c 재무 비율 → S11 한 문장(S12) → S13 다 봤어요 → S1.
+// 곁가지: S8 갈래 줄 → S8a, 출처 줄 → S10. 사진 인식과 대화는 정해진 대본이다(서버 · LLM 없음).
+// 기록: push = 쌓음, replace = 바꿈(S3 → S4, S7 갈래 바꾸기, 「처음으로」), back = 뒤로. 상태 화면은 주소가 같고 세션 값으로 모습만 바뀐다.
+
+const TICKER = data.company.ticker
+const script = data.v08.chatScript
+
+function initialRoute(): Route {
+  return parseHash(window.location.hash, TICKER)
+}
+
+// 삼성전자 밖의 회사 요약 화면은 없다(다른 종목 칸은 누르지 않는다) → 주소로 열면 오버뷰로
+function redirectOf(route: Route): Route | null {
+  if ('ticker' in route && route.ticker !== TICKER) return { name: 'overview' }
+  if (route.name === 'company' && route.seg && !data.segments.some((s) => s.id === route.seg))
+    return { name: 'company', ticker: route.ticker, seg: null }
+  if (route.name === 'analysis' && route.how && !(route.how in data.v08.how.items))
+    return { name: 'analysis', ticker: route.ticker, how: null }
+  if (route.name === 'source' && route.kind === 'segment' && !data.segments.some((s) => s.id === route.id))
+    return { name: 'source', kind: 'verdict', id: null, from: null }
+  return null
+}
+
+function sourceRoute(t: SourceTarget): Route {
+  return { name: 'source', kind: t.kind, id: t.id ?? null, from: t.from ?? null }
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(initialRoute)
+  const [guide] = useState(() => initGuide(window.location.search, window.location.hash))
+  const [step, setStep] = useState(() => parseStep(read(KEYS.chatStep), script))
+  const [offerRaw, setOfferRaw] = useState<OfferState>(() => parseOffer(read(KEYS.offer)))
+  const [ratios, setRatios] = useState(() => read(KEYS.ratios) === '1')
+  const [quiz, setQuiz] = useState(() => read(KEYS.quiz) ?? '')
+
+  const offer = offerState(script, step, offerRaw)
+  const redirect = redirectOf(route)
+  const view = redirect ?? route
+  const key = toHash(view)
+
+  // 세션 값은 바뀔 때마다 sessionStorage에(글자 그대로)
+  useEffect(() => write(KEYS.chatStep, step > 0 ? String(step) : null), [step])
+  useEffect(() => write(KEYS.offer, offerRaw), [offerRaw])
+  useEffect(() => write(KEYS.ratios, ratios ? '1' : null), [ratios])
+  useEffect(() => write(KEYS.quiz, quiz !== '' ? quiz : null), [quiz])
+
+  // S1(#/start)을 열면 guide를 뺀 세션을 지운다(시연 되돌리기, 마스터 2장)
+  const resetSession = () => {
+    clearSession()
+    setStep(0)
+    setOfferRaw(null)
+    setRatios(false)
+    setQuiz('')
+  }
+  useLayoutEffect(() => {
+    if (view.name === 'start') resetSession()
+  }, [view.name])
+
+  // 화면을 떠날 때 스크롤을 적어 두고, 뒤로 돌아오면 복원한다. 새로 연 화면은 맨 위부터.
+  const scrolls = useRef<Record<string, number>>({})
+  const currentKey = useRef(key)
+  const restarting = useRef(false)
+
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual'
+    replaceRoute(initialRoute())
+    const onPop = () => {
+      if (restarting.current) {
+        // 「처음으로」: 기록 맨 앞까지 되감은 뒤 시작 화면으로 바꿔 넣는다
+        restarting.current = false
+        replaceRoute(START)
+        setRoute(START)
+        return
+      }
+      scrolls.current[currentKey.current] = window.scrollY
+      setRoute(parseHash(window.location.hash, TICKER))
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!redirect) return
+    replaceRoute(redirect)
+    setRoute(redirect)
+  }, [key])
+
+  // 키보드가 가린 높이(S11 입력칸). 아래에 붙는 버튼을 그만큼 올릴 때 쓴다.
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const sync = () => {
+      const covered = vv.scale > 1.01 ? 0 : Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      document.documentElement.style.setProperty('--kb', `${covered}px`)
+    }
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    return () => {
+      vv.removeEventListener('resize', sync)
+      vv.removeEventListener('scroll', sync)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    currentKey.current = key
+    window.scrollTo(0, scrolls.current[key] ?? 0)
+  }, [key])
+
+  const go = (next: Route) => {
+    scrolls.current[currentKey.current] = window.scrollY
+    delete scrolls.current[toHash(next)]
+    pushRoute(next)
+    setRoute(next)
+  }
+
+  const swap = (next: Route) => {
+    delete scrolls.current[toHash(next)]
+    replaceRoute(next)
+    setRoute(next)
+  }
+
+  // 뒤로 = 앱 안 기록이 있으면 history.back(), 없으면 3장 표의 부모 주소로
+  const back = () => {
+    if (canGoBack()) window.history.back()
+    else swap(parentOf(view, TICKER))
+  }
+
+  const restart = () => {
+    resetSession()
+    const steps = historyIndex()
+    if (steps > 0) {
+      restarting.current = true
+      window.history.go(-steps)
+    } else {
+      swap(START)
+    }
+  }
+
+  const toSource = (t: SourceTarget) => go(sourceRoute(t))
+  const analysis: Route = { name: 'analysis', ticker: TICKER, how: null }
+  const quizRoute: Route = { name: 'quiz', ticker: TICKER }
+
+  const screen = (() => {
+    switch (view.name) {
+      case 'start':
+      case 'sheet':
+        return (
+          <Start
+            sheet={view.name === 'sheet'}
+            onOpenSheet={() => go({ name: 'sheet' })}
+            onCloseSheet={back}
+            onAlbum={() => go({ name: 'album' })}
+          />
+        )
+      case 'album':
+        return <Album onBack={back} onPick={() => go({ name: 'photo' })} />
+      case 'photo':
+        return <Photo onBack={back} onRead={() => go({ name: 'reading', freeze: null })} onOther={back} />
+      case 'reading':
+        return <Reading freeze={view.freeze} onBack={back} onDone={() => swap({ name: 'holdings' })} />
+      case 'holdings':
+        return <Holdings onBack={back} onNext={() => go({ name: 'overview' })} />
+      case 'overview':
+        return (
+          <Overview
+            onBack={back}
+            onEdit={() => go({ name: 'holdings' })}
+            onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
+          />
+        )
+      case 'company':
+        return (
+          <Company
+            ticker={view.ticker}
+            seg={view.seg}
+            onBack={back}
+            onSegment={(id) =>
+              view.seg ? swap({ name: 'company', ticker: view.ticker, seg: id }) : go({ name: 'company', ticker: view.ticker, seg: id })
+            }
+            onCloseSegment={back}
+            onAnalyze={() => go(analysis)}
+            onSource={toSource}
+          />
+        )
+      case 'analysis':
+        if (view.how) {
+          return <How ticker={view.ticker} initial={view.how} onBack={back} onSource={toSource} onNext={() => go(quizRoute)} />
+        }
+        return (
+          <Analysis
+            ticker={view.ticker}
+            ratios={ratios}
+            onBack={back}
+            onHow={(id) => go({ name: 'analysis', ticker: view.ticker, how: id })}
+            onSource={toSource}
+            onQuiz={() => go(quizRoute)}
+            onChat={() => go({ name: 'chat', ticker: view.ticker })}
+          />
+        )
+      case 'chat':
+        return (
+          <Chat
+            ticker={view.ticker}
+            step={step}
+            offer={offer}
+            onPress={() => {
+              const r = press(script, step, offer)
+              if (!r.sent) return false
+              setStep(r.step)
+              if (r.offer !== offer) setOfferRaw(r.offer)
+              return true
+            }}
+            onYes={() => {
+              const r = answerYes()
+              setRatios(r.ratios === '1')
+              setOfferRaw(r.offer)
+              go(analysis)
+            }}
+            onNo={() => setOfferRaw(answerNo().offer)}
+            onSource={toSource}
+            onQuiz={() => go(quizRoute)}
+            onBack={back}
+          />
+        )
+      case 'source':
+        return <Source kind={view.kind} id={view.id} from={view.from} onBack={back} />
+      case 'quiz':
+        return (
+          <Quiz
+            ticker={view.ticker}
+            text={quiz}
+            onChange={setQuiz}
+            onDone={() => go({ name: 'done', ticker: view.ticker })}
+            onSkip={() => go({ name: 'done', ticker: view.ticker })}
+            onBack={back}
+          />
+        )
+      case 'done':
+        return <Done ticker={view.ticker} sentence={quiz} onSource={toSource} onRestart={restart} onBack={back} />
+    }
+  })()
+
+  return <GuideMode.Provider value={guide}>{screen}</GuideMode.Provider>
+}
