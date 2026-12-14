@@ -54,6 +54,15 @@
   /* 포트폴리오 (S5) — 종목 칸 색은 demo_portfolio.json의 tile, 산업 점 색은 groups.color */
   --tm-card: #2c2a26;
   --tm-box: #43413e;
+  /* 산업 색(서비스 줄 L01 고침 B, src/industryColor.ts): 자료에 산업 색이 없을 때 비중 큰 순서로 6색, 일곱째부터 회색.
+     1~4는 시연 산업 색과 같은 값. 빨강 없음(등락 색으로 읽히지 않게). 흰 글자 대비 5.9~7.8 */
+  --ind-1: #136f62;
+  --ind-2: #8e4c14;
+  --ind-3: #2b4da5;
+  --ind-4: #6b44a0;
+  --ind-5: #5a6b12;
+  --ind-6: #8c2d6e;
+  --ind-rest: var(--tm-box);
   --lot-demo: #0f7b6c; /* 회사 요약이 있는 종목 칸 */
   --lot-mock: #e9e9ec; /* 그 밖의 칸 */
 
@@ -1038,9 +1047,11 @@ img {
   overflow: hidden;
 }
 
-/* L01(서비스 줄): 산업으로 묶은 두 겹 squarify — 칸 넓이 = 비중(src/tmlayout.ts). 머리 줄 · 안쪽 여백을 넓이에서 떼지 않는다.
-   선은 칸 안쪽에 긋는다: 칸 1px(카드 색), 산업 경계는 위에 얹은 .tm-ind 2px. 칸 바탕 = 종목 색 → 산업 색 → 중립(--tm-box).
-   글자는 칸 크기로 정한 단계만(stack · line · pct · none). 비중 숫자는 자르지 않는다(이름만 말줄임). */
+/* L01(서비스 줄): 산업으로 묶은 두 겹 squarify — 칸 넓이 = 트리맵에 남은 것끼리의 비중(src/tmlayout.ts). 머리 줄 · 안쪽 여백을 넓이에서 떼지 않는다.
+   칸은 짧은 변 24px 이상(못 맞추는 작은 종목은 트리맵 아래 「작은 종목」 줄, sketch.css .sk-small).
+   선은 칸 안쪽에 긋는다: 칸 1px(카드 색), 산업 경계는 위에 얹은 .tm-ind 2px(칸이 24 이상이라 가려도 20px 남음).
+   칸 바탕 = 종목 색 → 산업 색(src/industryColor.ts: 자료 색 → --ind-1~6 → --ind-rest).
+   글자 단계(stack · line · pct · none)는 tierOf2()가 칸 크기와 글자 폭으로 정한다. 비중 숫자는 자르지 않는다. */
 .tm-cell {
   position: absolute;
   display: flex;
@@ -1053,14 +1064,9 @@ img {
   white-space: nowrap;
 }
 
-/* 아주 가는 칸(한 변 6px 미만, 최소 크기에 걸린 칸): 안쪽 선이 칸을 덮지 않게 선을 뺀다 */
-.tm-cell--thin {
-  box-shadow: none;
-}
-
-/* 「그 밖 n개」: 중립 바탕 */
-.tm-cell--other {
-  background: var(--tm-box);
+/* 「그 밖 n개」(같은 산업의 작은 종목 묶음): 산업 색 그대로, 이름은 말줄임 없이 다 들어갈 때만 칸으로 남는다 */
+.tm-cell--other .tm-cell__name {
+  overflow: visible;
 }
 
 .tm-cell__ind {
@@ -1082,7 +1088,7 @@ img {
   flex: none;
 }
 
-/* 이름 + 큰 숫자(폭 80 · 높이 52 이상) */
+/* 이름 + 큰 숫자(tierOf2: 높이 60 이상, 폭 80 · 숫자 글자 폭 + 16 이상) */
 .tm-cell--stack {
   flex-direction: column;
   align-items: flex-start;
@@ -1102,7 +1108,7 @@ img {
   line-height: 24px;
 }
 
-/* 이름 · 숫자 한 줄(폭 64 · 높이 26 이상) */
+/* 이름 · 숫자 한 줄(tierOf2: 높이 26 이상, 폭 16 + 6 + 이름 24 + 숫자 글자 폭 이상) */
 .tm-cell--line {
   align-items: center;
   justify-content: space-between;
@@ -1120,7 +1126,7 @@ img {
   line-height: 17px;
 }
 
-/* 숫자만(폭 48 · 높이 18 이상) */
+/* 숫자만(tierOf2: 높이 18 이상, 폭 8 + 숫자 글자 폭 이상) */
 .tm-cell--pct {
   align-items: center;
   justify-content: center;

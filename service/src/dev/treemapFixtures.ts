@@ -131,7 +131,23 @@ export const TREEMAP_CASES: TreemapCase[] = [
       ind('c', '다', [20, Number.NaN]),
     ],
   },
+  ...colorCases(),
 ]
+
+// 산업 색 확인(L01 고침 B): 산업 n개(2~12), 산업 비중은 큰 순서로 n, n−1, …, 1. 산업마다 종목 1~3개. 산업 색 자료 없음.
+export function colorCases(): TreemapCase[] {
+  const out: TreemapCase[] = []
+  for (let n = 2; n <= 12; n++) {
+    const industries: TmIndustryIn[] = []
+    for (let k = 1; k <= n; k++) {
+      const weight = n - k + 1
+      const parts = (k % 3) + 1
+      industries.push(ind(`c${n}-${k}`, `산업${k}`, Array.from({ length: parts }, (_, i) => (weight * (parts - i)) / ((parts * (parts + 1)) / 2))))
+    }
+    out.push({ id: `colors-${n}`, note: `산업 ${n}개(색 자료 없음)`, industries })
+  }
+  return out
+}
 
 // 씨앗을 정한 무작위 포트폴리오(시험이 넓게 훑을 때). 같은 씨앗이면 늘 같은 값.
 export function randomCases(count: number, seed = 20261215): TreemapCase[] {

@@ -19,6 +19,27 @@
       ]
     }
   ],
+  "L01fix": [
+    {
+      "name": "tmdev",
+      "base": "dev",
+      "path": "?tmdev=1",
+      "disclaimer": false,
+      "checks": [
+        "treemap",
+        "legend",
+        "tap"
+      ]
+    },
+    {
+      "name": "S05-overview",
+      "base": "preview",
+      "path": "#/overview",
+      "checks": [
+        "treemap"
+      ]
+    }
+  ],
   "L02": [
     {
       "name": "pending-000660",

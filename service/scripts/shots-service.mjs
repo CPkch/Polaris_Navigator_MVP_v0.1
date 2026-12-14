@@ -2,7 +2,9 @@
 // 대상은 scripts/shots.service.json의 <스텝> 목록. 각 대상을 390 · 320 폭으로 열어 캡처하고 점검한다.
 // - base "dev" = 개발 서버(DEV_URL, 기본 http://localhost:5273/), "preview" = 미리보기(PREVIEW_URL, 기본 http://localhost:4273/)
 // - 점검: 가로 스크롤 0, 콘솔 · 페이지 오류 0, 고지(.disclaimer) 개수(기본 1, disclaimer: false면 0),
-//   checks: "treemap"(칸 크기 · 틀 안 · 비중 숫자가 칸 안에 다 보임 · 글자 줄이 위아래로 안 잘림), "tap"(보이는 button · a · input · select 누르는 자리 44 이상)
+//   checks: "treemap"(칸 크기 · 짧은 변 24 이상 · 틀 안 · 비중 숫자가 칸 안에 다 보임 · 글자 줄이 위아래로 안 잘림 · 「그 밖」 이름 말줄임 없음 ·
+//            서로 붙은 다른 산업 칸(색 순서 6 이하)의 색이 다름), "legend"(개발 화면: 산업 목록 점 색 = 그 산업 칸 색),
+//           "tap"(보이는 button · a · input · select 누르는 자리 44 이상)
 // - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로}]
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
@@ -56,6 +58,11 @@ async function inspect(page, t) {
           const r = cell.getBoundingClientRect()
           const id = cell.getAttribute('aria-label') ?? '?'
           if (r.width <= 0 || r.height <= 0) problems.push(`칸 크기 0 이하: ${id}`)
+          if (Math.min(r.width, r.height) < 24 - 0.5) problems.push(`칸 짧은 변 24 미만: ${id} ${r.width.toFixed(1)}×${r.height.toFixed(1)}`)
+          if (cell.classList.contains('tm-cell--other')) {
+            const nm = cell.querySelector('.tm-cell__name')
+            if (nm && (nm.scrollWidth > nm.clientWidth + 1 || nm.getBoundingClientRect().right > r.right + 0.5)) problems.push(`「그 밖」 이름이 다 안 보임: ${id}`)
+          }
           if (r.left < fr.left - 0.5 || r.top < fr.top - 0.5 || r.right > fr.right + 0.5 || r.bottom > fr.bottom + 0.5) problems.push(`칸이 틀 밖: ${id}`)
           const w = cell.querySelector('.tm-cell__weight')
           if (w) {
@@ -69,6 +76,36 @@ async function inspect(page, t) {
             // 한글 글꼴은 줄 상자보다 1px 넘치는 것이 보통이라(잰 값 1) 2px까지는 봐준다. 예전 결함은 5px 눌림.
             if (lr.top < r.top - 0.5 || lr.bottom > r.bottom + 0.5 || line.scrollHeight - line.clientHeight > 2) problems.push(`글자 줄이 칸 위아래로 잘림: ${id}`)
           }
+        }
+        // 서로 붙은 다른 산업 칸은 색이 달라야 한다(산업 색 순서 6 이하, 자료 색은 0)
+        const cs = [...tm.querySelectorAll('.tm-cell')].map((el) => ({
+          r: el.getBoundingClientRect(),
+          ind: el.dataset.industry,
+          rank: el.dataset.rank === '' || el.dataset.rank === undefined ? 99 : Number(el.dataset.rank),
+          bg: getComputedStyle(el).backgroundColor,
+          id: el.getAttribute('aria-label') ?? '?',
+        }))
+        for (let i = 0; i < cs.length; i++) {
+          for (let j = i + 1; j < cs.length; j++) {
+            const a = cs[i]
+            const b = cs[j]
+            if (a.ind === b.ind || a.rank > 6 || b.rank > 6) continue
+            const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+            const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+            const touch = (ox > 1 && Math.abs(oy) <= 1) || (oy > 1 && Math.abs(ox) <= 1)
+            if (touch && a.bg === b.bg) problems.push(`붙은 다른 산업 칸 색이 같음: ${a.id} · ${b.id}`)
+          }
+        }
+      }
+    }
+    if (checks.includes('legend')) {
+      for (const sec of document.querySelectorAll('[data-case]')) {
+        const cellBg = new Map()
+        for (const el of sec.querySelectorAll('.tm-cell')) if (!cellBg.has(el.dataset.industry)) cellBg.set(el.dataset.industry, getComputedStyle(el).backgroundColor)
+        for (const li of sec.querySelectorAll('.dev-tm__legend li')) {
+          const dot = li.querySelector('.dev-tm__dot')
+          const want = cellBg.get(li.dataset.industry)
+          if (dot && want && getComputedStyle(dot).backgroundColor !== want) problems.push(`목록 점 색 ≠ 칸 색: ${sec.dataset.case} ${li.dataset.industry}`)
         }
       }
     }
