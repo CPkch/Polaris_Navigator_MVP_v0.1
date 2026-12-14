@@ -1795,10 +1795,12 @@ img {
   opacity: 0.6;
 }
 
-/* ===== 비즈니스 모델 — 스티커 모양(12/14 사용자 요청 「힙한 디자인」, DECISIONS 12/14) =====
-   흰 카드 + 먹색 테두리 1.5 · 이름표는 먹색 알약 · 상자 3개 = 갈래색 14% 바탕 + 먹색 테두리 + 딱딱한 그림자(--sh-hard)
-   + 번호 알약(01 · 02 · 03) + 살짝 기울임(-2° · 1.5° · -1.5°) · 사이 굵은 → · 귀환 줄은 점선 알약.
-   기울임 · 그림자 · 번호가 카드 밖으로 나가지 않게 안쪽 여백을 둔다. 움직임은 없다. */
+/* ===== 비즈니스 모델 — 고리 모양(12/14 Q3 「직관적으로, 되돌리기 쉽게」, DECISIONS 12/14) =====
+   흰 카드 + 먹색 테두리 1.5 · 이름표는 먹색 알약.
+   위 줄 = 물건이 가는 길: 상자 3개(먹색 테두리 + 딱딱한 그림자 --sh-hard + 번호 알약 01~03) 사이 굵은 →.
+   첫 상자(삼성전자)만 먹색으로 채워 「이 회사」를 눈에 띄게, 나머지는 옅은 회색. 갈래색은 쓰지 않는다(tint 짝이 갈래 뜻과 달라서).
+   아래 = 돈이 돌아오는 길: 셋째 상자 가운데 아래에서 첫째 상자 가운데 아래까지 점선 고리, 왼쪽 끝 위로 화살촉, 가운데에 귀환 줄 글자.
+   고리 양 끝은 상자 가운데에 맞춘다: 상자 폭 = (흐름 폭 − 오른쪽 여백 3 − 화살표 16×2 − 사이 2×4) ÷ 3 = (100% − 43px) ÷ 3. 움직임은 없다. */
 .analysis__bm {
   display: flex;
   flex-direction: column;
@@ -1819,9 +1821,10 @@ img {
   letter-spacing: 0.04em;
 }
 
+/* 상자 높이는 셋 다 같게(좁은 폭에서 부제가 한 줄 더 늘어도), 화살표만 가운데 */
 .analysis__bm-flow {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 2px;
   padding: 10px 3px 4px 0;
 }
@@ -1839,18 +1842,21 @@ img {
   padding: 18px 4px 10px;
   border: 1.5px solid var(--ink);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--seg) 14%, var(--bg-card));
+  background: var(--bg-subtle);
   box-shadow: var(--sh-hard);
-  transform: rotate(-2deg);
 }
 
-/* 상자는 div, 화살표는 span이라 nth-of-type이 상자 순서다 */
-.analysis__bm-node:nth-of-type(2) {
-  transform: rotate(1.5deg);
+/* 첫 상자 = 이 회사(삼성전자). 상자는 div, 화살표는 span이라 first-of-type이 첫 상자다 */
+.analysis__bm-node:first-of-type {
+  background: var(--ink);
 }
 
-.analysis__bm-node:nth-of-type(3) {
-  transform: rotate(-1.5deg);
+.analysis__bm-node:first-of-type .analysis__bm-title {
+  color: var(--text-on-dark);
+}
+
+.analysis__bm-node:first-of-type .analysis__bm-sub {
+  color: var(--text-on-dark-2);
 }
 
 /* 번호 알약: 상자 위끝에 반쯤 걸친다 */
@@ -1867,7 +1873,7 @@ img {
   letter-spacing: 0.06em;
 }
 
-/* 32px 흰 원 + 먹색 테두리 + 갈래색 선 아이콘(18) */
+/* 32px 흰 원 + 먹색 테두리 + 먹색 선 아이콘(18) */
 .analysis__bm-icon {
   flex: none;
   display: flex;
@@ -1878,7 +1884,7 @@ img {
   border: 1.5px solid var(--ink);
   border-radius: var(--r-pill);
   background: var(--bg-card);
-  color: var(--seg);
+  color: var(--ink);
 }
 
 .analysis__bm-text {
@@ -1895,29 +1901,55 @@ img {
   color: var(--ink);
 }
 
-/* 갈래색 바탕 위라 보조 글자도 먹색(대비 4.5 이상) */
 .analysis__bm-sub {
   font: 500 11px/15px var(--font);
-  color: var(--ink);
+  color: var(--text-2);
   white-space: pre-line;
 }
 
 .analysis__bm-arrow {
   flex: none;
+  align-self: center;
   display: flex;
   justify-content: center;
   width: 16px;
   color: var(--ink);
 }
 
-.analysis__bm-return {
-  align-self: center;
-  padding: 5px 14px;
+/* 귀환 고리: 위는 열린 점선 U자. 위 여백 −8로 상자 그림자 바로 아래에서 시작 */
+.analysis__bm-loop {
+  position: relative;
+  height: 24px;
+  margin: -8px calc((100% - 43px) / 6 + 3px) 6px calc((100% - 43px) / 6);
   border: 1.5px dashed var(--ink);
-  border-radius: var(--r-pill);
-  font: 500 12px/17px var(--font);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+/* 왼쪽 끝(첫 상자 아래) 화살촉: 위를 향한 삼각형 10×7, 왼쪽 테두리 가운데에 */
+.analysis__bm-loop::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: -5.75px;
+  width: 0;
+  height: 0;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid var(--ink);
+  border-left: 5px solid transparent;
+}
+
+/* 귀환 줄 글자: 고리 아래 선 가운데에 흰 바탕으로 얹는다 */
+.analysis__bm-return {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  padding: 0 8px;
+  background: var(--bg-card);
+  font: 700 12px/17px var(--font);
   color: var(--ink);
-  text-align: center;
+  white-space: nowrap;
 }
 
 /* ===== 대화 입력: Figma는 QUIZ와 사이에 안내 라벨 자리 6(간격 16 + 6 + 16), 글자 왼쪽 18 ===== */

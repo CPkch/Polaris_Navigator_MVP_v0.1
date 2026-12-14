@@ -139,8 +139,10 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
   )
 }
 
-// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 이름표 · 상자 3개(번호, 갈래색 아이콘, 제목, 부제) 사이 → · 귀환 줄.
-// 12/14 사용자 요청 「힙한 디자인」: Figma의 회색 상자 대신 스티커 모양(먹색 테두리 · 딱딱한 그림자 · 살짝 기울임). 글자는 그대로(DECISIONS 12/14).
+// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 이름표 · 상자 3개(번호, 아이콘, 제목, 부제) 사이 → · 귀환 고리.
+// 12/14 사용자 요청: 스티커 모양(먹색 테두리 · 딱딱한 그림자) → 「직관적으로, 되돌리기 쉽게」(Q3).
+// 물건은 위 줄에서 오른쪽으로(→), 돈은 아래 점선 고리로 고객에서 삼성전자로 돌아온다(귀환 줄 글자는 고리 위).
+// 상자 색은 갈래색을 쓰지 않는다 — tint 짝(삼성전자=DX 등)이 갈래 뜻과 맞지 않아서(원칙 5). 글자 · 데이터는 그대로(DECISIONS 12/14).
 function BusinessModel() {
   const bm = v08.businessModel
   return (
@@ -154,7 +156,7 @@ function BusinessModel() {
                 <Icon name="arrow-right" size={18} stroke={2.5} />
               </span>
             )}
-            <div className="analysis__bm-node" style={segTone(node.tint)}>
+            <div className="analysis__bm-node">
               <span className="analysis__bm-num" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -169,7 +171,10 @@ function BusinessModel() {
           </Fragment>
         ))}
       </div>
-      <p className="analysis__bm-return">{bm.returnLine}</p>
+      {/* 귀환 고리: 셋째 상자 아래에서 첫째 상자 아래로 돌아오는 점선(그림), 가운데에 귀환 줄 글자 */}
+      <div className="analysis__bm-loop">
+        <p className="analysis__bm-return">{bm.returnLine}</p>
+      </div>
     </section>
   )
 }
