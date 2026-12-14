@@ -3,17 +3,19 @@ import { tone } from '../data'
 import { copyService, fill } from '../copy'
 import { layoutTreemap2, TM2_DEFAULT, type TmIndustryIn } from '../tmlayout'
 import { industryColors } from '../industryColor'
+import { cellPressable } from '../stockPaths'
 
 // S5 트리맵(서비스 줄 L01, 12/15 고침). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
 // - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상이고 숫자가 다 보인다.
 // - 칸을 못 낸 작은 종목은 카드 바로 아래 「작은 종목」 줄(스케치)에 이름 · 숫자로, 누를 수 있게(44). 줄 머리에 개수 · 합계.
 // - 칸 바탕 = 종목 색(tile) → 산업 색(industryColors: 자료 색 → 비중 순 6색 → 회색). 산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
-// - 아직 칸은 누르는 곳이 아니다(L02에서). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
+// - L02: 가로 · 세로 44 이상인 종목 칸은 누르는 곳(button) → onStock(종목 id). 더 작은 칸 · 「그 밖」 칸은 그림(role="img")이고,
+//   그 종목은 아래 판 · 작은 종목 줄에서 누른다(stockPaths.ts). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
 // 영역 폭은 카드 안쪽을 재서 넘긴다(390 화면에서 318, 320 화면에서 248).
 
 export interface TreemapProps {
   industries: TmIndustryIn[]
-  onStock?: (id: string) => void // 「작은 종목」 줄 항목을 누르면(종목 id)
+  onStock?: (id: string) => void // 큰 종목 칸 · 「작은 종목」 줄 항목을 누르면(종목 id). 없으면 칸은 그림으로만.
 }
 
 const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
@@ -38,9 +40,10 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
   const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
   const industryName = new Map(industries.map((i) => [i.id, i.name]))
   const colors = industryColors(industries)
+  const allIds = industries.flatMap((i) => i.stocks.filter((s) => s.weight > 0 && Number.isFinite(s.weight)).map((s) => s.id))
 
   return (
-    <div className="tm-block">
+    <div className="tm-block" data-stocks={allIds.join(',')}>
       <div className="tm-card">
         <div className="tm" ref={ref}>
           {layout.cells.map((cell) => {
@@ -53,24 +56,26 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
             const ind = colors.get(cell.industryId)
             const color = (isOther ? undefined : cell.members[0].color) ?? ind?.color
             const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
+            const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
+            const inner = cell.tier !== 'none' && (
+              <>
+                {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
+                {cell.tier !== 'pct' && <span className="tm-cell__name">{cell.name}</span>}
+                <span className="tm-cell__weight">{pct}%</span>
+              </>
+            )
+            const data = { 'data-share': cell.share, 'data-industry': cell.industryId, 'data-rank': ind?.rank ?? '' }
+            if (onStock && cellPressable(cell)) {
+              const id = cell.members[0].id
+              return (
+                <button key={cell.key} type="button" className={cls} aria-label={label} data-stock={id} {...data} style={style} onClick={() => onStock(id)}>
+                  {inner}
+                </button>
+              )
+            }
             return (
-              <div
-                key={cell.key}
-                className={cls}
-                role="img"
-                aria-label={label}
-                data-share={cell.share}
-                data-industry={cell.industryId}
-                data-rank={ind?.rank ?? ''}
-                style={{ left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }}
-              >
-                {cell.tier !== 'none' && (
-                  <>
-                    {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
-                    {cell.tier !== 'pct' && <span className="tm-cell__name">{cell.name}</span>}
-                    <span className="tm-cell__weight">{pct}%</span>
-                  </>
-                )}
+              <div key={cell.key} className={cls} role="img" aria-label={label} {...data} style={style}>
+                {inner}
               </div>
             )
           })}

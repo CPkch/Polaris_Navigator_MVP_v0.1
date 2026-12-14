@@ -42,6 +42,58 @@
   ],
   "L02": [
     {
+      "name": "S05-overview",
+      "base": "preview",
+      "path": "#/overview",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "S05-cell-005930",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "full": false
+    },
+    {
+      "name": "S05-cell-035720",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"035720\"]"
+        }
+      ],
+      "expectHash": "#/company/035720",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "S05-tile-373220",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".ov-tile[data-stock=\"373220\"]"
+        }
+      ],
+      "expectHash": "#/company/373220",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
       "name": "pending-000660",
       "base": "preview",
       "path": "#/company/000660",
@@ -53,6 +105,16 @@
       "name": "company-005930",
       "base": "preview",
       "path": "#/company/005930"
+    },
+    {
+      "name": "tmdev",
+      "base": "dev",
+      "path": "?tmdev=1",
+      "disclaimer": false,
+      "checks": [
+        "treemap",
+        "tap"
+      ]
     }
   ]
 }

@@ -4,7 +4,8 @@
 // - 점검: 가로 스크롤 0, 콘솔 · 페이지 오류 0, 고지(.disclaimer) 개수(기본 1, disclaimer: false면 0),
 //   checks: "treemap"(칸 크기 · 짧은 변 24 이상 · 틀 안 · 비중 숫자가 칸 안에 다 보임 · 글자 줄이 위아래로 안 잘림 · 「그 밖」 이름 말줄임 없음 ·
 //            서로 붙은 다른 산업 칸(색 순서 6 이하)의 색이 다름), "legend"(개발 화면: 산업 목록 점 색 = 그 산업 칸 색),
-//           "tap"(보이는 button · a · input · select 누르는 자리 44 이상)
+//           "tap"(보이는 button · a · input · select 누르는 자리 44 이상),
+//           "paths"(트리맵이 받은 종목(.tm-block[data-stocks]) 모두에 누를 수 있는 data-stock 버튼이 하나 이상 있고 화면 읽기 이름이 있음)
 // - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로}]
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
@@ -106,6 +107,17 @@ async function inspect(page, t) {
           const dot = li.querySelector('.dev-tm__dot')
           const want = cellBg.get(li.dataset.industry)
           if (dot && want && getComputedStyle(dot).backgroundColor !== want) problems.push(`목록 점 색 ≠ 칸 색: ${sec.dataset.case} ${li.dataset.industry}`)
+        }
+      }
+    }
+    if (checks.includes('paths')) {
+      for (const blk of document.querySelectorAll('.tm-block[data-stocks]')) {
+        for (const id of blk.dataset.stocks.split(',').filter(Boolean)) {
+          const els = [...document.querySelectorAll(`[data-stock="${CSS.escape(id)}"]`)].filter(
+            (el) => el.matches('button, a[href]') && !el.disabled && el.getAttribute('aria-disabled') !== 'true',
+          )
+          if (els.length === 0) problems.push(`누를 길 없음: ${id}`)
+          for (const el of els) if (!(el.getAttribute('aria-label') ?? el.textContent ?? '').trim()) problems.push(`화면 읽기 이름 없음: ${id}`)
         }
       }
     }
