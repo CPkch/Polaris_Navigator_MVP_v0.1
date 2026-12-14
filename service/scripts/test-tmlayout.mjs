@@ -17,7 +17,8 @@ import {
   tierOf2,
   TM2_DEFAULT,
 } from '../src/tmlayout.ts'
-import { IND_PALETTE, IND_REST, industryColors } from '../src/industryColor.ts'
+import { IND_PALETTE, IND_REST, industryColors, usesDataColors } from '../src/industryColor.ts'
+import { readFileSync } from 'node:fs'
 import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
 
 const WIDTHS = [200, 248, 288, 318, 400]
@@ -202,10 +203,21 @@ test('표시 숫자: 종목 숫자는 합 100.0 · 실제와 0.1 미만 차이 �
       if (r.t > 0) assert.notEqual(r.text, '0', `${c.id}: ${r.id} 0으로 보임`)
       if (r.t < 1) assert.notEqual(r.text, '100', `${c.id}: ${r.id} 100으로 보임`)
     }
-    for (const a of rows) for (const b of rows) if (a.t > b.t * (1 + 1e-9)) assert.ok(a.pct >= b.pct, `${c.id}: ${a.id}(${a.pct}) < ${b.id}(${b.pct})`)
+    const indOf = industryOf(c)
+    for (const a of rows) {
+      for (const b of rows) {
+        const same = indOf.get(a.id) === indOf.get(b.id)
+        if ((same && a.t > b.t * (1 + 1e-9)) || a.t - b.t >= 0.001) assert.ok(a.pct >= b.pct, `${c.id}: ${a.id}(${a.pct}) < ${b.id}(${b.pct})`)
+      }
+    }
     const ind = industryDisplay(c.industries)
     assert.equal(sumPercents([...ind.values()].map((v) => v.pct)), 100, `${c.id}: 산업 합`)
     for (const v of ind.values()) assert.ok(Math.abs(v.pct - v.share * 100) < 0.1 + 1e-9, `${c.id}: 산업 ${v.pct} · ${v.share * 100}`)
+    // 산업 숫자 = 그 산업 종목 숫자의 합
+    for (const [id, v] of ind) {
+      const sum = sumPercents(rows.filter((r) => indOf.get(r.id) === id).map((r) => r.pct))
+      assert.equal(sum, v.pct, `${c.id}: 산업 ${id} ${v.pct} ≠ 종목 합 ${sum}`)
+    }
   }
   assert.deepEqual(roundPercents([1, 1, 1]), [33.4, 33.3, 33.3])
   assert.deepEqual(roundPercents([40, 10, 30, 15, 5]), [40, 10, 30, 15, 5])
@@ -217,17 +229,50 @@ test('표시 숫자: 종목 숫자는 합 100.0 · 실제와 0.1 미만 차이 �
   assert.equal(formatPct(0.30000000000000004), '0.3')
 })
 
-test('칸 · 줄 숫자: 종목 칸 · 작은 종목은 종목 숫자 그대로, 「그 밖」 칸 · 작은 종목 합계는 실제 합의 반올림(0.05 이내)', () => {
+test('화면에 같이 보이는 숫자가 서로 맞다: 종목 숫자는 어디서나 같고, 「그 밖」 = 멤버 합, 줄 머리 = 칩 합, 칸 + 칩 = 100.0', () => {
   eachLayout((c, W, L) => {
     const shown = stockDisplay(c.industries)
     for (const x of L.cells) {
       if (x.kind === 'stock') assert.equal(x.pctText, shown.get(x.key).text, `${c.id} @${W}: ${x.key}`)
-      else assert.ok(Math.abs(x.pct - x.share * 100) <= 0.05 + 1e-9, `${c.id} @${W}: ${x.key} ${x.pct} · ${x.share * 100}`)
+      else assert.equal(x.pct, sumPercents(x.members.map((m) => shown.get(m.id).pct)), `${c.id} @${W}: ${x.key} = 멤버 합`)
     }
     for (const s of L.small) assert.equal(s.text, shown.get(s.stock.id).text, `${c.id} @${W}: 작은 종목 ${s.stock.id}`)
-    assert.ok(Math.abs(L.smallPct - L.smallShare * 100) <= 0.05 + 1e-9, `${c.id} @${W}: 작은 종목 합계`)
+    assert.equal(L.smallPct, sumPercents(L.small.map((s) => s.pct)), `${c.id} @${W}: 줄 머리 = 칩 합`)
+    if (L.cells.length + L.small.length > 0) assert.equal(sumPercents([...L.cells.map((x) => x.pct), ...L.small.map((s) => s.pct)]), 100, `${c.id} @${W}: 칸 + 칩`)
     if (L.smallShare > 0) assert.notEqual(L.smallText, '0')
   })
+})
+
+test('산업이 하나뿐이면 그 산업은 「100」(단위를 바꿔도), 「>99.9」가 아니다', () => {
+  for (const c of ALL.filter((x) => x.industries.filter((i) => i.stocks.some((s) => s.weight > 0)).length === 1)) {
+    for (const k of [1, 0.07, 1000, 3]) {
+      const inds = c.industries.map((i) => ({ ...i, stocks: i.stocks.map((s) => ({ ...s, weight: s.weight * k })) }))
+      const texts = [...industryDisplay(inds).values()].map((v) => v.text)
+      assert.deepEqual(texts, ['100'], `${c.id} ×${k}`)
+    }
+  }
+})
+
+test('묶어서 더 나빠지지 않는다: 트리맵 밖 몫은 묶지 않고 낸 것 이하, 27종목(가장 큰 종목이 혼자인 산업) · 320 화면에서 무너지지 않음', () => {
+  eachLayout((c, W, L) => {
+    const plain = layoutTreemap2(c.industries, { width: W, height: H })
+    assert.ok(L.smallShare <= plain.smallShare + 1e-9, `${c.id} @${W}: 묶음 ${L.smallShare} > 안 묶음 ${plain.smallShare}`)
+  })
+  const ind = (id, ws) => ({ id, name: id, stocks: ws.map((w, i) => ({ id: `${id}-${i}`, name: `표본 ${id} ${i}`, weight: w })) })
+  const c27 = [
+    ind('i1', [1.24, 1.27, 1.29, 1.02, 1.03, 1.02, 1.09, 1.08]),
+    ind('i2', [1.08, 1.21, 1.01, 1.27, 1.22, 1.12, 1.24, 1.12]),
+    ind('i3', [1.1, 1.21, 1.15, 1.23, 1.24]),
+    ind('i4', [1.1, 1.27, 1.27, 1.18, 1.06]),
+    ind('i5', [1.3]),
+  ]
+  // 고치기 전(dc5b2e2) 폭 248: 칸 1개 · 밖 95.9%. 고친 뒤 잰 값(폭마다 밖 몫 상한)
+  const maxOut = { 200: 0.268, 248: 0.165, 288: 0.067, 318: 0, 400: 0 }
+  for (const W of WIDTHS) {
+    const L = layoutTreemap2(c27, { width: W, height: H, otherLabel })
+    assert.ok(L.cells.length >= 19 && L.smallShare <= maxOut[W] + 1e-9, `27종목 @${W}: 칸 ${L.cells.length} · 밖 ${(L.smallShare * 100).toFixed(1)}%`)
+    for (const x of L.cells) assert.ok(Math.min(x.w, x.h) >= MIN - 1e-9)
+  }
 })
 
 test('어떤 양수 비중이 와도 같은 결과: 단위를 바꾸거나(×1000 · ×0.07 · 원화) 순서를 바꿔도 배치 · 작은 종목이 같다', () => {
@@ -269,9 +314,38 @@ test('글자 단계: 칸 크기와 글자 폭으로 정하고, 「그 밖」 이
   assert.ok(textWidth('그 밖 3개', 13) > textWidth('3.8%', 13))
 })
 
-test('산업 색: 자료 색은 그대로, 없으면 비중 큰 순서로 6색 · 일곱째부터 회색, 서로 붙은 다른 산업 칸은 여섯째까지 색이 다르다', () => {
+// styles.css :root의 실제 색 값으로 풀기(var(--ind-k) → #…)
+const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+const cssVar = (name) => {
+  const m = css.match(new RegExp(`--${name}:\\s*([^;]+);`))
+  assert.ok(m, name)
+  const v = m[1].trim()
+  const ref = v.match(/^var\(--([\w-]+)\)$/)
+  return ref ? cssVar(ref[1]) : v.toLowerCase()
+}
+const resolve = (color) => {
+  const ref = color.match(/^var\(--([\w-]+)\)$/)
+  return ref ? cssVar(ref[1]) : color.toLowerCase()
+}
+
+test('산업 색: 모두 자료 색이면 그대로, 하나라도 없으면 모두 비중 순 6색 · 일곱째부터 회색, 붙은 다른 산업 칸은 여섯째까지 실제 색이 다르다', () => {
   const demo = TREEMAP_CASES.find((c) => c.id === 'demo-shape').industries.map((i, k) => ({ ...i, color: `#00000${k}` }))
+  assert.equal(usesDataColors(demo), true)
   for (const [k, v] of industryColors(demo)) assert.deepEqual(v, { color: demo.find((i) => i.id === k).color, rank: 0 })
+  // 섞이면(시연 반도체 · 인터넷 색 + 색 없는 산업 둘) 모두 비중 순 6색 — 실제 색이 서로 다르다(검토 확인 4)
+  const mixed = [
+    { id: 'semi', name: '반도체', color: '#136f62', stocks: [{ id: '1', name: 'a', weight: 40 }] },
+    { id: 'newA', name: '가', stocks: [{ id: '2', name: 'b', weight: 30 }] },
+    { id: 'net', name: '인터넷', color: '#8e4c14', stocks: [{ id: '3', name: 'c', weight: 20 }] },
+    { id: 'newB', name: '나', stocks: [{ id: '4', name: 'd', weight: 10 }] },
+  ]
+  assert.equal(usesDataColors(mixed), false)
+  const mc = industryColors(mixed)
+  assert.deepEqual(['semi', 'newA', 'net', 'newB'].map((id) => mc.get(id).rank), [1, 2, 3, 4])
+  assert.equal(new Set([...mc.values()].map((v) => resolve(v.color))).size, 4)
+  for (const v of IND_PALETTE) assert.ok(/^#[0-9a-f]{6}$/.test(resolve(v)), v)
+  assert.equal(new Set(IND_PALETTE.map(resolve)).size, 6, '6색 실제 값이 서로 다름')
+  assert.notEqual(resolve(IND_REST), resolve(IND_PALETTE[5]))
   for (let n = 2; n <= 12; n++) {
     const c = TREEMAP_CASES.find((x) => x.id === `colors-${n}`)
     const colors = industryColors(c.industries)
@@ -294,7 +368,7 @@ test('산업 색: 자료 색은 그대로, 없으면 비중 큰 순서로 6색 �
           const rb = colors.get(b.industryId).rank
           if (ra <= 6 && rb <= 6) {
             pairs++
-            assert.notEqual(colors.get(a.industryId).color, colors.get(b.industryId).color, `colors-${n} @${W}: ${a.key} · ${b.key}`)
+            assert.notEqual(resolve(colors.get(a.industryId).color), resolve(colors.get(b.industryId).color), `colors-${n} @${W}: ${a.key} · ${b.key}`)
           }
         }
       }
