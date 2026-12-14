@@ -20,7 +20,8 @@ import Done from './screens/Done'
 import Pending from './screens/Pending'
 import Input from './screens/Input'
 import { demo, holdingOf } from './demo'
-import { buildMine, choicesFromDemo, decodeRows, encodeRows, type MineRow } from './mine'
+import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
+import { stockChoices } from './stockList'
 import { validateAmounts } from './portfolio'
 import { copyService } from './copy'
 import type { SourceTarget } from './screens/types'
@@ -39,8 +40,8 @@ function initialRoute(): Route {
 
 // 회사 요약 자료가 있는 종목(지금은 삼성전자 하나). 서비스 줄 L02: 다른 종목의 회사 주소는 「준비중」 화면.
 const hasCompany = (ticker: string) => ticker === TICKER
-// 서비스 줄 L03: 직접 입력에서 고를 수 있는 종목(지금은 시연 5종목, L04에서 종목 목록 파일로)
-const choices = choicesFromDemo(demo)
+// 서비스 줄 L04: 직접 입력에서 고를 수 있는 종목 = 종목 목록 파일(빌드 때 넣음, src/stockList.ts)
+const choices = stockChoices
 // 종목 이름(「준비중」 제목): 고를 수 있는 종목 · 시연 포트폴리오에서 찾고, 없으면 코드 그대로
 const stockName = (ticker: string) => choices.find((c) => c.ticker === ticker)?.name ?? holdingOf(ticker)?.name ?? ticker
 

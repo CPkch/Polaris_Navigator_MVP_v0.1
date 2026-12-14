@@ -323,5 +323,191 @@
       "expectText": "준비중",
       "full": false
     }
+  ],
+  "L04": [
+    {
+      "name": "input-list",
+      "base": "preview",
+      "path": "#/input",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "mine-list",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "035420"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "1,000,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "105560"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "2,000,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-2",
+            "068270"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-2",
+            "3,000,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-3",
+            "055550"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-3",
+            "500,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "셀트리온 46.1%",
+        "KB금융 30.8%",
+        "NAVER 15.4%",
+        "신한지주 7.7%"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "alt-mine",
+      "base": "alt",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "910001"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "3000000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "910004"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "2000000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-2",
+            "910006"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-2",
+            "1000000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-3",
+            "910002"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-3",
+            "1000000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "표본 가 전자 42.8%",
+        "표본 나 은행 28.6%"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "alt-pending",
+      "base": "alt",
+      "path": "#/company/910004",
+      "expectText": [
+        "표본 나 은행",
+        "준비중"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
   ]
 }

@@ -82,8 +82,8 @@ export function treemapInput(groups: GroupTotal[]): TmIndustryIn[] {
   return groups.map((g) => ({
     id: g.group.id,
     name: g.group.name,
-    color: g.group.color,
-    stocks: g.holdings.map((h) => ({ id: h.ticker, name: h.name, weight: h.weight, color: h.tile })),
+    color: g.group.color || undefined,
+    stocks: g.holdings.map((h) => ({ id: h.ticker, name: h.name, weight: h.weight, color: h.tile || undefined })),
   }))
 }
 
