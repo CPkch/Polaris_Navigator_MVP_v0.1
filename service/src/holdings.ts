@@ -59,13 +59,13 @@ export function photoOrder(p: DemoPortfolio): DemoHolding[] {
 }
 
 // S5 목록 · 판 순서: 비중 큰 순, 같으면 사진 순서
-export function byWeight(p: DemoPortfolio): DemoHolding[] {
+export function byWeight(p: Pick<DemoPortfolio, 'holdings' | 'order'>): DemoHolding[] {
   const rank = new Map(p.order.photoAndS4.map((t, i) => [t, i]))
   return [...p.holdings].sort((a, b) => b.weight - a.weight || (rank.get(a.ticker) ?? 0) - (rank.get(b.ticker) ?? 0))
 }
 
 // 산업(목업 표기) 합계: 비중 큰 순, 같으면 groups 순서. 종목이 없는 산업은 뺀다.
-export function groupTotals(p: DemoPortfolio): GroupTotal[] {
+export function groupTotals(p: Pick<DemoPortfolio, 'holdings' | 'order' | 'groups'>): GroupTotal[] {
   const ordered = byWeight(p)
   return p.groups
     .map((group, i) => {

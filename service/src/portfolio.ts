@@ -166,3 +166,64 @@ export function squarify<T extends { value: number }>(items: T[], width: number,
   if (start < nodes.length) place(start, nodes.length)
   return out
 }
+
+// ── 서비스 줄 L03: 직접 입력(종목 고르기 + 평가금액, 원) ──
+// 위 validate()와 같은 방식(이유 글자를 돌려주고 막음)을 금액에 맞게 다시 쓴다. 금액은 비중을 내는 데만 쓰고 밖으로 내보내지 않는다.
+
+export interface AmountEntry {
+  ticker: string // 고르지 않았으면 ''
+  name: string
+  value: string // 적은 그대로
+}
+
+export interface AmountErrorCopy {
+  empty: string // 넣은 줄이 없음
+  pick: string // {n}번째 줄 종목을 고르지 않음
+  missing: string // {name} 금액이 비어 있음
+  notNumber: string // {name} 금액이 숫자가 아님
+  negative: string // {name} 금액이 0보다 작음
+  zero: string // {name} 금액이 0
+  duplicate: string // {name}이 두 줄
+}
+
+export interface AmountHolding {
+  ticker: string
+  weight: number // 비중(%, 합 100). 금액은 담지 않는다.
+}
+
+export type AmountCheck = { ok: true; holdings: AmountHolding[] } | { ok: false; reason: string; row: number }
+
+const AMOUNT = /^-?\d+(\.\d+)?$/
+
+// 금액 글자를 숫자로: 앞뒤 공백, 끝의 「원」, 천 단위 쉼표 · 띄어쓰기를 지운다. 읽을 수 없으면 null.
+export function parseAmount(value: string): number | null {
+  const v = value.trim().replace(/원$/, '').replace(/[\s,]/g, '')
+  if (!AMOUNT.test(v)) return null
+  const n = Number(v)
+  return Number.isFinite(n) ? n : null
+}
+
+// 종목 · 금액이 모두 빈 줄은 건너뛴다. 줄 순서대로 처음 걸린 이유 하나를 돌려준다(row = 그 줄 번호, 0부터).
+export function validateAmounts(entries: AmountEntry[], errors: AmountErrorCopy): AmountCheck {
+  const rows = entries.map((e, row) => ({ ...e, row })).filter((e) => e.ticker !== '' || e.value.trim() !== '')
+  if (rows.length === 0) return { ok: false, reason: errors.empty, row: -1 }
+  const amounts: number[] = []
+  for (const e of rows) {
+    if (e.ticker === '') return { ok: false, reason: fill(errors.pick, { n: String(e.row + 1) }), row: e.row }
+    if (e.value.trim() === '') return { ok: false, reason: fill(errors.missing, { name: e.name }), row: e.row }
+    const a = parseAmount(e.value)
+    if (a === null) return { ok: false, reason: fill(errors.notNumber, { name: e.name }), row: e.row }
+    if (a < 0) return { ok: false, reason: fill(errors.negative, { name: e.name }), row: e.row }
+    if (a === 0) return { ok: false, reason: fill(errors.zero, { name: e.name }), row: e.row }
+    amounts.push(a)
+  }
+  const seen = new Set<string>()
+  for (const e of rows) {
+    if (seen.has(e.ticker)) return { ok: false, reason: fill(errors.duplicate, { name: e.name }), row: e.row }
+    seen.add(e.ticker)
+  }
+  // 아주 큰 금액도 넘치지 않게 가장 큰 값으로 먼저 나눈다
+  const max = Math.max(...amounts)
+  const total = amounts.reduce((s, a) => s + a / max, 0)
+  return { ok: true, holdings: rows.map((e, i) => ({ ticker: e.ticker, weight: ((amounts[i] / max) / total) * 100 })) }
+}
