@@ -54,7 +54,7 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
               ? `${industry ? `${industry} ` : ''}${cell.name} ${pct}%: ${cell.members.map((m) => m.name).join(', ')}`
               : `${cell.name} ${pct}%${industry ? `, ${industry}` : ''}`
             const ind = colors.get(cell.industryId)
-            const color = (isOther ? undefined : cell.members[0].color) ?? ind?.color
+            const color = (isOther ? undefined : cell.members[0].color) || ind?.color // 빈 글자 색('')도 없는 것으로
             const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
             const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
             const inner = cell.tier !== 'none' && (

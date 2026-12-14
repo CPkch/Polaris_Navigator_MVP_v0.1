@@ -25,14 +25,9 @@ export interface OverviewData {
   order: { photoAndS4: string[] }
 }
 
-// L03: 고를 수 있는 종목 = 시연 포트폴리오의 5종목(산업은 시연 표기). L04에서 종목 목록 파일로 바꾼다.
-export function choicesFromDemo(demo: Pick<DemoPortfolio, 'holdings' | 'groups'>): StockChoice[] {
-  const groupName = new Map(demo.groups.map((g) => [g.id, g.name]))
-  return demo.holdings.map((h) => ({ ticker: h.ticker, name: h.name, industryId: h.group, industryName: groupName.get(h.group) ?? h.group }))
-}
-
-// 검사를 통과한 비중(종목 · %) → 오버뷰 자료. 이름 · 산업은 고를 수 있는 종목에서,
-// 칸 색 · 그림은 시연 포트폴리오에 같은 종목이 있을 때만(없으면 산업 색 · 스케치 칸).
+// 검사를 통과한 비중(종목 · %) → 오버뷰 자료. 이름 · 산업은 고를 수 있는 종목(종목 목록)에서.
+// 판 그림은 시연 포트폴리오에 같은 종목이 있을 때만(없으면 스케치 칸). 칸 · 산업 색은 자료 색을 쓰지 않고
+// 산업 비중 순 6색(industryColor.ts)만 — 시연 색과 섞이면 서로 다른 산업이 같은 색이 될 수 있어서(L04).
 export function buildMine(
   holdings: Array<{ ticker: string; weight: number }>,
   choices: StockChoice[],
@@ -41,17 +36,13 @@ export function buildMine(
 ): OverviewData {
   const choice = new Map(choices.map((c) => [c.ticker, c]))
   const known = new Map(demo.holdings.map((h) => [h.ticker, h]))
-  const knownGroup = new Map(demo.groups.map((g) => [g.id, g]))
   const groups = new Map<string, DemoGroup>()
   const out: DemoHolding[] = []
   for (const h of holdings) {
     const c = choice.get(h.ticker)
     if (!c) continue
     const k = known.get(h.ticker)
-    if (!groups.has(c.industryId)) {
-      const g = knownGroup.get(c.industryId)
-      groups.set(c.industryId, { id: c.industryId, name: c.industryName, color: g && g.name === c.industryName ? g.color : '' })
-    }
+    if (!groups.has(c.industryId)) groups.set(c.industryId, { id: c.industryId, name: c.industryName, color: '' })
     out.push({
       ticker: h.ticker,
       name: c.name,
@@ -59,7 +50,7 @@ export function buildMine(
       amount: 0,
       weight: h.weight,
       group: c.industryId,
-      tile: k?.tile ?? '',
+      tile: '',
       hasSummary: hasSummary(h.ticker),
       image: k?.image ?? '',
     })

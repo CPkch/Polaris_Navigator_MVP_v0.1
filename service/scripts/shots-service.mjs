@@ -1,6 +1,7 @@
 // 서비스 줄 새 화면 캡처 · 점검(L01~). 쓰는 법: node scripts/shots-service.mjs <스텝, 예: L01> [대상 이름 …]
 // 대상은 scripts/shots.service.json의 <스텝> 목록. 각 대상을 390 · 320 폭으로 열어 캡처하고 점검한다.
-// - base "dev" = 개발 서버(DEV_URL, 기본 http://localhost:5273/), "preview" = 미리보기(PREVIEW_URL, 기본 http://localhost:4273/)
+// - base "dev" = 개발 서버(DEV_URL, 기본 http://localhost:5273/), "preview" = 미리보기(PREVIEW_URL, 기본 http://localhost:4273/),
+//   "alt" = 다른 종목 목록으로 빌드한 미리보기(ALT_URL, 기본 http://localhost:4473/ — STOCK_LIST=… npm run build -- --outDir dist-alt)
 // - 점검: 가로 스크롤 0, 콘솔 · 페이지 오류 0, 고지(.disclaimer) 개수(기본 1, disclaimer: false면 0),
 //   checks: "treemap"(칸 크기 · 짧은 변 24 이상 · 틀 안 · 비중 숫자가 칸 안에 다 보임 · 글자 줄이 위아래로 안 잘림 · 「그 밖」 이름 말줄임 없음 ·
 //            서로 붙은 다른 산업 칸(색 순서 6 이하)의 색이 다름), "legend"(개발 화면: 산업 목록 점 색 = 그 산업 칸 색),
@@ -29,6 +30,7 @@ if (targets.length === 0) {
 const BASE = {
   dev: process.env.DEV_URL ?? 'http://localhost:5273/',
   preview: process.env.PREVIEW_URL ?? 'http://localhost:4273/',
+  alt: process.env.ALT_URL ?? 'http://localhost:4473/',
 }
 const out = join(root, 'shots', 'loop')
 mkdirSync(out, { recursive: true })
