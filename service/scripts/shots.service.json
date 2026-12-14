@@ -939,5 +939,93 @@
       "expectHash": "#/start",
       "full": false
     }
+  ],
+  "L08": [
+    {
+      "name": "info-terms",
+      "base": "preview",
+      "path": "#/info/terms",
+      "expectHash": "#/info/terms",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "info-privacy",
+      "base": "preview",
+      "path": "#/info/privacy",
+      "expectHash": "#/info/privacy",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "info-contact",
+      "base": "preview",
+      "path": "#/info/contact",
+      "expectHash": "#/info/contact",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "info-version",
+      "base": "preview",
+      "path": "#/info/version",
+      "expectHash": "#/info/version",
+      "expectText": "준비중",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "start-info",
+      "base": "preview",
+      "path": "#/start",
+      "checks": [
+        "tap"
+      ],
+      "expectText": [
+        "이용약관",
+        "개인정보 처리방침",
+        "문의",
+        "버전 정보"
+      ]
+    },
+    {
+      "name": "start-to-version",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-info=\"version\"]"
+        }
+      ],
+      "expectHash": "#/info/version",
+      "expectText": "버전 정보",
+      "full": false
+    },
+    {
+      "name": "info-back",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-info=\"privacy\"]"
+        },
+        {
+          "click": ".back-btn"
+        }
+      ],
+      "expectHash": "#/start",
+      "full": false
+    }
   ]
 }

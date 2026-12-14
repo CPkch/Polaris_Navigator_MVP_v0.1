@@ -4,6 +4,7 @@ import { BrandPill, Headline } from '../components/Headline'
 import BottomSheet, { SHEET_MS } from '../components/BottomSheet'
 import Guide from '../components/Guide'
 import { copy, copyService } from '../copy'
+import { INFO_PAGES, type InfoPage } from '../router'
 import { Icon } from '../icons'
 import uploadIcon from '../assets/figma/icon-upload.svg'
 
@@ -16,6 +17,7 @@ export interface StartProps {
   onCloseSheet: () => void // 취소 · 어두운 곳 · 뒤로 → S1 (back). 닫기 200ms 뒤에 부른다
   onAlbum: () => void // 앨범에서 선택 → S2b (push)
   onManual: () => void // 서비스 줄 L03: 직접 포트폴리오 입력하기 → #/input (push)
+  onInfo: (page: InfoPage) => void // 서비스 줄 L08: 안내 화면(약관 · 개인정보 · 문의 · 버전) (push)
 }
 
 // 시트가 닫힌 직후 이 시간 동안은 드롭존 누름(손가락 · 마우스)을 받지 않는다 — 어두운 곳을 두 번 누르면 닫히자마자 다시 열리던 문제(v5).
@@ -25,7 +27,7 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual }: StartProps) {
+export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo }: StartProps) {
   const [mounted, setMounted] = useState(sheet) // 시트가 화면에 있다(내려가는 200ms 포함)
   const [closing, setClosing] = useState(false) // 내려가는 중
   const timer = useRef(0)
@@ -124,6 +126,14 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
           <button type="button" className="s1-manual" data-slot="start.manual" onClick={onManual}>
             <span className="sk-linked">{copy.S1.manualInput}</span>
           </button>
+          {/* 서비스 줄 L08: 안내 화면 자리로 가는 줄(스케치). 글자는 각 화면 제목 그대로 */}
+          <nav className="sk-links" aria-label={copyService.infoNav} data-slot="start.info">
+            {INFO_PAGES.map((p) => (
+              <button key={p} type="button" className="sk-link" data-info={p} onClick={() => onInfo(p)}>
+                {copyService.info[p]}
+              </button>
+            ))}
+          </nav>
         </Screen>
       </div>
       {mounted && (

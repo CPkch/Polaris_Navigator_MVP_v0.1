@@ -243,3 +243,21 @@
 .sk-boot {
   padding: 24px;
 }
+
+/* ── 안내 화면으로 가는 줄(L08, 시작 화면 아래): 글자 버튼 넷, 누르는 자리 44 ── */
+.sk-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 4px;
+}
+
+.sk-link {
+  min-width: var(--sk-tap);
+  min-height: var(--sk-tap);
+  padding: 0 8px;
+  color: var(--sk-text-2);
+  font: var(--t-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -22,6 +22,7 @@ import Done from './screens/Done'
 import Pending from './screens/Pending'
 import Input from './screens/Input'
 import NotFound from './screens/NotFound'
+import Info from './screens/Info'
 import { demo, holdingOf } from './demo'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
@@ -225,6 +226,7 @@ export default function App() {
             onCloseSheet={back}
             onAlbum={() => go({ name: 'album' })}
             onManual={() => go({ name: 'input' })}
+            onInfo={(page) => go({ name: 'info', page })}
           />
         )
       case 'album':
@@ -245,6 +247,8 @@ export default function App() {
         )
       case 'notfound':
         return <NotFound onHome={() => swap(START)} />
+      case 'info':
+        return <Info page={view.page} onBack={back} />
       case 'input':
         return (
           <Input

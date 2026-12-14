@@ -420,3 +420,16 @@ test('L07 없는 주소: 모르는 주소는 「없는 주소」(연 주소 그�
   for (const h of ['', '#', '#/']) assert.equal(parseHash(h).name, 'start', JSON.stringify(h))
   assert.ok(oneLine(copyService.notFound.title) && oneLine(copyService.notFound.home))
 })
+
+// ── L08: 안내 화면 자리 ──
+test('L08: 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보 주소(제목 + 준비중), 틀린 안내 주소는 「없는 주소」, 뒤로는 시작', () => {
+  for (const p of ['terms', 'privacy', 'contact', 'version']) {
+    const r = parseHash(`#/info/${p}`)
+    assert.deepEqual(r, { name: 'info', page: p })
+    assert.equal(toHash(r), `#/info/${p}`)
+    assert.deepEqual(parentOf(r), { name: 'start' })
+    assert.ok(oneLine(copyService.info[p]), p)
+  }
+  for (const h of ['#/info', '#/info/xyz', '#/info/terms/more']) assert.equal(parseHash(h).name, 'notfound', h)
+  assert.ok(oneLine(copyService.pending.status) && oneLine(copyService.infoNav))
+})

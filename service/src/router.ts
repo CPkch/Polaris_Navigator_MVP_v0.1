@@ -3,6 +3,10 @@
 
 export type SourceKind = 'verdict' | 'segment' | 'segments'
 
+// 서비스 줄 L08: 안내 화면 자리
+export const INFO_PAGES = ['terms', 'privacy', 'contact', 'version'] as const
+export type InfoPage = (typeof INFO_PAGES)[number]
+
 export type Route =
   | { name: 'start' } // S1
   | { name: 'sheet' } // S2 — S1 위에 시트
@@ -20,6 +24,7 @@ export type Route =
   | { name: 'input' } // 서비스 줄 L03: 직접 입력(스케치)
   | { name: 'mine' } // 서비스 줄 L03: 내 포트폴리오 오버뷰(S5 모양)
   | { name: 'notfound'; path: string } // 서비스 줄 L07: 없는 주소(연 주소 그대로 둠)
+  | { name: 'info'; page: InfoPage } // 서비스 줄 L08: 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보(제목 + 준비중)
 
 export const START: Route = { name: 'start' }
 
@@ -55,6 +60,8 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
       return { name: 'input' }
     case 'mine':
       return { name: 'mine' }
+    case 'info':
+      return (INFO_PAGES as readonly string[]).includes(parts[1] ?? '') && parts.length === 2 ? { name: 'info', page: parts[1] as InfoPage } : { name: 'notfound', path }
     case 'company':
       return { name: 'company', ticker, seg: parts[2] === 'seg' && parts[3] ? parts[3] : null }
     case 'analysis':
@@ -97,6 +104,8 @@ export function toHash(route: Route): string {
       return `#/${route.name}/${e(route.ticker)}`
     case 'notfound':
       return `#/${route.path}`
+    case 'info':
+      return `#/info/${route.page}`
     case 'source': {
       const pre = route.ticker ? `#/source/${e(route.ticker)}` : '#/source'
       const base = route.kind === 'segment' ? `${pre}/segment/${e(route.id ?? '')}` : `${pre}/${route.kind}`
@@ -139,6 +148,7 @@ export function parentOf(route: Route, ticker = '005930'): Route {
     case 'mine':
       return { name: 'input' }
     case 'notfound':
+    case 'info':
       return START
   }
 }
