@@ -1,0 +1,27 @@
+/* 서비스 줄(service/) 새 화면 스케치 스타일 — service/CLAUDE.md 「새 화면 스케치 규칙」.
+   흰 바탕, 1px 회색 선 상자, 글자는 먹색과 회색. 색 · 그림 · 아이콘 · 그림자 · 장식 · 움직임 없음.
+   색 값은 이 맨 위 --sk-* 변수에만 둔다(디자이너가 나중에 이 파일만 갈아 끼우면 된다). 클래스는 sk- 로 시작. */
+:root {
+  --sk-bg: #ffffff;
+  --sk-line: #8e8e93; /* 1px 회색 선. 흰 바탕 대비 3.3:1 — 입력칸 · 상자 경계가 보이게 */
+  --sk-text: var(--ink); /* 먹색 */
+  --sk-text-2: var(--text-2); /* 회색 글자(흰 바탕 대비 5.1:1) */
+  --sk-tap: 44px; /* 누르는 자리 최소 */
+}
+
+/* ── 개발 서버 전용 트리맵 확인 화면(?tmdev=1, 빌드에 들어가지 않음) ── */
+.dev-tm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+  background: var(--sk-bg);
+}
+
+.dev-tm__title {
+  margin-bottom: 6px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}

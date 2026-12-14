@@ -1,0 +1,143 @@
+// 서비스 줄 새 화면 캡처 · 점검(L01~). 쓰는 법: node scripts/shots-service.mjs <스텝, 예: L01> [대상 이름 …]
+// 대상은 scripts/shots.service.json의 <스텝> 목록. 각 대상을 390 · 320 폭으로 열어 캡처하고 점검한다.
+// - base "dev" = 개발 서버(DEV_URL, 기본 http://localhost:5273/), "preview" = 미리보기(PREVIEW_URL, 기본 http://localhost:4273/)
+// - 점검: 가로 스크롤 0, 콘솔 · 페이지 오류 0, 고지(.disclaimer) 개수(기본 1, disclaimer: false면 0),
+//   checks: "treemap"(칸 크기 · 틀 안 · 비중 숫자가 칸 안에 다 보임 · 글자 줄이 위아래로 안 잘림), "tap"(보이는 button · a · input · select 누르는 자리 44 이상)
+// - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로}]
+// - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
+// 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
+import { chromium } from 'playwright'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const [lap, ...only] = process.argv.slice(2)
+if (!lap) {
+  console.error('쓰는 법: node scripts/shots-service.mjs <스텝> [대상 이름 …]')
+  process.exit(2)
+}
+const config = JSON.parse(readFileSync(join(root, 'scripts/shots.service.json'), 'utf8'))
+const targets = (config[lap] ?? []).filter((t) => only.length === 0 || only.includes(t.name))
+if (targets.length === 0) {
+  console.error(`${lap}: 대상 없음`)
+  process.exit(2)
+}
+const BASE = {
+  dev: process.env.DEV_URL ?? 'http://localhost:5273/',
+  preview: process.env.PREVIEW_URL ?? 'http://localhost:4273/',
+}
+const out = join(root, 'shots', 'loop')
+mkdirSync(out, { recursive: true })
+
+async function runSteps(page, steps = []) {
+  for (const s of steps) {
+    if (s.click) await page.locator(s.click).first().click()
+    else if (s.fill) await page.locator(s.fill[0]).first().fill(s.fill[1])
+    else if (s.select) await page.locator(s.select[0]).first().selectOption(s.select[1])
+    else if (s.press) await page.keyboard.press(s.press)
+    else if (s.wait) await page.waitForTimeout(s.wait)
+    else if (s.reload) await page.reload({ waitUntil: 'networkidle' })
+    else if (s.goto) await page.goto(new URL(s.goto, page.url()).href, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(50)
+  }
+}
+
+async function inspect(page, t) {
+  return page.evaluate((checks) => {
+    const problems = []
+    const sc = document.scrollingElement
+    const hscroll = Math.max(0, sc.scrollWidth - sc.clientWidth)
+    const disclaimers = document.querySelectorAll('.disclaimer').length
+    if (checks.includes('treemap')) {
+      for (const tm of document.querySelectorAll('.tm')) {
+        const fr = tm.getBoundingClientRect()
+        for (const cell of tm.querySelectorAll('.tm-cell')) {
+          const r = cell.getBoundingClientRect()
+          const id = cell.getAttribute('aria-label') ?? '?'
+          if (r.width <= 0 || r.height <= 0) problems.push(`칸 크기 0 이하: ${id}`)
+          if (r.left < fr.left - 0.5 || r.top < fr.top - 0.5 || r.right > fr.right + 0.5 || r.bottom > fr.bottom + 0.5) problems.push(`칸이 틀 밖: ${id}`)
+          const w = cell.querySelector('.tm-cell__weight')
+          if (w) {
+            const wr = w.getBoundingClientRect()
+            if (wr.left < r.left - 0.5 || wr.right > r.right + 0.5 || wr.top < r.top - 0.5 || wr.bottom > r.bottom + 0.5) problems.push(`비중 숫자가 칸 밖: ${id}`)
+          }
+          // 이름 · 산업 이름 줄은 옆으로는 말줄임이 되지만 위아래로 잘리면 안 된다
+          for (const line of cell.querySelectorAll('.tm-cell__name, .tm-cell__ind')) {
+            const lr = line.getBoundingClientRect()
+            // 칸 밖으로 나가거나, 줄 상자가 눌려(flex 줄어듦) 글자 높이보다 낮아지면 잘린 것.
+            // 한글 글꼴은 줄 상자보다 1px 넘치는 것이 보통이라(잰 값 1) 2px까지는 봐준다. 예전 결함은 5px 눌림.
+            if (lr.top < r.top - 0.5 || lr.bottom > r.bottom + 0.5 || line.scrollHeight - line.clientHeight > 2) problems.push(`글자 줄이 칸 위아래로 잘림: ${id}`)
+          }
+        }
+      }
+    }
+    if (checks.includes('tap')) {
+      for (const el of document.querySelectorAll('button, a[href], input, select, [role="button"]')) {
+        const r = el.getBoundingClientRect()
+        if (r.width === 0 && r.height === 0) continue // 숨김
+        if (el.closest('[aria-hidden="true"]')) continue
+        // ::after로 넓힌 자리는 재기 어려워 보이는 크기로만 본다(작으면 목록에 적어 사람이 본다)
+        if (r.width < 44 - 0.5 || r.height < 44 - 0.5) problems.push(`누르는 자리 44 미만(보이는 크기): ${el.tagName.toLowerCase()} ${Math.round(r.width)}×${Math.round(r.height)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`)
+      }
+    }
+    return { hscroll, disclaimers, problems, height: sc.scrollHeight }
+  }, t.checks ?? [])
+}
+
+const browser = await chromium.launch()
+const report = []
+let bad = 0
+for (const t of targets) {
+  for (const width of t.widths ?? [390, 320]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: 'reduce' })
+    if (t.blockStorage) {
+      await ctx.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } })
+      })
+    }
+    if (t.seed) {
+      await ctx.addInitScript((seed) => {
+        if (sessionStorage.getItem('__seeded')) return
+        for (const [k, v] of Object.entries(seed.session ?? {})) sessionStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
+        try {
+          for (const [k, v] of Object.entries(seed.local ?? {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
+        } catch {
+          /* 막힌 저장소 */
+        }
+        sessionStorage.setItem('__seeded', '1')
+      }, t.seed)
+    }
+    const page = await ctx.newPage()
+    const errors = []
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await page.goto(new URL(t.path ?? '', BASE[t.base ?? 'preview']).href, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.fonts.ready)
+    await runSteps(page, t.steps)
+    const seen = await inspect(page, t)
+    const file = join(out, `${lap}-${t.name}-${width}.png`)
+    await page.screenshot({ path: file, fullPage: t.full !== false })
+    const wantDisclaimer = t.disclaimer === false ? 0 : 1
+    const problems = [...seen.problems]
+    if (seen.hscroll) problems.push(`가로 스크롤 ${seen.hscroll}px`)
+    if (seen.disclaimers !== wantDisclaimer) problems.push(`고지 ${seen.disclaimers}개(기대 ${wantDisclaimer})`)
+    if (errors.length) problems.push(...errors.map((e) => `오류: ${e.slice(0, 160)}`))
+    if (t.expectHash) {
+      const hash = new URL(page.url()).hash
+      if (hash !== t.expectHash) problems.push(`주소 ${hash}(기대 ${t.expectHash})`)
+    }
+    if (t.expectText) {
+      for (const s of [].concat(t.expectText)) if (!(await page.locator(`text=${s}`).count())) problems.push(`글자 없음: ${s}`)
+    }
+    const row = { name: t.name, width, file: `shots/loop/${lap}-${t.name}-${width}.png`, height: seen.height, problems }
+    report.push(row)
+    if (problems.length) bad++
+    console.log(`${problems.length ? 'FAIL' : 'ok  '}  ${lap} ${t.name} @${width}  높이 ${seen.height}${problems.length ? '\n      ' + problems.join('\n      ') : ''}`)
+    await ctx.close()
+  }
+}
+await browser.close()
+writeFileSync(join(out, `${lap}-report.json`), JSON.stringify({ lap, at: new Date().toISOString(), report }, null, 2))
+console.log(`${lap}: ${report.length}장, 문제 ${bad}장`)
+process.exit(bad ? 1 : 0)
