@@ -18,7 +18,11 @@ import Source from './screens/Source'
 import Quiz from './screens/Quiz'
 import Done from './screens/Done'
 import Pending from './screens/Pending'
-import { holdingOf } from './demo'
+import Input from './screens/Input'
+import { demo, holdingOf } from './demo'
+import { buildMine, choicesFromDemo, decodeRows, encodeRows, type MineRow } from './mine'
+import { validateAmounts } from './portfolio'
+import { copyService } from './copy'
 import type { SourceTarget } from './screens/types'
 
 // 흐름(Figma PN 0.8v ★ 페이지, 마스터 3장): S1 시작 → S2 시트 → S2b 앨범 → S2c 확인 → S3 읽는 중 → S4 인식 → S5 오버뷰
@@ -35,11 +39,24 @@ function initialRoute(): Route {
 
 // 회사 요약 자료가 있는 종목(지금은 삼성전자 하나). 서비스 줄 L02: 다른 종목의 회사 주소는 「준비중」 화면.
 const hasCompany = (ticker: string) => ticker === TICKER
-// 종목 이름(「준비중」 제목): 내 포트폴리오에서 찾고, 없으면 코드 그대로
-const stockName = (ticker: string) => holdingOf(ticker)?.name ?? ticker
+// 서비스 줄 L03: 직접 입력에서 고를 수 있는 종목(지금은 시연 5종목, L04에서 종목 목록 파일로)
+const choices = choicesFromDemo(demo)
+// 종목 이름(「준비중」 제목): 고를 수 있는 종목 · 시연 포트폴리오에서 찾고, 없으면 코드 그대로
+const stockName = (ticker: string) => choices.find((c) => c.ticker === ticker)?.name ?? holdingOf(ticker)?.name ?? ticker
+
+// 입력 줄 → 검사(금액 → 비중)
+function checkRows(rows: MineRow[]) {
+  const name = new Map(choices.map((c) => [c.ticker, c.name]))
+  return validateAmounts(
+    rows.map((r) => ({ ticker: r.ticker, name: name.get(r.ticker) ?? r.ticker, value: r.value })),
+    copyService.input.errors,
+  )
+}
 
 // 삼성전자 밖의 회사 요약 화면은 없다 → 회사 주소는 「준비중」(L02), 분석 · 대화 · 퀴즈 · 끝 주소는 아직 오버뷰로(L05에서 풂)
-function redirectOf(route: Route): Route | null {
+function redirectOf(route: Route, mineOk: boolean): Route | null {
+  // 서비스 줄 L03: 검사를 통과한 입력이 없으면 내 포트폴리오 오버뷰 대신 입력 화면
+  if (route.name === 'mine' && !mineOk) return { name: 'input' }
   if ('ticker' in route && route.ticker !== TICKER && route.name !== 'company') return { name: 'overview' }
   if (route.name === 'company' && route.seg && !data.segments.some((s) => s.id === route.seg))
     return { name: 'company', ticker: route.ticker, seg: null }
@@ -61,9 +78,11 @@ export default function App() {
   const [offerRaw, setOfferRaw] = useState<OfferState>(() => parseOffer(read(KEYS.offer)))
   const [ratios, setRatios] = useState(() => read(KEYS.ratios) === '1')
   const [quiz, setQuiz] = useState(() => read(KEYS.quiz) ?? '')
+  const [rows, setRows] = useState<MineRow[]>(() => decodeRows(read(KEYS.input)))
+  const mine = checkRows(rows)
 
   const offer = offerState(script, step, offerRaw)
-  const redirect = redirectOf(route)
+  const redirect = redirectOf(route, mine.ok)
   const view = redirect ?? route
   const key = toHash(view)
 
@@ -72,6 +91,7 @@ export default function App() {
   useEffect(() => write(KEYS.offer, offerRaw), [offerRaw])
   useEffect(() => write(KEYS.ratios, ratios ? '1' : null), [ratios])
   useEffect(() => write(KEYS.quiz, quiz !== '' ? quiz : null), [quiz])
+  useEffect(() => write(KEYS.input, rows.some((r) => r.ticker !== '' || r.value.trim() !== '') ? encodeRows(rows) : null), [rows])
 
   // S1(#/start)을 열면 guide를 뺀 세션을 지운다(시연 되돌리기, 마스터 2장)
   const resetSession = () => {
@@ -80,6 +100,7 @@ export default function App() {
     setOfferRaw(null)
     setRatios(false)
     setQuiz('')
+    setRows([])
   }
   useLayoutEffect(() => {
     if (view.name === 'start') resetSession()
@@ -179,6 +200,7 @@ export default function App() {
             onOpenSheet={() => go({ name: 'sheet' })}
             onCloseSheet={back}
             onAlbum={() => go({ name: 'album' })}
+            onManual={() => go({ name: 'input' })}
           />
         )
       case 'album':
@@ -194,6 +216,19 @@ export default function App() {
           <Overview
             onBack={back}
             onEdit={() => go({ name: 'holdings' })}
+            onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
+          />
+        )
+      case 'input':
+        return <Input rows={rows} choices={choices} onChange={setRows} onSubmit={() => go({ name: 'mine' })} onBack={back} />
+      case 'mine':
+        if (!mine.ok) return null // 입력 화면으로 바꾸는 중(redirectOf)
+        return (
+          <Overview
+            data={buildMine(mine.holdings, choices, demo, hasCompany)}
+            mode="mine"
+            onBack={back}
+            onEdit={() => go({ name: 'input' })}
             onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
           />
         )

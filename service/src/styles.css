@@ -1316,6 +1316,19 @@ button.tm-cell:focus-visible {
   white-space: nowrap;
 }
 
+/* 서비스 줄 L03: 직접 입력 비중(소수)이 붙어 이름표가 길어질 때 — 이름만 말줄임, 비중 숫자는 늘 보이게.
+   이름과 숫자 사이는 예전처럼 빈칸 하나(줄바꿈 없는 빈칸)라 들어가던 이름표는 그대로 다 보인다 */
+.ov-tile__text {
+  display: flex;
+  min-width: 0;
+}
+
+.ov-tile__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ov-tile--summary .ov-tile__pill {
   padding: 0 8px 0 10px;
   background: var(--ink);

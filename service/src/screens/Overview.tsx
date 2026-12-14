@@ -6,6 +6,7 @@ import { Subtitle } from '../components/Headline'
 import { copy, fill } from '../copy'
 import { asset, tone } from '../data'
 import { byWeight, demo, groupTotals, type DemoHolding } from '../demo'
+import type { OverviewData } from '../mine'
 import { treemapInput } from '../holdings'
 import { industryDisplay, stockDisplay } from '../tmlayout'
 import { industryColors } from '../industryColor'
@@ -18,6 +19,8 @@ import iconSelected from '../assets/figma/icon-selected.svg'
 // 서비스 줄 L01: 종목 숫자는 트리맵 · 작은 종목 줄 · 판이 같은 값(stockDisplay, 합 100.0), 산업 목록은 산업끼리 반올림(industryDisplay, 합 100.0).
 // 산업 점 색 = 트리맵 칸 색(industryColors). 트리맵 아래 「작은 종목」 줄 항목을 누르면 그 회사 주소로(요약이 없으면 「준비중」).
 export interface OverviewProps {
+  data?: OverviewData // 서비스 줄 L03: 내 포트폴리오(#/mine). 없으면 시연 포트폴리오
+  mode?: 'demo' | 'mine' // mine: 부제(사진 기준일) · 안내 없음, 그림이 없는 종목은 스케치 칸
   onBack: () => void
   onEdit: () => void // 수정 → S4 (push)
   onCompany: (ticker: string) => void // 종목 칸 · 트리맵 칸 · 작은 종목 줄 → 그 회사 주소(삼성전자 = S6, 그 밖 = 「준비중」) (push)
@@ -35,12 +38,29 @@ function Tile({
   onCompany: (ticker: string) => void
 }) {
   const label = `${holding.name} ${pct}%`
+  if (!holding.image) {
+    // 서비스 줄 L03: 그림이 없는 종목(직접 입력) — 스케치 칸(점선 그림 자리 + 이름 · 비중)
+    return (
+      <button type="button" className="sk-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
+        <span className="sk-slot sk-tile__slot" aria-hidden="true">
+          slot:building
+        </span>
+        <span className="sk-tile__label">{label}</span>
+      </button>
+    )
+  }
   const art = <img className="ov-tile__img" src={asset(holding.image)} alt="" width={156} height={116} draggable={false} />
   if (!holding.hasSummary) {
     return (
       <button type="button" className="ov-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
         {art}
-        <span className="ov-tile__pill">{label}</span>
+        <span className="ov-tile__pill">
+          <span className="ov-tile__text">
+            <span className="ov-tile__name">{holding.name}</span>
+            {'\u00a0'}
+            {pct}%
+          </span>
+        </span>
       </button>
     )
   }
@@ -49,7 +69,11 @@ function Tile({
       <button type="button" className="ov-tile ov-tile--summary" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
         {art}
         <span className="ov-tile__pill">
-          {label}
+          <span className="ov-tile__text">
+            <span className="ov-tile__name">{holding.name}</span>
+            {'\u00a0'}
+            {pct}%
+          </span>
           <img className="ov-tile__check" src={iconSelected} alt="" width={14} height={14} />
         </span>
       </button>
@@ -57,15 +81,16 @@ function Tile({
   )
 }
 
-export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
-  const groups = groupTotals()
-  const tiles = byWeight()
+export default function Overview({ data, mode = 'demo', onBack, onEdit, onCompany }: OverviewProps) {
+  const d = data ?? demo
+  const groups = groupTotals(d)
+  const tiles = byWeight(d)
   const input = treemapInput(groups)
   const shares = stockDisplay(input)
   const industryShown = industryDisplay(input)
   const colors = industryColors(input)
   const pctOf = (ticker: string) => shares.get(ticker)?.text ?? '0'
-  const guideTicker = tiles.find((h) => h.hasSummary)?.ticker
+  const guideTicker = mode === 'demo' ? tiles.find((h) => h.hasSummary)?.ticker : undefined
 
   return (
     <Screen
@@ -74,7 +99,7 @@ export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
       top={
         <>
           <NavBack onBack={onBack} />
-          <Subtitle text={fill(copy.S5.asOf, { asOf: demo.asOf })} />
+          {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
         </>
       }
     >
