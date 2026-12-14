@@ -83,10 +83,11 @@
   --r-photo: 24px; /* 사진 카드 · 드롭존 · S10 어두운 카드 */
   --r-sheet: 28px; /* 화면 시트 위쪽 */
 
-  /* 그림자 (이 넷만 쓴다) */
+  /* 그림자 (이 다섯만 쓴다. --sh-hard는 12/14에 더함) */
   --sh-sheet: 0 -4px 20px rgba(0, 0, 0, 0.06);
   --sh-button: 0 8px 18px rgba(44, 42, 38, 0.2);
   --sh-pill: 0 1px 4px rgba(0, 0, 0, 0.12); /* S6·S7 이름표 알약 */
+  --sh-hard: 3px 3px 0 var(--ink); /* S8 비즈니스 모델 스티커 상자(12/14 사용자 요청, DECISIONS 12/14) */
   /* --guide-glow 는 안내 모드에서만 */
 
   /* 구현에서 더한 것 */
@@ -313,6 +314,15 @@ img {
 .btn[aria-disabled='true'] {
   opacity: 0.3;
   cursor: default;
+}
+
+/* 작은 알약(QUIZ · S8 · S9 · S9c): 글자 폭만큼 · 가운데 · 높이 44(누르는 자리 최소) · 글자 14. 12/14 사용자 요청(DECISIONS 12/14) */
+.btn.btn--compact {
+  width: fit-content;
+  margin-inline: auto;
+  min-height: 44px;
+  padding: 10px 22px;
+  font: 500 14px/20px var(--font);
 }
 
 .text-link {
@@ -1785,43 +1795,79 @@ img {
   opacity: 0.6;
 }
 
-/* ===== 비즈니스 모델(흰, 모서리 16, 안쪽 14/12/12/12, 간격 8): 상자 3개(#f7f7f8, 모서리 12) 사이 → ===== */
+/* ===== 비즈니스 모델 — 스티커 모양(12/14 사용자 요청 「힙한 디자인」, DECISIONS 12/14) =====
+   흰 카드 + 먹색 테두리 1.5 · 이름표는 먹색 알약 · 상자 3개 = 갈래색 14% 바탕 + 먹색 테두리 + 딱딱한 그림자(--sh-hard)
+   + 번호 알약(01 · 02 · 03) + 살짝 기울임(-2° · 1.5° · -1.5°) · 사이 굵은 → · 귀환 줄은 점선 알약.
+   기울임 · 그림자 · 번호가 카드 밖으로 나가지 않게 안쪽 여백을 둔다. 움직임은 없다. */
 .analysis__bm {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 12px 12px;
+  gap: 14px;
+  padding: 16px 14px 18px;
+  border: 1.5px solid var(--ink);
   border-radius: var(--r-card);
   background: var(--bg-card);
 }
 
 .analysis__bm-caption {
-  font: 400 13px/16px var(--font);
-  color: var(--text-2);
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--text-on-dark);
+  font: 700 12px/16px var(--font);
+  letter-spacing: 0.04em;
 }
 
 .analysis__bm-flow {
   display: flex;
   align-items: center;
-  gap: 3px;
-  height: 146px;
+  gap: 2px;
+  padding: 10px 3px 4px 0;
 }
 
 .analysis__bm-node {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: 99px;
+  min-height: 116px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: 12px;
-  background: var(--bg-subtle);
+  gap: 6px;
+  padding: 18px 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--seg) 14%, var(--bg-card));
+  box-shadow: var(--sh-hard);
+  transform: rotate(-2deg);
 }
 
-/* 32px 갈래색 15% 원 + 같은 색 선 아이콘(18, 굵기 1.5) */
+/* 상자는 div, 화살표는 span이라 nth-of-type이 상자 순서다 */
+.analysis__bm-node:nth-of-type(2) {
+  transform: rotate(1.5deg);
+}
+
+.analysis__bm-node:nth-of-type(3) {
+  transform: rotate(-1.5deg);
+}
+
+/* 번호 알약: 상자 위끝에 반쯤 걸친다 */
+.analysis__bm-num {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  padding: 1px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: 700 10px/14px var(--font);
+  letter-spacing: 0.06em;
+}
+
+/* 32px 흰 원 + 먹색 테두리 + 갈래색 선 아이콘(18) */
 .analysis__bm-icon {
   flex: none;
   display: flex;
@@ -1829,8 +1875,9 @@ img {
   justify-content: center;
   width: 32px;
   height: 32px;
+  border: 1.5px solid var(--ink);
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--seg) 15%, transparent);
+  background: var(--bg-card);
   color: var(--seg);
 }
 
@@ -1844,34 +1891,32 @@ img {
 }
 
 .analysis__bm-title {
-  font: 500 13px/19px var(--font);
+  font: 700 13px/18px var(--font);
   color: var(--ink);
 }
 
+/* 갈래색 바탕 위라 보조 글자도 먹색(대비 4.5 이상) */
 .analysis__bm-sub {
-  font: 400 11px/15px var(--font);
-  color: var(--text-2);
+  font: 500 11px/15px var(--font);
+  color: var(--ink);
   white-space: pre-line;
 }
 
-/* 화살표 자리 18×20. Figma 인스턴스는 14 상자 왼쪽 위에 20짜리 그림을 놓아 오른쪽 아래로 치우친다 — 그대로 */
 .analysis__bm-arrow {
-  position: relative;
   flex: none;
-  width: 18px;
-  height: 20px;
-  color: var(--text-3);
-}
-
-.analysis__bm-arrow svg {
-  position: absolute;
-  left: 2px;
-  top: 3px;
+  display: flex;
+  justify-content: center;
+  width: 16px;
+  color: var(--ink);
 }
 
 .analysis__bm-return {
-  font: 400 12px/17px var(--font);
-  color: var(--text-2);
+  align-self: center;
+  padding: 5px 14px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--r-pill);
+  font: 500 12px/17px var(--font);
+  color: var(--ink);
   text-align: center;
 }
 

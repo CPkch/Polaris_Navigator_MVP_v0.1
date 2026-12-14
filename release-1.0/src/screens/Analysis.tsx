@@ -61,7 +61,9 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
       <BusinessModel />
 
       <Guide active={ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
-        <Button onClick={onQuiz}>{copy.S8.quiz}</Button>
+        <Button className="btn--compact" onClick={onQuiz}>
+          {copy.S8.quiz}
+        </Button>
       </Guide>
       <Guide active={!ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
         <ChatButton className="analysis__chat" onClick={onChat} />
@@ -70,7 +72,8 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
   )
 }
 
-// S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
+// 섹션 오른쪽 링크는 12/14 사용자 요청으로 「출처」(S8.sourceShort) 대신 「출처 보기」(S8a.sourceMore, 같은 copy 파일의 글자)를 쓴다(DECISIONS 12/14).
+// S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처 보기」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
 function Ratios() {
   const market = v08.market
   const source = data.sources[market.sourceId]
@@ -79,7 +82,7 @@ function Ratios() {
       <div className="section-head">
         <h2 className="analysis__section-title">{copy.S8.ratiosTitle}</h2>
         <a className="analysis__section-link" href={source.url} target="_blank" rel="noopener noreferrer">
-          {copy.S8.sourceShort}
+          {copy.S8a.sourceMore}
         </a>
       </div>
       <div className="analysis__ratios">
@@ -107,7 +110,7 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
       <div className="section-head">
         <h2 className="analysis__section-title">{copy.S8.segmentsTitle}</h2>
         <button type="button" className="analysis__section-link" onClick={onSources}>
-          {copy.S8.sourceShort}
+          {copy.S8a.sourceMore}
         </button>
       </div>
       <div className="analysis__segs">
@@ -136,7 +139,8 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
   )
 }
 
-// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 라벨 · 상자 3개(갈래색 15% 원 + 아이콘, 제목, 부제) 사이 → · 귀환 줄
+// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 이름표 · 상자 3개(번호, 갈래색 아이콘, 제목, 부제) 사이 → · 귀환 줄.
+// 12/14 사용자 요청 「힙한 디자인」: Figma의 회색 상자 대신 스티커 모양(먹색 테두리 · 딱딱한 그림자 · 살짝 기울임). 글자는 그대로(DECISIONS 12/14).
 function BusinessModel() {
   const bm = v08.businessModel
   return (
@@ -147,10 +151,13 @@ function BusinessModel() {
           <Fragment key={node.title}>
             {i > 0 && (
               <span className="analysis__bm-arrow" aria-hidden="true">
-                <Icon name="arrow-right" size={20} />
+                <Icon name="arrow-right" size={18} stroke={2.5} />
               </span>
             )}
             <div className="analysis__bm-node" style={segTone(node.tint)}>
+              <span className="analysis__bm-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className="analysis__bm-icon" aria-hidden="true">
                 <Icon name={node.icon} size={18} />
               </span>
