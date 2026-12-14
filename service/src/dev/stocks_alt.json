@@ -1,0 +1,114 @@
+{
+  "_note": "임시 표본, 출처 확정 전 — 바꿔 끼우기 시험용 가짜 목록(이름 「표본 …」, 코드 91로 시작하는 가짜 6자리). 실제 종목이 아니다.",
+  "version": 1,
+  "stocks": [
+    {
+      "code": "910001",
+      "name": "표본 가 전자",
+      "industryId": "a",
+      "industryName": "표본 산업 가",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910002",
+      "name": "표본 가 부품",
+      "industryId": "a",
+      "industryName": "표본 산업 가",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910003",
+      "name": "표본 가 장비",
+      "industryId": "a",
+      "industryName": "표본 산업 가",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910004",
+      "name": "표본 나 은행",
+      "industryId": "b",
+      "industryName": "표본 산업 나",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910005",
+      "name": "표본 나 보험",
+      "industryId": "b",
+      "industryName": "표본 산업 나",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910006",
+      "name": "표본 다 제약",
+      "industryId": "c",
+      "industryName": "표본 산업 다",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910007",
+      "name": "표본 다 의료",
+      "industryId": "c",
+      "industryName": "표본 산업 다",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910008",
+      "name": "표본 라 운송",
+      "industryId": "d",
+      "industryName": "표본 산업 라",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910009",
+      "name": "표본 마 식품",
+      "industryId": "e",
+      "industryName": "표본 산업 마",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910010",
+      "name": "표본 마 음료",
+      "industryId": "e",
+      "industryName": "표본 산업 마",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910011",
+      "name": "표본 바 건설",
+      "industryId": "f",
+      "industryName": "표본 산업 바",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    },
+    {
+      "code": "910012",
+      "name": "표본 사 소재",
+      "industryId": "g",
+      "industryName": "표본 산업 사",
+      "asOf": "2026-12-15",
+      "source": "가짜 표본(시험용)",
+      "provisional": true
+    }
+  ]
+}

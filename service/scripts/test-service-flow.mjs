@@ -9,7 +9,11 @@ import { layoutTreemap2 } from '../src/tmlayout.ts'
 import { byWeight, groupTotals, treemapInput } from '../src/holdings.ts'
 import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
 import { parseAmount, validateAmounts } from '../src/portfolio.ts'
-import { buildMine, choicesFromDemo, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
+import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
+import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
+import { industryColors, IND_PALETTE } from '../src/industryColor.ts'
+import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
+import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
 
 const hasSamsung = (t) => t === '005930'
@@ -68,7 +72,12 @@ test('L02: 시연 S5 — 판이 보유 종목을 모두 칸으로 보여 주므�
 })
 
 // ── L03: 직접 입력 → 검사 → 비중 → 트리맵 ──
-const choices = choicesFromDemo(demo)
+const listOf = (raw) => {
+  const p = parseStockList(raw)
+  assert.ok(p.ok, JSON.stringify(p.problems))
+  return p.list
+}
+const choices = choicesFromList(listOf(stocksRaw))
 const nameOf = new Map(choices.map((c) => [c.ticker, c.name]))
 const entries = (rows) => rows.map((r) => ({ ticker: r.ticker, name: nameOf.get(r.ticker) ?? r.ticker, value: r.value }))
 const E = copyService.input.errors
@@ -115,6 +124,7 @@ test('L03: 손으로 넣은 종목 3개 → 비중 → 트리맵까지(금액은
   for (const h of data.holdings) assert.equal(h.amount, 0, '오버뷰 자료에 금액 없음')
   assert.equal(data.asOf, '')
   assert.deepEqual(data.groups.map((g) => g.name).sort(), ['2차전지', '반도체', '인터넷'])
+  assert.ok(data.groups.every((g) => g.color === '') && data.holdings.every((h) => h.tile === ''), '내 포트폴리오는 자료 색 없이 산업 비중 순 색만')
   const input = treemapInput(groupTotals(data))
   for (const W of [248, 318]) {
     const L = layoutTreemap2(input, { width: W, height: 220, otherLabel })
@@ -140,4 +150,83 @@ test('L03: 입력 줄을 세션 글자로 — 모양이 틀린 값은 버리고,
   for (const bad of [null, '', 'x', '{}', '[1,2]', '[{"ticker":1,"value":"2"}]']) assert.deepEqual(decodeRows(bad), [], String(bad))
   const many = Array.from({ length: 80 }, (_, i) => ({ ticker: String(i), value: '1' }))
   assert.equal(decodeRows(encodeRows(many)).length, MAX_ROWS)
+})
+
+// ── L04: 종목 목록(빌드 때 넣는 파일) ──
+test('L04: 종목 목록 파일 — 칸(코드 · 이름 · 산업 id · 산업 이름 · 기준일 · 출처 · 임시 여부)이 다 맞고, 임시 표본이면 머리에 표시', () => {
+  const list = listOf(stocksRaw)
+  assert.ok(list.stocks.length >= 25 && list.stocks.length <= 40, `${list.stocks.length}종목`)
+  assert.ok(list.note.includes(PROVISIONAL_NOTE))
+  for (const s of list.stocks) {
+    assert.deepEqual(Object.keys(s).sort(), ['asOf', 'code', 'industryId', 'industryName', 'name', 'provisional', 'source'])
+    assert.equal(s.provisional, true)
+  }
+  // 시연 5종목은 목록에 있고 산업도 시연 표기와 같다
+  for (const h of demo.holdings) {
+    const s = list.stocks.find((x) => x.code === h.ticker)
+    assert.ok(s, h.ticker)
+    assert.equal(s.industryName, demo.groups.find((g) => g.id === h.group).name, h.ticker)
+  }
+  // 고를 수 있는 종목은 이름 가나다순, 코드는 그대로
+  const names = choices.map((c) => c.name)
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'ko')))
+})
+
+test('L04: 목록 검사 — 모양이 틀린 목록은 이유와 함께 막는다', () => {
+  const ok = { _note: PROVISIONAL_NOTE, stocks: [{ code: '000001', name: '가', industryId: 'a', industryName: '가', asOf: '2026-12-15', source: 's', provisional: true }] }
+  assert.equal(parseStockList(ok).ok, true)
+  const bad = (patch, want) => {
+    const r = parseStockList({ ...ok, ...patch })
+    assert.equal(r.ok, false)
+    assert.ok(r.problems.some((p) => p.includes(want)), `${want} → ${r.problems.join(' / ')}`)
+  }
+  const row = ok.stocks[0]
+  bad({ stocks: [] }, '하나도 없음')
+  bad({ _note: '' }, PROVISIONAL_NOTE)
+  bad({ stocks: [{ ...row, code: '12345' }] }, '6자리')
+  bad({ stocks: [row, { ...row, name: '나' }] }, '코드 000001 겹침')
+  bad({ stocks: [row, { ...row, code: '000002' }] }, '이름 가 겹침')
+  bad({ stocks: [row, { ...row, code: '000002', name: '나', industryName: '다' }] }, '산업 id a의 이름')
+  bad({ stocks: [{ ...row, asOf: '12/15' }] }, '기준일')
+  bad({ stocks: [{ ...row, provisional: 'yes' }] }, '임시 여부')
+  assert.equal(parseStockList(null).ok, false)
+  assert.equal(parseStockList({ stocks: 'x' }).ok, false)
+})
+
+test('L04: 목록을 다른 파일로 바꿔 끼워도 직접 입력 → 검사 → 비중 → 트리맵 · 산업 색 · 판이 그대로 돈다', () => {
+  for (const [label, raw] of [['기본 목록(stocks.json)', stocksRaw], ['바꿔 낀 목록(stocks_alt.json)', stocksAlt]]) {
+    const ch = choicesFromList(listOf(raw))
+    // 산업이 다른 세 종목 + 같은 산업 둘
+    const pick = []
+    for (const c of ch) if (pick.length < 3 && !pick.some((p) => p.industryId === c.industryId)) pick.push(c)
+    pick.push(ch.find((c) => c.industryId === pick[0].industryId && c.ticker !== pick[0].ticker))
+    const rows = pick.map((c, i) => ({ ticker: c.ticker, value: String((i + 1) * 1000000) }))
+    const name = new Map(ch.map((c) => [c.ticker, c.name]))
+    const check = validateAmounts(rows.map((r) => ({ ticker: r.ticker, name: name.get(r.ticker), value: r.value })), E)
+    assert.equal(check.ok, true, label)
+    const data = buildMine(check.holdings, ch, demo, (t) => t === '005930')
+    assert.equal(data.holdings.length, 4, label)
+    assert.equal(data.groups.length, 3, label)
+    const input = treemapInput(groupTotals(data))
+    for (const W of [248, 318]) {
+      const L = layoutTreemap2(input, { width: W, height: 220, otherLabel })
+      const ids = [...L.cells.flatMap((c) => c.members.map((m) => m.id)), ...L.small.map((s) => s.stock.id)].sort()
+      assert.deepEqual(ids, rows.map((r) => r.ticker).sort(), `${label} @${W}`)
+    }
+    const colors = industryColors(input)
+    assert.deepEqual([...colors.values()].map((c) => c.rank).sort(), [1, 2, 3], label)
+    assert.ok([...colors.values()].every((c) => IND_PALETTE.includes(c.color)), label)
+    const paths = stockPaths(layoutTreemap2(input, { width: 248, height: 220, otherLabel }), byWeight(data).map((h) => h.ticker))
+    for (const r of rows) assert.ok((paths.get(r.ticker) ?? []).length > 0, `${label}: ${r.ticker} 누를 길`)
+  }
+})
+
+test('L04: 자료 색이 빈 글자(\'\')여도 트리맵 입력에는 색이 없는 것으로 넘어간다(산업 비중 순 색을 쓰게)', () => {
+  const data = buildMine([{ ticker: '035420', weight: 60 }, { ticker: '105560', weight: 40 }], choices, demo, () => false)
+  const input = treemapInput(groupTotals(data))
+  for (const ind of input) {
+    assert.equal(ind.color, undefined)
+    for (const s of ind.stocks) assert.equal(s.color, undefined)
+  }
+  assert.deepEqual([...industryColors(input).values()].map((c) => c.color), [IND_PALETTE[0], IND_PALETTE[1]])
 })

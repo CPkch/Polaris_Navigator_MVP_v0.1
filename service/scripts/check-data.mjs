@@ -4,10 +4,13 @@
 // - 시연 포트폴리오: 평가금액 합 = 총액, 비중 = 평가금액 ÷ 총액 × 100(정수), 종목 · 산업 · 그림 · 사진 행
 // - (service/에서는 끔) 화면 글자 · 시연 포트폴리오를 마스터 첨부(docs/master-0.8v/data)와 대조하는 검사 — 논문용 release-1.0/에만 있다
 // - 근거 미확인 회사 문장(src/evidence.ts)은 주의로 알리고, 화면 「근거 확인 중」 표시 글자가 비어 있으면 실패(12/15)
+// - 종목 목록(서비스 줄 L04): 빌드에 들어갈 파일(STOCK_LIST 또는 src/data/stocks.json)을 src/stocks.ts parseStockList로 검사 + 금지어. 임시 표본이면 주의.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { badgeProblems, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
+import { parseStockList } from '../src/stocks.ts' // 종목 목록 검사(앱과 같은 함수)
+import { resolve } from 'node:path'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (name) => JSON.parse(readFileSync(join(root, 'src/data', name), 'utf8'))
@@ -46,6 +49,17 @@ walk(demo, 'demo', [])
 walk(copy, 'copy', ['copy.common.disclaimer'])
 walk(copyLocal, 'copyLocal', [])
 walk(copyService, 'copyService', [])
+
+// ── 종목 목록(L04): 빌드에 들어갈 파일 ──
+const stockPath = resolve(root, process.env.STOCK_LIST ?? 'src/data/stocks.json')
+const stockRaw = JSON.parse(readFileSync(stockPath, 'utf8'))
+const stockParsed = parseStockList(stockRaw)
+if (!stockParsed.ok) for (const p of stockParsed.problems) problems.push(`종목 목록(${stockPath}) — ${p}`)
+else {
+  walk(stockRaw.stocks, 'stocks', [])
+  const prov = stockParsed.list.stocks.filter((s) => s.provisional).length
+  if (prov > 0) notes.push(`종목 목록 ${stockParsed.list.stocks.length}개 중 ${prov}개가 임시 표본(출처 확정 전) — 사람이 출처 · 이용 조건을 확인한 목록으로 바꿀 때까지`)
+}
 if (copy.common.disclaimer !== samsung.disclaimer) problems.push('고지 문구가 copy_v08 · samsung.json에서 서로 다름')
 
 // ── 회사 데이터 ──
