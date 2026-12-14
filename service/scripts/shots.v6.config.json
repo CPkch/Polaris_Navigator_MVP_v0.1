@@ -1,0 +1,99 @@
+{
+  "$comment": "v6 화면 점검(scripts/shots-v6.mjs)용. 마스터 첨부 그대로(outDir만 v6 기준 shots). 화면별 seed는 sessionStorage에 글자 그대로 넣는 값. S3는 ?freeze=3으로 셋째 행에서 멈춘 모습을 찍는다.",
+  "baseUrl": "http://localhost:4173/",
+  "outDir": "shots",
+  "disclaimerSelector": ".disclaimer",
+  "seed": {},
+  "screens": [
+    {
+      "name": "S01_start",
+      "hash": "#/start"
+    },
+    {
+      "name": "S02_sheet",
+      "hash": "#/start/sheet"
+    },
+    {
+      "name": "S02b_album",
+      "hash": "#/album"
+    },
+    {
+      "name": "S02c_photo",
+      "hash": "#/photo"
+    },
+    {
+      "name": "S03_reading",
+      "hash": "#/reading?freeze=3"
+    },
+    {
+      "name": "S04_holdings",
+      "hash": "#/holdings"
+    },
+    {
+      "name": "S05_overview",
+      "hash": "#/overview"
+    },
+    {
+      "name": "S06_company",
+      "hash": "#/company/005930"
+    },
+    {
+      "name": "S07_segment_ds",
+      "hash": "#/company/005930/seg/ds"
+    },
+    {
+      "name": "S08_analysis",
+      "hash": "#/analysis/005930"
+    },
+    {
+      "name": "S08a_how_dx",
+      "hash": "#/analysis/005930/how/dx"
+    },
+    {
+      "name": "S09_chat",
+      "hash": "#/chat/005930"
+    },
+    {
+      "name": "S09b_chat_offer",
+      "hash": "#/chat/005930",
+      "seed": {
+        "polaris-v6-chat-step": "2"
+      }
+    },
+    {
+      "name": "S09c_analysis_ratios",
+      "hash": "#/analysis/005930",
+      "seed": {
+        "polaris-v6-ratios": "1"
+      }
+    },
+    {
+      "name": "S10_source_verdict",
+      "hash": "#/source/verdict"
+    },
+    {
+      "name": "S11_quiz",
+      "hash": "#/quiz/005930"
+    },
+    {
+      "name": "S12_quiz_typed",
+      "hash": "#/quiz/005930",
+      "seed": {
+        "polaris-v6-quiz": "삼성전자는 반도체랑 갤럭시 스마트폰을 만들어서 파는 회사"
+      }
+    },
+    {
+      "name": "S13_done",
+      "hash": "#/done/005930",
+      "seed": {
+        "polaris-v6-quiz": "삼성전자는 반도체랑 갤럭시 스마트폰을 만들어서 파는 회사"
+      }
+    }
+  ],
+  "demo": {
+    "start": "#/start",
+    "maxSteps": 20,
+    "pauseMs": 700,
+    "expectSteps": 16
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$comment": "Figma 0.8v ★ 페이지 화면 글자(회사 문장 제외). 한 글자도 바꾸지 않는다. {name}=회사 이름, {n}=종목 수, {weight}=내 비중, {은는}/{을를}=받침에 맞춘 조사. ⏎ 대신 \\n으로 줄을 나눈다. 회사 문장(한 줄 답, 갈래, 대화 답)은 samsung.json에서 읽는다.",
+  "common": {
+    "disclaimer": "정보 탐색 도구입니다. 매수·매도 권유가 아닙니다.",
+    "guideLabel": "여기를 클릭해 주세요",
+    "ready": "준비중",
+    "back": "뒤로"
+  },
+  "S1": {
+    "brand": "Polaris Navigator",
+    "title": "보유 종목 사진을\n올려주세요",
+    "dropzone": "사진 선택",
+    "manualInput": "직접 포트폴리오 입력하기"
+  },
+  "S2": {
+    "sheetTitle": "사진 올리기",
+    "album": "앨범에서 선택",
+    "cancel": "취소"
+  },
+  "S2b": {
+    "title": "사진을\n골라 주세요",
+    "recent": "최근 사진"
+  },
+  "S2c": {
+    "title": "사진을\n올렸어요",
+    "read": "이 사진으로 읽기",
+    "other": "다른 사진 고르기"
+  },
+  "S3": {},
+  "S4": {
+    "title": "{n}종목을\n읽었어요",
+    "section": "읽은 종목",
+    "addRow": "줄 추가",
+    "qty": "수량",
+    "qtyUnit": "주",
+    "weight": "비중",
+    "weightUnit": "%",
+    "amount": "평가금액",
+    "amountUnit": "원",
+    "next": "오버뷰 보기"
+  },
+  "S5": {
+    "asOf": "{asOf} 사진 기준",
+    "industries": "산업별 비중",
+    "companies": "내 회사들",
+    "edit": "수정"
+  },
+  "S6": {
+    "title": "{name}{은는}\n무엇으로 돈을 벌까요",
+    "subtitle": "내 비중 {weight}% · {basisShort}",
+    "sourceLink": "DART 페이지 ›",
+    "next": "기업 분석"
+  },
+  "S7": {
+    "sourceLink": "출처 · {pathF1} ›",
+    "next": "기업 분석"
+  },
+  "S8": {
+    "title": "{name}{을를}\n짧게 정리했어요",
+    "verdictFoot": "사업보고서 문장 기준 · 출처 보기",
+    "ratiosTitle": "재무 비율",
+    "segmentsTitle": "어디서 돈을 벌까?",
+    "sourceShort": "출처",
+    "quiz": "QUIZ · 한 문장으로 정리하기"
+  },
+  "S8a": {
+    "sourceMore": "출처 보기",
+    "next": "다음 · 한 문장으로"
+  },
+  "S9": {
+    "title": "궁금한 걸\n물어보세요",
+    "quiz": "QUIZ · 한 문장으로 정리하기"
+  },
+  "S10": {
+    "title": "이 문장은\n어디서 왔나요",
+    "sentenceLabel": "확인하는 문장",
+    "originalLabel": "원문",
+    "ellipsis": "…",
+    "openDart": "DART에서 원문 보기",
+    "openGeneric": "원문 보기",
+    "back": "돌아가기"
+  },
+  "S11": {
+    "title": "한 문장으로\n설명해 보세요",
+    "submit": "다 썼어요",
+    "skip": "건너뛰기"
+  },
+  "S13": {
+    "title": "{name}{을를}\n다 봤어요",
+    "mySentence": "내가 쓴 한 문장",
+    "oneLiner": "회사 한 줄 요약",
+    "oneLinerSource": "2025 사업보고서 · 출처 보기 ›",
+    "askedSource": "2025 사업보고서 문장 · 출처 보기",
+    "restart": "처음으로"
+  }
+}
