@@ -23,6 +23,7 @@ import Pending from './screens/Pending'
 import Input from './screens/Input'
 import { demo, holdingOf } from './demo'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
+import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { stockChoices } from './stockList'
 import { validateAmounts } from './portfolio'
 import { copyService } from './copy'
@@ -87,8 +88,12 @@ export default function App() {
   const [offerRaw, setOfferRaw] = useState<OfferState>(() => parseOffer(read(KEYS.offer)))
   const [ratios, setRatios] = useState(() => read(KEYS.ratios) === '1')
   const [quiz, setQuiz] = useState(() => read(KEYS.quiz) ?? '')
+  // 입력 줄: 이 탭의 고쳐 쓰는 중인 줄(세션) → 없으면 이 기기에 저장한 내 포트폴리오(L06)
   const [rows, setRows] = useState<MineRow[]>(() => decodeRows(read(KEYS.input)))
-  const mine = checkRows(rows)
+  const [saved, setSaved] = useState<MineRow[]>(() => loadMine(safeLocalStorage()).rows)
+  const [saveOk, setSaveOk] = useState(true) // 마지막 저장이 됐는지(L07에서 상태 줄로)
+  const shownRows = rows.length > 0 ? rows : saved
+  const mine = checkRows(shownRows)
 
   const offer = offerState(script, step, offerRaw)
   const redirect = redirectOf(route, mine.ok)
@@ -142,11 +147,14 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  // 바꿀 주소가 있으면 주소창도 바꾼다. 보이는 화면(key)이 그대로여도 요청한 주소(routeKey)가 바뀌면 다시 본다
+  // — 입력 화면에서 #/mine으로 갔는데 입력이 없어 다시 입력 화면이면 주소창이 #/mine으로 남던 것(L06에서 찾음).
+  const routeKey = toHash(route)
   useLayoutEffect(() => {
     if (!redirect) return
     replaceRoute(redirect)
     setRoute(redirect)
-  }, [key])
+  }, [key, routeKey])
 
   // 키보드가 가린 높이(S11 입력칸). 아래에 붙는 버튼을 그만큼 올릴 때 쓴다.
   useEffect(() => {
@@ -235,13 +243,34 @@ export default function App() {
           />
         )
       case 'input':
-        return <Input rows={rows} choices={choices} onChange={setRows} onSubmit={() => go({ name: 'mine' })} onBack={back} />
+        return (
+          <Input
+            rows={shownRows}
+            choices={choices}
+            saved={saved.length > 0}
+            onChange={setRows}
+            onSubmit={() => {
+              // 검사를 통과한 줄을 이 기기에 저장(막혀 있으면 저장 없이 계속, L06)
+              const ok = saveMine(safeLocalStorage(), shownRows)
+              setSaveOk(ok)
+              if (ok) setSaved(shownRows)
+              go({ name: 'mine' })
+            }}
+            onClear={() => {
+              clearMine(safeLocalStorage())
+              setSaved([])
+              setRows([])
+            }}
+            onBack={back}
+          />
+        )
       case 'mine':
         if (!mine.ok) return null // 입력 화면으로 바꾸는 중(redirectOf)
         return (
           <Overview
             data={buildMine(mine.holdings, choices, demo, hasCompany)}
             mode="mine"
+            notice={saveOk ? undefined : copyService.mine.saveFailed}
             onBack={back}
             onEdit={() => go({ name: 'input' })}
             onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}

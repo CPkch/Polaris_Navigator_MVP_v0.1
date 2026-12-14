@@ -7,7 +7,9 @@
 //            서로 붙은 다른 산업 칸(색 순서 6 이하)의 색이 다름), "legend"(개발 화면: 산업 목록 점 색 = 그 산업 칸 색),
 //           "tap"(보이는 button · a · input · select 누르는 자리 44 이상),
 //           "paths"(트리맵이 받은 종목(.tm-block[data-stocks]) 모두에 누를 수 있는 data-stock 버튼이 하나 이상 있고 화면 읽기 이름이 있음)
-// - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로}]
+// - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로},
+//          {clearSession: true}(탭 세션 비우기 — 새 탭처럼)]
+// - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
 import { chromium } from 'playwright'
@@ -44,6 +46,7 @@ async function runSteps(page, steps = []) {
     else if (s.wait) await page.waitForTimeout(s.wait)
     else if (s.reload) await page.reload({ waitUntil: 'networkidle' })
     else if (s.goto) await page.goto(new URL(s.goto, page.url()).href, { waitUntil: 'networkidle' })
+    else if (s.clearSession) await page.evaluate(() => sessionStorage.clear())
     await page.waitForTimeout(50)
   }
 }
@@ -186,6 +189,16 @@ for (const t of targets) {
       const hash = new URL(page.url()).hash
       if (hash !== t.expectHash) problems.push(`주소 ${hash}(기대 ${t.expectHash})`)
     }
+    const hasLocal = (k) =>
+      page.evaluate((key) => {
+        try {
+          return localStorage.getItem(key) !== null
+        } catch {
+          return false
+        }
+      }, k)
+    for (const k of [].concat(t.expectLocal ?? [])) if (!(await hasLocal(k))) problems.push(`저장소에 없음: ${k}`)
+    for (const k of [].concat(t.expectNoLocal ?? [])) if (await hasLocal(k)) problems.push(`저장소에 남음: ${k}`)
     if (t.expectText) {
       for (const s of [].concat(t.expectText)) if (!(await page.locator(`text=${s}`).count())) problems.push(`글자 없음: ${s}`)
     }

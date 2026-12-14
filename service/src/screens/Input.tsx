@@ -8,18 +8,21 @@ import { MAX_ROWS, type MineRow, type StockChoice } from '../mine'
 // 직접 입력(#/input, 서비스 줄 L03, 스케치). 줄마다 종목 고르기 + 평가금액(원) → 「트리맵 보기」에서 검사(portfolio.validateAmounts)
 // → 통과하면 내 포트폴리오 오버뷰(#/mine). 금액은 비중을 내는 데만 쓰고 다음 화면에는 비중만 보인다.
 // 글자: 제목 1 · 이름표(종목 · 평가금액) · 버튼(종목 추가 · 지우기 · 트리맵 보기) · 오류 한 줄. 모두 copy_service.json input.
-// 줄은 App이 세션에 들고 있다(뒤로 왔다 가도 남음, #/start에서 지움).
+// 줄은 App이 세션에 들고 있다(뒤로 왔다 가도 남음, #/start에서 지움). 「트리맵 보기」를 통과한 줄은 이 기기에 저장(L06, mineStore.ts),
+// 저장한 것이 있으면 「저장한 포트폴리오 지우기」로 지운다.
 export interface InputProps {
   rows: MineRow[]
   choices: StockChoice[]
   onChange: (rows: MineRow[]) => void
   onSubmit: () => void // 검사를 통과했을 때만 부른다
+  saved: boolean // 이 기기에 저장한 포트폴리오가 있음(L06)
+  onClear: () => void // 저장한 포트폴리오 지우기(L06)
   onBack: () => void
 }
 
 const EMPTY: MineRow = { ticker: '', value: '' }
 
-export default function Input({ rows, choices, onChange, onSubmit, onBack }: InputProps) {
+export default function Input({ rows, choices, saved, onChange, onSubmit, onClear, onBack }: InputProps) {
   const t = copyService.input
   const [error, setError] = useState<{ reason: string; row: number } | null>(null)
   const list = rows.length > 0 ? rows : [EMPTY]
@@ -124,6 +127,19 @@ export default function Input({ rows, choices, onChange, onSubmit, onBack }: Inp
       <button type="button" className="sk-btn sk-btn--wide sk-btn--primary" data-slot="input.submit" onClick={submit}>
         {t.submit}
       </button>
+      {saved && (
+        <button
+          type="button"
+          className="sk-btn sk-btn--wide"
+          data-slot="input.clear"
+          onClick={() => {
+            setError(null)
+            onClear()
+          }}
+        >
+          {t.clear}
+        </button>
+      )}
     </Screen>
   )
 }
