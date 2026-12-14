@@ -2,13 +2,15 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { tone } from '../data'
 import { copyService, fill } from '../copy'
 import { layoutTreemap2, TM2_DEFAULT, type TmIndustryIn } from '../tmlayout'
-import { industryColors } from '../industryColor'
+import { industryColors, usesDataColors } from '../industryColor'
 import { cellPressable } from '../stockPaths'
 
 // S5 트리맵(서비스 줄 L01, 12/15 고침). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
-// - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상이고 숫자가 다 보인다.
+// - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상, 글자는 들어가는 만큼만
+//   (글자가 없는 칸의 이름 · 숫자는 화면 읽기 이름과 아래 목록 · 판에서).
 // - 칸을 못 낸 작은 종목은 카드 바로 아래 「작은 종목」 줄(스케치)에 이름 · 숫자로, 누를 수 있게(44). 줄 머리에 개수 · 합계.
-// - 칸 바탕 = 종목 색(tile) → 산업 색(industryColors: 자료 색 → 비중 순 6색 → 회색). 산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
+// - 칸 바탕 = 종목 색(모든 산업에 자료 색이 있을 때만) → 산업 색(industryColors: 자료 색, 아니면 비중 순 6색 → 회색).
+//   산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
 // - L02: 가로 · 세로 44 이상인 종목 칸은 누르는 곳(button) → onStock(종목 id). 더 작은 칸 · 「그 밖」 칸은 그림(role="img")이고,
 //   그 종목은 아래 판 · 작은 종목 줄에서 누른다(stockPaths.ts). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
 // 영역 폭은 카드 안쪽을 재서 넘긴다(390 화면에서 318, 320 화면에서 248).
@@ -28,7 +30,7 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
     const el = ref.current
     if (!el) return
     const sync = () => {
-      const w = Math.floor(el.clientWidth)
+      const w = Math.floor(el.getBoundingClientRect().width) // 소수 폭(247.5)에서 칸이 틀 밖으로 0.5px 잘리지 않게
       if (w > 0) setWidth(w)
     }
     sync()
@@ -40,6 +42,7 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
   const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
   const industryName = new Map(industries.map((i) => [i.id, i.name]))
   const colors = industryColors(industries)
+  const stockColors = usesDataColors(industries)
   const allIds = industries.flatMap((i) => i.stocks.filter((s) => s.weight > 0 && Number.isFinite(s.weight)).map((s) => s.id))
 
   return (
@@ -54,7 +57,7 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
               ? `${industry ? `${industry} ` : ''}${cell.name} ${pct}%: ${cell.members.map((m) => m.name).join(', ')}`
               : `${cell.name} ${pct}%${industry ? `, ${industry}` : ''}`
             const ind = colors.get(cell.industryId)
-            const color = (isOther ? undefined : cell.members[0].color) || ind?.color // 빈 글자 색('')도 없는 것으로
+            const color = (isOther || !stockColors ? undefined : cell.members[0].color) || ind?.color // 빈 글자 색('')도 없는 것으로
             const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
             const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
             const inner = cell.tier !== 'none' && (

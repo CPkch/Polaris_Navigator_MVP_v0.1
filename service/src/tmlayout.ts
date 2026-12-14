@@ -12,10 +12,13 @@
 // 3. 기준을 못 맞추면 비중이 작은 종목부터 종목 칸에서 뺀다(큰 순 앞 m개 = 종목 칸, 나머지 = 꼬리).
 //    꼬리 종목은 같은 산업에 둘 이상이면 그 산업 상자 안 「그 밖 n개」 칸 하나로 묶는다(otherLabel이 있을 때).
 //    묶은 칸도 기준을 못 맞추면 풀어서 트리맵 밖으로 뺀다. 뺀 종목(small)은 화면이 트리맵 바로 아래 「작은 종목」 줄에 이름 · 숫자로 보인다.
-//    그래서 종목 칸은 늘 꼬리 종목보다 비중이 크거나 같다.
+//    그래서 종목 칸은 늘 꼬리 종목보다 비중이 크거나 같다. 「묶기」 · 「안 묶기」 두 배치를 다 찾아 트리맵 밖 몫이 작은 쪽을 쓴다
+//    (묶어서 더 나빠지는 일이 없게, L01 고침 2). 틀이 minSide보다 작을 때만 가장 큰 종목 하나를 틀 전체로.
 // 4. 모든 유효 종목은 종목 칸 · 「그 밖」 칸 members · small 가운데 정확히 한 곳에 한 번 들어 있다.
-// 5. 표시 숫자: 종목 숫자는 어디서나 같은 값(stockDisplay — 종목끼리 소수 한 자리 큰 나머지 반올림, 합 100.0).
-//    「그 밖」 칸 · 작은 종목 합계는 실제 합을 반올림(0.05 이내). 산업 목록은 industryDisplay(산업끼리 큰 나머지, 합 100.0).
+// 5. 표시 숫자(L01 고침 2): 산업 먼저 — 산업끼리 소수 한 자리 큰 나머지 반올림(합 100.0) → 산업 안 종목은 자기 값을 내리고
+//    남은 0.1을 나머지 큰 순으로 나눠 산업 숫자에 딱 맞춘다. 그래서 종목 숫자는 실제와 0.1 미만 차이이고 어디서나 같은 값,
+//    산업 = 그 종목 숫자의 합, 「그 밖」 칸 · 작은 종목 줄 머리 = 멤버 숫자의 합, 칸 + 칩 = 100.0.
+//    큰 종목이 작은 숫자가 되는 일은 같은 산업 안에서는 없고, 다른 산업끼리는 실제 차이가 0.1%p 미만일 때만 있다.
 //    0이 아닌 몫은 「<0.1」, 100이 아닌 몫은 「>99.9」로 보인다(보유한 종목이 0이나 100으로 보이지 않게).
 
 export interface TmStockIn {
@@ -255,11 +258,6 @@ interface Placed extends Item, Rect {
   first: boolean
 }
 
-// 1/10 퍼센트로 반올림(묶음 · 합계 숫자)
-function round1(share: number): number {
-  return Math.round(share * 1000 + 1e-9) / 10
-}
-
 // 항목들을 산업 상자 → 칸으로 배치하고 글자 단계를 붙인다(넓이 = 항목 몫끼리의 비례)
 function placeItems(items: Item[], W: number, H: number): Placed[] {
   const byInd = new Map<string, Item[]>()
@@ -303,7 +301,7 @@ export function layoutTreemap2(input: TmIndustryIn[], options: Partial<TmOptions
       .sort((a, b) => byWeightThenId(a.s, b.s))
       .map((r) => ({ stock: r.s, industryId: r.industryId, share: r.share, pct: shown.get(r.s.id)!.pct, text: shown.get(r.s.id)!.text }))
     const smallShare = small.reduce((a, it) => a + it.share, 0)
-    const smallPct = round1(smallShare)
+    const smallPct = sumPercents(small.map((it) => it.pct)) // 머리 = 아래 칩 숫자의 합
     const boxes = new Map<string, TmBox2>()
     for (const p of placed) {
       const b = boxes.get(p.industryId)
@@ -364,49 +362,55 @@ export function layoutTreemap2(input: TmIndustryIn[], options: Partial<TmOptions
   let m = n
   while (m > 1 && ranked[m - 1].share * frame < MIN * MIN * pre[m]) m--
 
-  for (; m >= 1; m--) {
-    const singles = ranked.slice(0, m).map(stockItem)
-    const tailBy = new Map<string, Ranked[]>()
-    for (const r of ranked.slice(m)) {
-      const list = tailBy.get(r.industryId)
-      if (list) list.push(r)
-      else tailBy.set(r.industryId, [r])
-    }
-    const loose: Ranked[] = []
-    let groups: Array<{ item: Item; rs: Ranked[] }> = []
-    for (const [id, rs] of tailBy) {
-      if (rs.length >= 2 && o.otherLabel) {
-        const share = rs.reduce((a, r) => a + r.share, 0)
-        const pct = round1(share)
-        groups.push({
-          rs,
-          item: { key: `other:${id}`, kind: 'other', industryId: id, name: o.otherLabel(rs.length), members: rs.map((r) => r.s), share, pct, pctText: shownText(pct, share) },
-        })
-      } else loose.push(...rs)
-    }
-    // 묶은 칸이 기준을 못 맞추면 가장 작은 것부터 풀어서 뺀다. 그다음 종목 칸이 못 맞추면 m을 줄인다.
-    for (;;) {
-      const placed = placeItems([...singles, ...groups.map((g) => g.item)], W, H)
-      const badOther = placed
-        .filter((p) => p.kind === 'other' && otherBad(p))
-        .sort((a, b) => cmpDesc(b.share, a.share) || cmpId(a.key, b.key))[0]
-      if (badOther) {
-        const g = groups.find((x) => x.item.key === badOther.key)!
-        loose.push(...g.rs)
-        groups = groups.filter((x) => x !== g)
-        continue
+  const mStart = m
+  // 큰 순 앞 m개 = 종목 칸, 나머지 = 꼬리. group이면 같은 산업 꼬리 둘 이상을 「그 밖」 칸으로 묶어 본다.
+  // 기준(짧은 변)을 지키는 배치를 찾으면 그 배치와 트리맵 밖으로 간 꼬리를, 못 찾으면 null.
+  const search = (group: boolean): { placed: Placed[]; loose: Ranked[] } | null => {
+    for (let mm = mStart; mm >= 1; mm--) {
+      const singles = ranked.slice(0, mm).map(stockItem)
+      const tailBy = new Map<string, Ranked[]>()
+      for (const r of ranked.slice(mm)) {
+        const list = tailBy.get(r.industryId)
+        if (list) list.push(r)
+        else tailBy.set(r.industryId, [r])
       }
-      const ok = !placed.some((p) => p.kind === 'stock' && stockBad(p))
-      if (ok) return finish(placed, loose)
-      if (m === 1) {
-        // 가장 큰 종목 하나도 못 맞춘다(틀이 기준보다 작음): 그 종목 하나만 틀 전체로 그린다
-        const only = placeItems([singles[0]], W, H)
-        return finish(only, ranked.slice(1))
+      const loose: Ranked[] = []
+      let groups: Array<{ item: Item; rs: Ranked[] }> = []
+      for (const [id, rs] of tailBy) {
+        if (group && rs.length >= 2 && o.otherLabel) {
+          const share = rs.reduce((a, r) => a + r.share, 0)
+          const pct = sumPercents(rs.map((r) => shown.get(r.s.id)!.pct)) // 「그 밖」 숫자 = 멤버 숫자의 합
+          groups.push({
+            rs,
+            item: { key: `other:${id}`, kind: 'other', industryId: id, name: o.otherLabel(rs.length), members: rs.map((r) => r.s), share, pct, pctText: shownText(pct, share) },
+          })
+        } else loose.push(...rs)
       }
-      break
+      // 묶은 칸이 기준을 못 맞추면 가장 작은 것부터 풀어서 뺀다. 그다음 종목 칸이 못 맞추면 m을 줄인다.
+      for (;;) {
+        const placed = placeItems([...singles, ...groups.map((g) => g.item)], W, H)
+        const badOther = placed
+          .filter((p) => p.kind === 'other' && otherBad(p))
+          .sort((a, b) => cmpDesc(b.share, a.share) || cmpId(a.key, b.key))[0]
+        if (badOther) {
+          const g = groups.find((x) => x.item.key === badOther.key)!
+          loose.push(...g.rs)
+          groups = groups.filter((x) => x !== g)
+          continue
+        }
+        if (!placed.some((p) => p.kind === 'stock' && stockBad(p))) return { placed, loose }
+        break
+      }
     }
+    return null
   }
-  return finish([], ranked) // 닿지 않음(m = 1에서 끝남)
+  const outside = (r: { loose: Ranked[] } | null) => (r ? r.loose.reduce((a, x) => a + x.share, 0) : Infinity)
+  const grouped = o.otherLabel ? search(true) : null
+  const plain = search(false)
+  const best = outside(grouped) <= outside(plain) + 1e-12 ? grouped : plain
+  if (best) return finish(best.placed, best.loose)
+  // 틀이 기준보다 작다(가장 큰 종목 하나도 못 맞춤): 그 종목 하나만 틀 전체로 그린다
+  return finish(placeItems([stockItem(ranked[0])], W, H), ranked.slice(1))
 }
 
 // ── 표시 숫자 ──
@@ -425,10 +429,11 @@ export function roundPercents(shares: number[], decimals = 1): number[] {
   return out.map((v) => v / unit)
 }
 
-// 퍼센트 글자: 0이 아닌 몫이 0.0으로 반올림되면 「<0.1」, 100이 아닌 몫이 100.0이 되면 「>99.9」
+// 퍼센트 글자: 0이 아닌 몫이 0.0으로 반올림되면 「<0.1」, 100이 아닌 몫이 100.0이 되면 「>99.9」.
+// 몫은 부동소수 합이라 1에 1e-9 안으로 가까우면 1로 본다(산업 하나뿐인 포트폴리오가 「>99.9」로 보이던 것, L01 고침 2).
 export function shownText(pct: number, share: number): string {
   if (share > 0 && pct < 0.1) return '<0.1'
-  if (share < 1 && pct >= 100) return '>99.9'
+  if (share < 1 - 1e-9 && pct >= 100) return '>99.9'
   return formatPct(pct)
 }
 
@@ -438,22 +443,53 @@ export interface ShownShare {
   text: string // shownText
 }
 
+// 산업 먼저, 산업 안 종목은 그 산업 숫자에 딱 맞게(0.1 단위 정수로 계산)
+function shownAll(ranked: Ranked[]): { stock: Map<string, ShownShare>; industry: Map<string, ShownShare> } {
+  const order: string[] = []
+  const members = new Map<string, Ranked[]>()
+  const indShare = new Map<string, number>()
+  for (const r of ranked) {
+    const list = members.get(r.industryId)
+    if (list) list.push(r)
+    else {
+      members.set(r.industryId, [r])
+      order.push(r.industryId)
+    }
+    indShare.set(r.industryId, (indShare.get(r.industryId) ?? 0) + r.share)
+  }
+  const inds = [...order].sort((a, b) => cmpDesc(indShare.get(a)!, indShare.get(b)!) || cmpId(a, b))
+  const indUnits = roundPercents(inds.map((id) => indShare.get(id)!)).map((p) => Math.round(p * 10))
+  const stock = new Map<string, ShownShare>()
+  const industry = new Map<string, ShownShare>()
+  inds.forEach((id, k) => {
+    const ms = members.get(id)! // 큰 순
+    const raw = ms.map((r) => r.share * 1000)
+    const units = raw.map((x) => Math.floor(x + 1e-9))
+    let left = indUnits[k] - units.reduce((a, b) => a + b, 0) // 0 이상 · 멤버 수 이하(산업 숫자는 산업 실제 값의 내림 이상)
+    const byFrac = raw.map((x, i) => ({ i, frac: x - Math.floor(x + 1e-9) })).sort((a, b) => b.frac - a.frac || a.i - b.i)
+    for (let j = 0; left > 0 && byFrac.length > 0; j = (j + 1) % byFrac.length, left--) units[byFrac[j].i] += 1
+    ms.forEach((r, i) => {
+      const pct = units[i] / 10
+      stock.set(r.s.id, { pct, share: r.share, text: shownText(pct, r.share) })
+    })
+    const pct = indUnits[k] / 10
+    industry.set(id, { pct, share: indShare.get(id)!, text: shownText(pct, indShare.get(id)!) })
+  })
+  return { stock, industry }
+}
+
 function shownByStock(ranked: Ranked[]): Map<string, ShownShare> {
-  const pct = roundPercents(ranked.map((r) => r.share))
-  return new Map(ranked.map((r, i) => [r.s.id, { pct: pct[i], share: r.share, text: shownText(pct[i], r.share) }]))
+  return shownAll(ranked).stock
 }
 
-// 종목마다 보일 숫자(트리맵 종목 칸 · 작은 종목 줄 · 회사 판이 같은 값): 종목끼리 큰 나머지 반올림, 합 100.0
+// 종목마다 보일 숫자(트리맵 종목 칸 · 작은 종목 줄 · 회사 판이 같은 값). 합 100.0, 산업 안에서는 산업 숫자의 합과 같다.
 export function stockDisplay(input: TmIndustryIn[]): Map<string, ShownShare> {
-  return shownByStock(rankStocks(input).ranked)
+  return shownAll(rankStocks(input).ranked).stock
 }
 
-// 산업마다 보일 숫자(산업 목록): 산업끼리 큰 나머지 반올림, 합 100.0(종목 숫자를 더하지 않는다)
+// 산업마다 보일 숫자(산업 목록): 산업끼리 큰 나머지 반올림, 합 100.0 = 그 산업 종목 숫자의 합
 export function industryDisplay(input: TmIndustryIn[]): Map<string, ShownShare> {
-  const sums = industryShares(input)
-  const rows = [...sums.entries()].sort((a, b) => cmpDesc(a[1], b[1]) || cmpId(a[0], b[0]))
-  const pct = roundPercents(rows.map((r) => r[1]))
-  return new Map(rows.map(([id, share], i) => [id, { pct: pct[i], share, text: shownText(pct[i], share) }]))
+  return shownAll(rankStocks(input).ranked).industry
 }
 
 // 산업마다 몫(0~1, 유효 종목만). 유효 종목이 없는 산업은 빠진다.

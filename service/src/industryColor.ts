@@ -1,6 +1,7 @@
 // 산업 색(서비스 줄 L01 고침 B). 트리맵 칸과 아래 산업별 비중 목록의 점이 이 함수 하나를 쓴다.
-// - 자료에 산업 색이 있으면(시연 포트폴리오) 그 색을 그대로 쓴다(rank 0).
-// - 없으면 비중 큰 순서로 정해 둔 색 6개(var(--ind-1) ~ var(--ind-6), styles.css :root), 일곱째부터는 회색 하나(var(--ind-rest)).
+// - 모든 산업에 자료 색이 있으면(시연 포트폴리오) 그 색을 그대로 쓴다(rank 0, 종목 칸 색도 씀 — usesDataColors).
+// - 하나라도 없으면 모든 산업을 비중 큰 순서로 정해 둔 색 6개(var(--ind-1) ~ var(--ind-6), styles.css :root),
+//   일곱째부터는 회색 하나(var(--ind-rest)). 자료 색과 섞으면 다른 산업이 같은 색이 될 수 있어서 섞지 않는다(L01 고침 2).
 // - 빨강은 쓰지 않는다(등락 색으로 읽히지 않게). 색은 산업 구분에만 쓴다.
 // 순수 함수(가져오는 값 없음) — scripts/test-tmlayout.mjs가 직접 시험한다.
 // 이 파일을 빼려면 Treemap.tsx · Overview.tsx의 industryColors 두 줄을 지우면 된다(칸은 종목 색 → 산업 자료 색 → 중립 --tm-box).
@@ -28,13 +29,19 @@ function industryWeights(input: TmIndustryIn[]): Map<string, number> {
   return out
 }
 
+// 모든 산업에 자료 색이 있는지(있으면 자료 색 · 종목 칸 색을 그대로 쓴다)
+export function usesDataColors(input: TmIndustryIn[]): boolean {
+  return input.length > 0 && input.every((ind) => Boolean(ind.color))
+}
+
 export function industryColors(input: TmIndustryIn[]): Map<string, IndustryColor> {
   const shares = industryWeights(input)
   const out = new Map<string, IndustryColor>()
+  const data = usesDataColors(input)
   const unassigned: Array<{ id: string; share: number }> = []
   for (const ind of input) {
-    if (out.has(ind.id)) continue
-    if (ind.color) out.set(ind.id, { color: ind.color, rank: 0 })
+    if (out.has(ind.id) || unassigned.some((u) => u.id === ind.id)) continue
+    if (data && ind.color) out.set(ind.id, { color: ind.color, rank: 0 })
     else unassigned.push({ id: ind.id, share: shares.get(ind.id) ?? 0 })
   }
   unassigned
