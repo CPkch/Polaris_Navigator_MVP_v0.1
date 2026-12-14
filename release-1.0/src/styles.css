@@ -28,6 +28,10 @@
   --accent-18: rgba(31, 157, 85, 0.18); /* S10 원문 형광 */
   --ratio-bg: #edf7f0; /* S9c 재무 비율 카드 · S9b 예 */
   --ratio-border: #43875a;
+  --yes-text: #285b3a;
+  --no-bg: #fbefed;
+  --no-border: #c96960;
+  --no-text: #93443e;
 
   /* S8 · S9c 한 줄 카드(12/15 사용자 선택 A 「밝은 웜」 — 웜 바탕 + 먹색 알약 두 색, DECISIONS 12/14 이후 변경). 이 카드만 쓴다.
      질문 줄에 --text-2를 쓰면 웜 바탕 위 대비 4.34라 모자라서 #5f5f64(5.44) */
@@ -36,10 +40,6 @@
   --verdict-a: var(--ink);
   --verdict-pill-bg: var(--ink);
   --verdict-pill-text: #ffffff;
-  --yes-text: #285b3a;
-  --no-bg: #fbefed;
-  --no-border: #c96960;
-  --no-text: #93443e;
 
   /* 선 */
   --border: #e6e6e8;
