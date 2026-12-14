@@ -13,13 +13,14 @@ import iconSelected from '../assets/figma/icon-selected.svg'
 
 // S5 오버뷰(#/overview, Figma 0.8v 2096:854, 마스터 S5): 부제(기준일) → ① 트리맵 카드 → ② 산업별 비중 목록 → ③ 내 회사들 판.
 // 목록 · 판 순서 = 비중 큰 순(byWeight · groupTotals). 산업 이름은 demo_portfolio.json의 목업 표기.
-// 요약이 있는 종목 칸(삼성전자)만 누른다(→ S6, 안내 대상). 다른 칸 · 트리맵은 반응 없음(aria-disabled).
+// 서비스 줄 L02: 판의 모든 칸 · 트리맵의 큰 칸(가로 · 세로 44 이상) · 작은 종목 줄을 누르면 그 회사 주소로(요약이 없으면 「준비중」).
+// 판은 보유 종목을 모두 보여 주므로 트리맵에서 작은 칸 · 「그 밖」 멤버의 누를 길이 된다(stockPaths.ts). 안내 대상은 그대로 삼성전자 칸.
 // 서비스 줄 L01: 종목 숫자는 트리맵 · 작은 종목 줄 · 판이 같은 값(stockDisplay, 합 100.0), 산업 목록은 산업끼리 반올림(industryDisplay, 합 100.0).
 // 산업 점 색 = 트리맵 칸 색(industryColors). 트리맵 아래 「작은 종목」 줄 항목을 누르면 그 회사 주소로(요약이 없으면 「준비중」).
 export interface OverviewProps {
   onBack: () => void
   onEdit: () => void // 수정 → S4 (push)
-  onCompany: (ticker: string) => void // 요약이 있는 종목 칸(삼성전자) → S6, 작은 종목 줄 항목 → 그 회사 주소 (push)
+  onCompany: (ticker: string) => void // 종목 칸 · 트리맵 칸 · 작은 종목 줄 → 그 회사 주소(삼성전자 = S6, 그 밖 = 「준비중」) (push)
 }
 
 function Tile({
@@ -37,7 +38,7 @@ function Tile({
   const art = <img className="ov-tile__img" src={asset(holding.image)} alt="" width={156} height={116} draggable={false} />
   if (!holding.hasSummary) {
     return (
-      <button type="button" className="ov-tile" aria-disabled="true" aria-label={label}>
+      <button type="button" className="ov-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
         {art}
         <span className="ov-tile__pill">{label}</span>
       </button>
@@ -45,7 +46,7 @@ function Tile({
   }
   return (
     <Guide active={guide} align="center" overlap={13}>
-      <button type="button" className="ov-tile ov-tile--summary" aria-label={label} onClick={() => onCompany(holding.ticker)}>
+      <button type="button" className="ov-tile ov-tile--summary" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
         {art}
         <span className="ov-tile__pill">
           {label}

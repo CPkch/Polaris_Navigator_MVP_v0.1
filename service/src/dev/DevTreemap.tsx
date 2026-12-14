@@ -21,7 +21,7 @@ export default function DevTreemap() {
             <h2 className="dev-tm__title">
               {c.id} — {c.note}
             </h2>
-            <Treemap industries={c.industries} />
+            <Treemap industries={c.industries} onStock={() => {}} />
             <ul className="dev-tm__legend" aria-label="산업 목록 점">
               {rows.map(([id, v]) => (
                 <li key={id} data-industry={id} data-rank={colors.get(id)?.rank ?? ''}>

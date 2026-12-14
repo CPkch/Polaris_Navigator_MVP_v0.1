@@ -1064,6 +1064,19 @@ img {
   white-space: nowrap;
 }
 
+/* L02: 가로 · 세로 44 이상인 종목 칸은 button(그 회사로). 누르면 흐려지기만(움직임 없음). 초점 선은 틀이 자르지 않게 칸 안쪽에 */
+button.tm-cell {
+  text-align: left;
+}
+
+button.tm-cell:active {
+  filter: brightness(0.88);
+}
+
+button.tm-cell:focus-visible {
+  outline-offset: -3px;
+}
+
 /* 「그 밖 n개」(같은 산업의 작은 종목 묶음): 산업 색 그대로, 이름은 말줄임 없이 다 들어갈 때만 칸으로 남는다 */
 .tm-cell--other .tm-cell__name {
   overflow: visible;
