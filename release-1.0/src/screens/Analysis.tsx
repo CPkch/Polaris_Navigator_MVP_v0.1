@@ -12,7 +12,8 @@ import type { SourceTarget } from './types'
 
 // S8 기업 분석(#/analysis/:ticker) · S9c 재무 비율 추가됨(같은 주소, ratios). Figma 0.8v 2103:934 · 2111:895, 마스터 22 · 26쪽.
 // 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음) + 큰 제목.
-// 시트: 한 줄 카드 → (S9c: 재무 비율) → 어디서 돈을 벌까(막대 + 갈래 4줄) → 비즈니스 모델 → QUIZ → 대화 입력.
+// 시트: 한 줄 카드 → (S9c: 재무 비율) → 비즈니스 모델 → 어디서 돈을 벌까(막대 + 갈래 4줄) → QUIZ → 대화 입력.
+//   (Figma · 마스터는 「어디서 돈을 벌까」가 비즈니스 모델 위. 12/14 사용자 요청으로 바꿈)
 // 안내 대상: S8 = 대화 입력, S9c = QUIZ. Figma에서 라벨 가운데가 대상 위끝보다 4.2px 위(= 아래끝 12.8px 겹침), 가로는 0.8px 오른쪽.
 const GUIDE_OVERLAP = 12.8
 const GUIDE_DX = 0.8
@@ -56,9 +57,10 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
 
       {ratios && <Ratios />}
 
-      <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
-
+      {/* 12/14 사용자 요청: 비즈니스 모델 바로 아래에 매출 비중 — 고리로 돌아온 돈(매출)이 어느 갈래에서 오는지 이어 읽게(Figma는 반대 순서, DECISIONS 12/14) */}
       <BusinessModel />
+
+      <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
 
       <Guide active={ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
         <Button className="btn--compact" onClick={onQuiz}>
