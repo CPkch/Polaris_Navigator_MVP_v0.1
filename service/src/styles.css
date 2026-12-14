@@ -1038,53 +1038,38 @@ img {
   overflow: hidden;
 }
 
-/* 산업 상자: #43413e, 모서리 12. 머리 줄 13(안쪽 6 + 좌우 4) */
-.tm-box {
-  position: absolute;
-  border-radius: 12px;
-  background: var(--tm-box);
-}
-
-.tm-box__head {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
-  height: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 4px;
-  font: var(--t-tiny);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.tm-box__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-warm);
-}
-
-.tm-box__weight {
-  flex: none;
-  font-weight: 700;
-  color: var(--text-on-dark);
-}
-
-/* 종목 칸: 모서리 8, 바탕 = 데이터의 칸 색(--tone), 흰 Bold. 글자 크기는 단계(tier)별(마스터 9.3 5번) */
+/* L01(서비스 줄): 산업으로 묶은 두 겹 squarify — 칸 넓이 = 비중(src/tmlayout.ts). 머리 줄 · 안쪽 여백을 넓이에서 떼지 않는다.
+   선은 칸 안쪽에 긋는다: 칸 1px(카드 색), 산업 경계는 위에 얹은 .tm-ind 2px. 칸 바탕 = 종목 색 → 산업 색 → 중립(--tm-box).
+   글자는 칸 크기로 정한 단계만(stack · line · pct · none). 비중 숫자는 자르지 않는다(이름만 말줄임). */
 .tm-cell {
   position: absolute;
   display: flex;
   overflow: hidden;
-  border-radius: var(--r-sm);
-  background: var(--tone);
+  background: var(--tone, var(--tm-box));
+  box-shadow: inset 0 0 0 1px var(--tm-card);
   color: var(--text-on-dark);
   font-family: var(--font);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* 아주 가는 칸(한 변 6px 미만, 최소 크기에 걸린 칸): 안쪽 선이 칸을 덮지 않게 선을 뺀다 */
+.tm-cell--thin {
+  box-shadow: none;
+}
+
+/* 「그 밖 n개」: 중립 바탕 */
+.tm-cell--other {
+  background: var(--tm-box);
+}
+
+.tm-cell__ind {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
 }
 
 .tm-cell__name {
@@ -1097,45 +1082,32 @@ img {
   flex: none;
 }
 
-/* 두 줄: 이름 위 · 비중 아래(안쪽 10/10/8/10) */
-.tm-cell--stack,
-.tm-cell--stack-sm {
+/* 이름 + 큰 숫자(폭 80 · 높이 52 이상) */
+.tm-cell--stack {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  padding: 10px 10px 8px;
+  gap: 2px;
+  padding: 8px;
 }
 
 .tm-cell--stack .tm-cell__name {
   max-width: 100%;
-  font-size: 15px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 16px;
 }
 
 .tm-cell--stack .tm-cell__weight {
-  font-size: 26px;
-  line-height: 31px;
+  margin-top: auto;
+  font-size: 20px;
+  line-height: 24px;
 }
 
-.tm-cell--stack-sm .tm-cell__name {
-  max-width: 100%;
-  font-size: 14px;
-  line-height: 17px;
-}
-
-.tm-cell--stack-sm .tm-cell__weight {
-  font-size: 22px;
-  line-height: 26px;
-}
-
-/* 한 줄: 이름 왼쪽 · 비중 오른쪽(좌우 10) */
-.tm-cell--line,
-.tm-cell--line-sm,
-.tm-cell--strip {
+/* 이름 · 숫자 한 줄(폭 64 · 높이 26 이상) */
+.tm-cell--line {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 0 10px;
+  padding: 0 8px;
 }
 
 .tm-cell--line .tm-cell__name {
@@ -1144,25 +1116,27 @@ img {
 }
 
 .tm-cell--line .tm-cell__weight {
-  font-size: 15px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 17px;
 }
 
-.tm-cell--line-sm .tm-cell__name {
+/* 숫자만(폭 48 · 높이 18 이상) */
+.tm-cell--pct {
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.tm-cell--pct .tm-cell__weight {
   font-size: 12px;
   line-height: 14px;
 }
 
-.tm-cell--line-sm .tm-cell__weight {
-  font-size: 13px;
-  line-height: 16px;
-}
-
-/* 띠(높이 30 미만인 산업): 상자 자체가 칸 — 이름 11 Bold · 비중 11 Bold */
-.tm-cell--strip .tm-cell__name,
-.tm-cell--strip .tm-cell__weight {
-  font-size: 11px;
-  line-height: 13px;
+/* 산업 경계: 칸 위에 얹는 2px 선(누름을 가로막지 않음) */
+.tm-ind {
+  position: absolute;
+  box-shadow: inset 0 0 0 2px var(--tm-card);
+  pointer-events: none;
 }
 
 /* ② · ③ 덩어리: 제목 15 Bold, 간격 10 */

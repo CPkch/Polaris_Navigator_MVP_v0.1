@@ -6,19 +6,32 @@ import { Subtitle } from '../components/Headline'
 import { copy, fill } from '../copy'
 import { asset, tone } from '../data'
 import { byWeight, demo, groupTotals, type DemoHolding } from '../demo'
+import { treemapInput } from '../holdings'
+import { displayShares, formatPct, sumPercents } from '../tmlayout'
 import iconSelected from '../assets/figma/icon-selected.svg'
 
 // S5 오버뷰(#/overview, Figma 0.8v 2096:854, 마스터 S5): 부제(기준일) → ① 트리맵 카드 → ② 산업별 비중 목록 → ③ 내 회사들 판.
 // 목록 · 판 순서 = 비중 큰 순(byWeight · groupTotals). 산업 이름은 demo_portfolio.json의 목업 표기.
 // 요약이 있는 종목 칸(삼성전자)만 누른다(→ S6, 안내 대상). 다른 칸 · 트리맵은 반응 없음(aria-disabled).
+// 서비스 줄 L01: 트리맵 · 목록 · 판의 숫자는 같은 표시 퍼센트(displayShares, 합 100.0)를 쓴다.
 export interface OverviewProps {
   onBack: () => void
   onEdit: () => void // 수정 → S4 (push)
   onCompany: (ticker: string) => void // 요약이 있는 종목 칸(삼성전자) → S6 (push)
 }
 
-function Tile({ holding, guide, onCompany }: { holding: DemoHolding; guide: boolean; onCompany: (ticker: string) => void }) {
-  const label = `${holding.name} ${holding.weight}%`
+function Tile({
+  holding,
+  pct,
+  guide,
+  onCompany,
+}: {
+  holding: DemoHolding
+  pct: string
+  guide: boolean
+  onCompany: (ticker: string) => void
+}) {
+  const label = `${holding.name} ${pct}%`
   const art = <img className="ov-tile__img" src={asset(holding.image)} alt="" width={156} height={116} draggable={false} />
   if (!holding.hasSummary) {
     return (
@@ -44,6 +57,9 @@ function Tile({ holding, guide, onCompany }: { holding: DemoHolding; guide: bool
 export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
   const groups = groupTotals()
   const tiles = byWeight()
+  const input = treemapInput(groups)
+  const shares = displayShares(input)
+  const pctOf = (ticker: string) => formatPct(shares.get(ticker) ?? 0)
   const guideTicker = tiles.find((h) => h.hasSummary)?.ticker
 
   return (
@@ -58,7 +74,7 @@ export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
       }
     >
       <div className="tm-card">
-        <Treemap groups={groups} />
+        <Treemap industries={input} />
       </div>
 
       <section className="ov-section">
@@ -69,7 +85,7 @@ export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
               <span className="ov-row__dot" style={tone(g.group.color)} aria-hidden="true" />
               <span className="ov-row__name">{g.group.name}</span>
               <span className="ov-row__stocks">{g.holdings.map((h) => h.name).join(' · ')}</span>
-              <span className="ov-row__weight">{g.weight}%</span>
+              <span className="ov-row__weight">{formatPct(sumPercents(g.holdings.map((h) => shares.get(h.ticker) ?? 0)))}%</span>
             </li>
           ))}
         </ul>
@@ -87,7 +103,7 @@ export default function Overview({ onBack, onEdit, onCompany }: OverviewProps) {
         <ul className="ov-board">
           {tiles.map((h) => (
             <li key={h.ticker} className="ov-board__cell">
-              <Tile holding={h} guide={h.ticker === guideTicker} onCompany={onCompany} />
+              <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} onCompany={onCompany} />
             </li>
           ))}
         </ul>

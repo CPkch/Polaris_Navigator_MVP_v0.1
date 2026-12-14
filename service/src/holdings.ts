@@ -1,5 +1,6 @@
 // 시연 포트폴리오 계산(순수 함수, 데이터 파일에 의존하지 않음 — scripts/test-flow.mjs가 직접 시험한다)
-// 사진 · S4 순서, S5 목록 · 판 순서(비중 큰 순), 산업(목업 표기) 합계, 금액 쉼표
+// 사진 · S4 순서, S5 목록 · 판 순서(비중 큰 순), 산업(목업 표기) 합계, 금액 쉼표, 트리맵 입력(서비스 줄 L01)
+import type { TmIndustryIn } from './tmlayout'
 
 export interface DemoHolding {
   ticker: string
@@ -74,6 +75,16 @@ export function groupTotals(p: DemoPortfolio): GroupTotal[] {
     .filter((g) => g.holdings.length > 0)
     .sort((a, b) => b.weight - a.weight || a.i - b.i)
     .map(({ group, weight, holdings }) => ({ group, weight, holdings }))
+}
+
+// 산업(목업 표기) 합계 → 트리맵 입력(산업 색 · 종목 색은 그릴 때만)
+export function treemapInput(groups: GroupTotal[]): TmIndustryIn[] {
+  return groups.map((g) => ({
+    id: g.group.id,
+    name: g.group.name,
+    color: g.group.color,
+    stocks: g.holdings.map((h) => ({ id: h.ticker, name: h.name, weight: h.weight, color: h.tile })),
+  }))
 }
 
 export function holdingOf(ticker: string, p: DemoPortfolio): DemoHolding | undefined {
