@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ChatMessage, ScriptLink } from '../chatScript'
-import { data } from '../data'
+import { useCompany } from '../companyContext'
 import type { SourceKind } from '../router'
 import type { SourceTarget } from '../screens/types'
 import { SourceLine } from './Links'
@@ -40,6 +40,7 @@ export default function Thread({
 
 // "source:<kind>[:<id>]" → 출처 화면, "url:<sourceId>" → 그 출처의 주소(새 탭). 모르는 형식이면 그리지 않는다.
 function ThreadLink({ link, onSource }: { link: ScriptLink; onSource: (t: SourceTarget) => void }) {
+  const { data } = useCompany()
   const [scheme, kind, id] = link.to.split(':')
   if (scheme === 'url') {
     const href = data.sources[kind]?.url

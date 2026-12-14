@@ -6,7 +6,8 @@ import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
 import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, copyLocal } from '../copy'
-import { bmCardEvidence, data, v08, segTone } from '../data'
+import { segTone } from '../data'
+import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
@@ -30,6 +31,7 @@ export interface AnalysisProps {
 }
 
 export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onChat }: AnalysisProps) {
+  const { data } = useCompany()
   const name = data.company.name
   return (
     <Screen
@@ -77,6 +79,7 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
 // 섹션 오른쪽 링크는 12/14 사용자 요청으로 「출처」(S8.sourceShort) 대신 「출처 보기」(S8a.sourceMore, 같은 copy 파일의 글자)를 쓴다(DECISIONS 12/14).
 // S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처 보기」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
 function Ratios() {
+  const { data, v08 } = useCompany()
   const market = v08.market
   const source = data.sources[market.sourceId]
   return (
@@ -107,6 +110,7 @@ function Ratios() {
 
 // 어디서 돈을 벌까: 「출처」 → S10 segments. 카드 = 비중 막대(넓이 ∝ 비중, 사이 2px) + 갈래 4줄(누르면 S8a 그 갈래 펼침)
 function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources: () => void }) {
+  const { data, v08 } = useCompany()
   return (
     <section className="analysis__section">
       <div className="section-head">
@@ -148,6 +152,7 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
 // 12/15: 출처가 없어 이름표 옆에 「근거 확인 중」(규칙 evidence.ts — samsung.json evidence.businessModel.sourceId에
 // 원문이 채워진 출처를 적으면 저절로 사라짐. 카드 글자는 v08(마스터 대조)이라 출처 자리는 v08 밖).
 function BusinessModel() {
+  const { v08, bmCardEvidence } = useCompany()
   const bm = v08.businessModel
   const evidence = bmCardEvidence()
   return (

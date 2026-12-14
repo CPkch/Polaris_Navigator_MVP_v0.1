@@ -5,7 +5,7 @@ import Button from '../components/Button'
 import Guide from '../components/Guide'
 import { SourceLine } from '../components/Links'
 import { copy, fill } from '../copy'
-import { data } from '../data'
+import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
@@ -20,9 +20,9 @@ export interface DoneProps {
   onBack: () => void
 }
 
-const asked = data.v08.chatScript.history[0]?.q
-
 export default function Done({ sentence, onSource, onRestart, onBack }: DoneProps) {
+  const { data } = useCompany()
+  const asked = data.v08.chatScript.history[0]?.q
   const toVerdict = () => onSource({ kind: 'verdict' })
   return (
     <Screen

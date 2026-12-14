@@ -1,6 +1,8 @@
 // 회사 데이터(samsung.json = v4 원본 + sources.F2 + v08 키, 마스터 7.2). 회사 문장 · 숫자는 여기서만 읽는다.
+// 서비스 줄 L05: 회사마다 — 자료 목록은 src/companies.ts(지금은 삼성전자 하나). 화면은 companyViewOf(종목)로 받은 보기를
+// CompanyContext(src/companyContext.tsx)로 받아 쓴다. 전역 「삼성전자 자료」(data · v08)는 없앴다.
 import type { CSSProperties } from 'react'
-import raw from './data/samsung.json'
+import { companyRaw } from './companies'
 import type { IconName } from './icons'
 import type { ChatData } from './chat'
 import type { ChatScript } from './chatScript'
@@ -85,22 +87,44 @@ export interface Data extends ChatData {
   forbiddenWords: string[]
 }
 
-export const data = raw as unknown as Data
-export const v08 = data.v08
-
-export function segmentOf(id: string | null | undefined): Segment | undefined {
-  return data.segments.find((s) => s.id === id)
+// 한 회사의 자료와 그 자료로 쓰는 함수들
+export interface CompanyView {
+  ticker: string
+  data: Data
+  v08: V08
+  segmentOf: (id: string | null | undefined) => Segment | undefined
+  // 「근거 확인 중」 판정(12/15 사용자 결정). 규칙은 evidence.ts 한 곳 — check-data · 시험도 같은 함수를 쓴다.
+  // S8a 갈래 설명: 설명의 「n조」가 그 갈래 출처 원문에 값으로 있는지 · 비즈니스 모델: evidence.businessModel.sourceId의 원문이 있는지
+  howEvidence: (id: string) => Evidence
+  bmCardEvidence: () => Evidence
 }
 
-// 「근거 확인 중」 판정(12/15 사용자 결정). 규칙은 evidence.ts 한 곳 — check-data · 시험도 같은 함수를 쓴다.
-// S8a 갈래 설명: 설명의 「n조」가 그 갈래 출처 원문에 값으로 있는지 · 비즈니스 모델: evidence.businessModel.sourceId의 원문이 있는지
-export function howEvidence(id: string): Evidence {
-  const segment = segmentOf(id)
-  return howDetailEvidence(v08.how.items[id]?.detail, segment ? data.sources[segment.sourceId] : undefined)
+export function companyView(ticker: string, d: Data): CompanyView {
+  const segmentOf = (id: string | null | undefined) => d.segments.find((s) => s.id === id)
+  return {
+    ticker,
+    data: d,
+    v08: d.v08,
+    segmentOf,
+    howEvidence: (id) => {
+      const segment = segmentOf(id)
+      return howDetailEvidence(d.v08.how.items[id]?.detail, segment ? d.sources[segment.sourceId] : undefined)
+    },
+    bmCardEvidence: () => businessModelEvidence(d.evidence?.businessModel?.sourceId, d.sources),
+  }
 }
 
-export function bmCardEvidence(): Evidence {
-  return businessModelEvidence(data.evidence?.businessModel?.sourceId, data.sources)
+const views = new Map<string, CompanyView>()
+
+// 회사 자료가 있으면 그 회사 보기, 없으면 null(화면은 「준비중」)
+export function companyViewOf(ticker: string): CompanyView | null {
+  const hit = views.get(ticker)
+  if (hit) return hit
+  const raw = companyRaw(ticker)
+  if (!raw) return null
+  const view = companyView(ticker, raw as Data)
+  views.set(ticker, view)
+  return view
 }
 
 // 갈래 색을 CSS 변수 --seg 로 넘긴다(화면 파일에 색 코드를 쓰지 않으려고)
@@ -120,6 +144,3 @@ export function asset(path: string): string {
   return `./${path.replace(/^\.?\//, '')}`
 }
 
-export function isSummaryTicker(ticker: string): boolean {
-  return ticker === data.company.ticker
-}

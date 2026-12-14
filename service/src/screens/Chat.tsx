@@ -7,7 +7,7 @@ import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
 import Thread from '../components/Thread'
 import { copy } from '../copy'
-import { data } from '../data'
+import { useCompany } from '../companyContext'
 import { messagesOf, type OfferState } from '../chatScript'
 import type { SourceTarget } from './types'
 
@@ -27,15 +27,16 @@ export interface ChatProps {
   onBack: () => void
 }
 
-const script = data.v08.chatScript
-// 제안 답의 예 · 아니요 글자(대본 그대로)
-const offerAnswer = [...script.history, ...script.steps].find((p) => p.a.kind === 'offer')?.a
 
 function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 export default function Chat({ step, offer, onPress, onYes, onNo, onSource, onQuiz, onBack }: ChatProps) {
+  const { v08 } = useCompany()
+  const script = v08.chatScript
+  // 제안 답의 예 · 아니요 글자(대본 그대로)
+  const offerAnswer = [...script.history, ...script.steps].find((p) => p.a.kind === 'offer')?.a
   // 마지막 질문의 답을 기다리는 중(0.5초). 화면 안에서만 쓰는 값이라 저장하지 않는다.
   const [pending, setPending] = useState(false)
   const timer = useRef<number | undefined>(undefined)
