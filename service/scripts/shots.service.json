@@ -1,7 +1,37 @@
 {
   "_note": "서비스 줄 새 화면 캡처 대상(scripts/shots-service.mjs). 스텝마다 목록. base: dev(5273) · preview(4273).",
   "L01": [
-    { "name": "tmdev", "base": "dev", "path": "?tmdev=1", "disclaimer": false, "checks": ["treemap"] },
-    { "name": "S05-overview", "base": "preview", "path": "#/overview", "checks": ["treemap"] }
+    {
+      "name": "tmdev",
+      "base": "dev",
+      "path": "?tmdev=1",
+      "disclaimer": false,
+      "checks": [
+        "treemap"
+      ]
+    },
+    {
+      "name": "S05-overview",
+      "base": "preview",
+      "path": "#/overview",
+      "checks": [
+        "treemap"
+      ]
+    }
+  ],
+  "L02": [
+    {
+      "name": "pending-000660",
+      "base": "preview",
+      "path": "#/company/000660",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "company-005930",
+      "base": "preview",
+      "path": "#/company/005930"
+    }
   ]
 }

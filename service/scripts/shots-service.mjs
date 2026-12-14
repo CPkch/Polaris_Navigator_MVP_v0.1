@@ -77,8 +77,16 @@ async function inspect(page, t) {
         const r = el.getBoundingClientRect()
         if (r.width === 0 && r.height === 0) continue // 숨김
         if (el.closest('[aria-hidden="true"]')) continue
-        // ::after로 넓힌 자리는 재기 어려워 보이는 크기로만 본다(작으면 목록에 적어 사람이 본다)
-        if (r.width < 44 - 0.5 || r.height < 44 - 0.5) problems.push(`누르는 자리 44 미만(보이는 크기): ${el.tagName.toLowerCase()} ${Math.round(r.width)}×${Math.round(r.height)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`)
+        // 누르는 자리 = 보이는 상자, ::after(절대 위치, 음수 inset)로 넓혔으면 그만큼 더한다(기존 뒤로 버튼 · 핀 방식)
+        let w = r.width
+        let h = r.height
+        const af = getComputedStyle(el, '::after')
+        if (af.content !== 'none' && af.position === 'absolute') {
+          const px = (v) => (v.endsWith('px') ? parseFloat(v) : 0)
+          w = Math.max(w, r.width - px(af.left) - px(af.right))
+          h = Math.max(h, r.height - px(af.top) - px(af.bottom))
+        }
+        if (w < 44 - 0.5 || h < 44 - 0.5) problems.push(`누르는 자리 44 미만: ${el.tagName.toLowerCase()} ${Math.round(w)}×${Math.round(h)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`)
       }
     }
     return { hscroll, disclaimers, problems, height: sc.scrollHeight }
