@@ -9,9 +9,12 @@ import './dev.css'
 // 트리맵 아래에 산업 목록 점(트리맵 칸과 같은 색 함수)을 같이 그려 색이 맞는지 본다.
 // main.tsx가 import.meta.env.DEV일 때만 부르므로 빌드 결과(dist)에는 들어가지 않는다(dev.css 포함). 사용자 화면이 아니다.
 export default function DevTreemap() {
+  // ?tmdev=1&case=<id> 면 그 경우 하나만(상태 캡처용)
+  const only = new URLSearchParams(window.location.search).get('case')
+  const cases = only ? TREEMAP_CASES.filter((c) => c.id === only) : TREEMAP_CASES
   return (
     <main className="dev-tm">
-      {TREEMAP_CASES.map((c) => {
+      {cases.map((c) => {
         const colors = industryColors(c.industries)
         const shown = industryDisplay(c.industries)
         const rows = [...shown.entries()]

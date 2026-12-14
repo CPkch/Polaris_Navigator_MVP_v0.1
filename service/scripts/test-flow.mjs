@@ -196,7 +196,9 @@ test('주소 18개가 모두 열리고 다시 같은 주소로 돌아간다', ()
     '#/source/segments',
   ]
   for (const h of hashes) assert.equal(toHash(parseHash(h)), h, h)
-  assert.equal(parseHash('#/nothing').name, 'start')
+  // 서비스 줄 L07: 모르는 주소는 「없는 주소」(논문판은 시작 화면 — service/LOOP_LOG D61), 빈 주소는 시작 화면
+  assert.equal(parseHash('#/nothing').name, 'notfound')
+  assert.equal(parseHash('#/').name, 'start')
   assert.equal(parseHash('#/reading?freeze=3').freeze, 3)
   assert.equal(parseHash('#/source/segment/dx?from=how').from, 'how')
 })
