@@ -1,0 +1,5 @@
+# service/ 전용(루트 .gitignore의 node_modules/ · dist/ · shots/ · dist-file/ · release/는 그대로 적용됨)
+.env
+.env.*
+test-results/
+playwright-report/
