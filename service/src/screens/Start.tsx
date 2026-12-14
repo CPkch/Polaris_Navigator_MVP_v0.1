@@ -3,7 +3,7 @@ import Screen from '../components/Screen'
 import { BrandPill, Headline } from '../components/Headline'
 import BottomSheet, { SHEET_MS } from '../components/BottomSheet'
 import Guide from '../components/Guide'
-import { copy } from '../copy'
+import { copy, copyService } from '../copy'
 import { Icon } from '../icons'
 import uploadIcon from '../assets/figma/icon-upload.svg'
 
@@ -15,6 +15,7 @@ export interface StartProps {
   onOpenSheet: () => void // 드롭존 → S2 (push)
   onCloseSheet: () => void // 취소 · 어두운 곳 · 뒤로 → S1 (back). 닫기 200ms 뒤에 부른다
   onAlbum: () => void // 앨범에서 선택 → S2b (push)
+  onManual: () => void // 서비스 줄 L03: 직접 포트폴리오 입력하기 → #/input (push)
 }
 
 // 시트가 닫힌 직후 이 시간 동안은 드롭존 누름(손가락 · 마우스)을 받지 않는다 — 어두운 곳을 두 번 누르면 닫히자마자 다시 열리던 문제(v5).
@@ -24,7 +25,7 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum }: StartProps) {
+export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual }: StartProps) {
   const [mounted, setMounted] = useState(sheet) // 시트가 화면에 있다(내려가는 200ms 포함)
   const [closing, setClosing] = useState(false) // 내려가는 중
   const timer = useRef(0)
@@ -102,7 +103,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum }: Sta
           top={
             <>
               <BrandPill />
-              <Headline text={copy.S1.title} />
+              <Headline text={copyService.start.title} />
             </>
           }
           sheetClassName="s1-sheet"
@@ -115,14 +116,13 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum }: Sta
                   <img src={uploadIcon} alt="" width={15} height={15} />
                 </span>
               </span>
-              <span className="s1-drop__label">{copy.S1.dropzone}</span>
+              <span className="s1-drop__label">{copyService.start.example}</span>
             </button>
           </Guide>
           <div className="spacer" />
-          {/* 직접 입력은 아직 없다: 누를 수 없는 자리로만 보여 준다 */}
-          <button type="button" className="s1-manual" aria-disabled="true">
-            <span className="s1-manual__text">{copy.S1.manualInput}</span>
-            <span className="s1-manual__chip">{copy.common.ready}</span>
+          {/* 서비스 줄 L03: 직접 입력 화면으로(「준비중」 칩을 뗌). 사진 길은 실제로 사진을 받지 않아 「예시로 보기」 */}
+          <button type="button" className="s1-manual" data-slot="start.manual" onClick={onManual}>
+            <span className="sk-linked">{copy.S1.manualInput}</span>
           </button>
         </Screen>
       </div>

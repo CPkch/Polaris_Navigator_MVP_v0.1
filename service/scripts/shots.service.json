@@ -116,5 +116,212 @@
         "tap"
       ]
     }
+  ],
+  "L03": [
+    {
+      "name": "S01-start",
+      "base": "preview",
+      "path": "#/start",
+      "checks": [
+        "tap"
+      ],
+      "expectText": [
+        "예시로 보기",
+        "직접 포트폴리오 입력하기"
+      ]
+    },
+    {
+      "name": "input-empty",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        }
+      ],
+      "expectHash": "#/input",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "input-error",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectText": "종목을 하나 이상 넣어 주세요",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "input-flow",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2,800,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "035720"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "2100000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-2",
+            "373220"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-2",
+            "350,000원"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "삼성전자 53.3%",
+        "카카오 40%",
+        "LG에너지솔루션 6.7%"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "input-filled",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "session": {
+          "polaris-v6-input": [
+            {
+              "ticker": "005930",
+              "value": "2,800,000"
+            },
+            {
+              "ticker": "035720",
+              "value": "2100000"
+            },
+            {
+              "ticker": "373220",
+              "value": "350,000원"
+            }
+          ]
+        }
+      },
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "mine-reload",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "session": {
+          "polaris-v6-input": [
+            {
+              "ticker": "005930",
+              "value": "2800000"
+            },
+            {
+              "ticker": "373220",
+              "value": "350000"
+            },
+            {
+              "ticker": "035720",
+              "value": "2100000"
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "reload": true
+        }
+      ],
+      "expectHash": "#/mine",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "mine-empty",
+      "base": "preview",
+      "path": "#/mine",
+      "expectHash": "#/input",
+      "full": false
+    },
+    {
+      "name": "mine-cell-pending",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "session": {
+          "polaris-v6-input": [
+            {
+              "ticker": "005930",
+              "value": "2800000"
+            },
+            {
+              "ticker": "035720",
+              "value": "2100000"
+            },
+            {
+              "ticker": "373220",
+              "value": "350000"
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"035720\"]"
+        }
+      ],
+      "expectHash": "#/company/035720",
+      "expectText": "준비중",
+      "full": false
+    }
   ]
 }
