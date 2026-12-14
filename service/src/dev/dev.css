@@ -1,0 +1,42 @@
+/* 개발 서버 전용 트리맵 확인 화면(?tmdev=1) 스타일. DevTreemap.tsx만 불러온다 —
+   main.tsx가 import.meta.env.DEV일 때만 그 화면을 부르므로 빌드 결과(dist)에 들어가지 않는다(L01 고침: sketch.css에서 옮김). */
+.dev-tm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+  background: var(--sk-bg);
+}
+
+.dev-tm__title {
+  margin-bottom: 6px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+
+/* 산업 목록 점(트리맵 칸 색과 같은 함수) — S5 산업별 비중 목록과 같은 점 */
+.dev-tm__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--t-label);
+  color: var(--sk-text);
+}
+
+.dev-tm__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dev-tm__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone, var(--tm-box));
+}

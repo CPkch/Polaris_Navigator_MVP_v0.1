@@ -9,23 +9,6 @@
   --sk-tap: 44px; /* 누르는 자리 최소 */
 }
 
-/* ── 개발 서버 전용 트리맵 확인 화면(?tmdev=1, 빌드에 들어가지 않음) ── */
-.dev-tm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 390px;
-  margin: 0 auto;
-  padding: 16px 24px 48px;
-  background: var(--sk-bg);
-}
-
-.dev-tm__title {
-  margin-bottom: 6px;
-  font: var(--t-label);
-  color: var(--sk-text-2);
-}
-
 /* ── 공통 스케치 부품(L02~) ── */
 /* 새 화면의 시트: 흰 바탕 */
 .sk-sheet {
@@ -58,5 +41,55 @@
 /* 상태 한 줄(준비중 · 빈 값 · 읽는 중 · 실패) */
 .sk-status {
   font: var(--t-body);
+  color: var(--sk-text-2);
+}
+
+/* ── 트리맵 아래 「작은 종목」 줄(L01 고침 A): 트리맵에 칸을 못 낸 종목. 머리(개수 · 합계) + 이름 · 숫자 칩, 누르는 자리 44 ── */
+.sk-small {
+  margin-top: 12px;
+}
+
+.sk-small__head {
+  margin: 0 0 8px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+
+.sk-small__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-small__item {
+  max-width: 100%;
+}
+
+.sk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-caption);
+  text-align: left;
+}
+
+.sk-chip__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-chip__pct {
+  flex: none;
   color: var(--sk-text-2);
 }

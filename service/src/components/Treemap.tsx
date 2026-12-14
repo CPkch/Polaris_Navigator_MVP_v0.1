@@ -1,24 +1,24 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { tone } from '../data'
 import { copyService, fill } from '../copy'
-import { layoutTreemap2, TM2_DEFAULT, type TmCell2, type TmIndustryIn } from '../tmlayout'
+import { layoutTreemap2, TM2_DEFAULT, type TmIndustryIn } from '../tmlayout'
+import { industryColors } from '../industryColor'
 
-// S5 트리맵(서비스 줄 L01). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
-// - 칸 넓이 = 비중. 산업으로 묶은 두 겹 squarify. 작은 종목은 「그 밖 n개」 칸으로 묶고, 멤버는 화면 읽기 이름에 모두 적는다.
-// - 칸 바탕 = 종목 색(tile) → 산업 색 → 중립. 산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
-// - 글자 단계는 칸 크기로만(stack · line · pct · none). 글자가 없는 칸의 숫자는 화면 읽기 이름과 아래 목록 · 판에서 읽는다.
-// - 아직 누르는 곳이 아니다(L02에서 칸 누르기). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
+// S5 트리맵(서비스 줄 L01, 12/15 고침). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
+// - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상이고 숫자가 다 보인다.
+// - 칸을 못 낸 작은 종목은 카드 바로 아래 「작은 종목」 줄(스케치)에 이름 · 숫자로, 누를 수 있게(44). 줄 머리에 개수 · 합계.
+// - 칸 바탕 = 종목 색(tile) → 산업 색(industryColors: 자료 색 → 비중 순 6색 → 회색). 산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
+// - 아직 칸은 누르는 곳이 아니다(L02에서). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
 // 영역 폭은 카드 안쪽을 재서 넘긴다(390 화면에서 318, 320 화면에서 248).
 
 export interface TreemapProps {
   industries: TmIndustryIn[]
+  onStock?: (id: string) => void // 「작은 종목」 줄 항목을 누르면(종목 id)
 }
 
-function cellName(cell: TmCell2): string {
-  return cell.kind === 'other' ? fill(copyService.treemap.other, { n: cell.members.length }) : cell.members[0].name
-}
+const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
 
-export default function Treemap({ industries }: TreemapProps) {
+export default function Treemap({ industries, onStock }: TreemapProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
@@ -35,47 +35,75 @@ export default function Treemap({ industries }: TreemapProps) {
     return () => ro.disconnect()
   }, [])
 
-  const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height })
+  const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
   const industryName = new Map(industries.map((i) => [i.id, i.name]))
-  const industryColor = new Map(industries.map((i) => [i.id, i.color]))
+  const colors = industryColors(industries)
 
   return (
-    <div className="tm" ref={ref}>
-      {layout.cells.map((cell) => {
-        const pct = cell.pctText
-        const isOther = cell.kind === 'other'
-        const name = cellName(cell)
-        const industry = industryName.get(cell.industryId) ?? ''
-        const label = isOther
-          ? `${name} ${pct}%: ${cell.members.map((m) => m.name).join(', ')}`
-          : `${name} ${pct}%${industry ? `, ${industry}` : ''}`
-        const color = isOther ? undefined : (cell.members[0].color ?? industryColor.get(cell.industryId))
-        const thin = Math.min(cell.w, cell.h) < 6
-        const cls = ['tm-cell', `tm-cell--${cell.tier}`, thin && 'tm-cell--thin', isOther && 'tm-cell--other'].filter(Boolean).join(' ')
-        return (
-          <div
-            key={cell.key}
-            className={cls}
-            role="img"
-            aria-label={label}
-            data-share={cell.share}
-            style={{ left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }}
-          >
-            {cell.tier !== 'none' && (
-              <>
-                {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
-                {cell.tier !== 'pct' && <span className="tm-cell__name">{name}</span>}
-                <span className="tm-cell__weight">{pct}%</span>
-              </>
-            )}
-          </div>
-        )
-      })}
-      {layout.boxes
-        .filter((b) => Math.min(b.w, b.h) >= 8)
-        .map((b) => (
-          <div key={`ind-${b.id}`} className="tm-ind" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} aria-hidden="true" />
-        ))}
+    <div className="tm-block">
+      <div className="tm-card">
+        <div className="tm" ref={ref}>
+          {layout.cells.map((cell) => {
+            const pct = cell.pctText
+            const isOther = cell.kind === 'other'
+            const industry = industryName.get(cell.industryId) ?? ''
+            const label = isOther
+              ? `${industry ? `${industry} ` : ''}${cell.name} ${pct}%: ${cell.members.map((m) => m.name).join(', ')}`
+              : `${cell.name} ${pct}%${industry ? `, ${industry}` : ''}`
+            const ind = colors.get(cell.industryId)
+            const color = (isOther ? undefined : cell.members[0].color) ?? ind?.color
+            const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
+            return (
+              <div
+                key={cell.key}
+                className={cls}
+                role="img"
+                aria-label={label}
+                data-share={cell.share}
+                data-industry={cell.industryId}
+                data-rank={ind?.rank ?? ''}
+                style={{ left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }}
+              >
+                {cell.tier !== 'none' && (
+                  <>
+                    {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
+                    {cell.tier !== 'pct' && <span className="tm-cell__name">{cell.name}</span>}
+                    <span className="tm-cell__weight">{pct}%</span>
+                  </>
+                )}
+              </div>
+            )
+          })}
+          {layout.boxes
+            .filter((b) => Math.min(b.w, b.h) >= 8)
+            .map((b) => (
+              <div key={`ind-${b.id}`} className="tm-ind" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} aria-hidden="true" />
+            ))}
+        </div>
+      </div>
+      {layout.small.length > 0 && (
+        <section className="sk-small" data-slot="treemap.small">
+          <h3 className="sk-small__head">
+            {fill(copyService.treemap.small, { n: layout.small.length })} · {layout.smallText}%
+          </h3>
+          <ul className="sk-small__list">
+            {layout.small.map((it) => (
+              <li key={it.stock.id} className="sk-small__item">
+                <button
+                  type="button"
+                  className="sk-chip"
+                  data-stock={it.stock.id}
+                  aria-label={`${it.stock.name} ${it.text}%`}
+                  onClick={() => onStock?.(it.stock.id)}
+                >
+                  <span className="sk-chip__name">{it.stock.name}</span>
+                  <span className="sk-chip__pct">{it.text}%</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }
