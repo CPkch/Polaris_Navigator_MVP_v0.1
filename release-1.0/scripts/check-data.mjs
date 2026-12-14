@@ -13,6 +13,7 @@ const samsung = read('samsung.json')
 const portfolio = read('portfolio.json')
 const demo = read('demo_portfolio.json')
 const copy = read('copy_v08.json')
+const copyLocal = read('copy_local.json') // 마스터 이후 사용자 결정으로 바꾼 화면 글자(12/14~). 대조 대상은 아니고 금지어만 본다
 
 const problems = []
 const notes = []
@@ -40,6 +41,7 @@ walk(samsung, 'samsung', ['samsung.disclaimer', 'samsung.forbiddenWords', 'samsu
 walk(portfolio, 'portfolio', [])
 walk(demo, 'demo', [])
 walk(copy, 'copy', ['copy.common.disclaimer'])
+walk(copyLocal, 'copyLocal', [])
 if (copy.common.disclaimer !== samsung.disclaimer) problems.push('고지 문구가 copy_v08 · samsung.json에서 서로 다름')
 
 // ── 회사 데이터 ──

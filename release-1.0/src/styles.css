@@ -1618,19 +1618,31 @@ img {
   color: var(--text-on-dark);
 }
 
-/* 아래 줄 = 출처(verdict)로 가는 버튼. 누르는 자리는 44 이상 */
+/* 아래 = 출처(verdict)로 가는 버튼. 12/14 사용자 요청 「클릭 되는 느낌」: 먹색 카드 위 흰 알약 + 꺾쇠.
+   보이는 높이 34(안쪽 7 + 글자 20 + 7), 누르는 자리는 ::after로 44. 누르면 살짝 작아진다(움직임 아님, 즉시) */
 .analysis__verdict-foot {
   position: relative;
   align-self: flex-start;
-  font: var(--t-caption);
-  color: var(--text-on-dark-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 7px 10px 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  color: var(--ink);
+  font: 700 13px/20px var(--font);
   text-align: left;
 }
 
 .analysis__verdict-foot::after {
   content: '';
   position: absolute;
-  inset: -13px -12px;
+  inset: -5px -4px;
+}
+
+.analysis__verdict-foot:active {
+  transform: scale(0.96);
 }
 
 /* ===== 섹션(제목 15 Medium + 오른쪽 「출처」 13 Regular, 간격 10) ===== */

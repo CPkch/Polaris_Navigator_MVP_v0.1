@@ -1,17 +1,17 @@
 import { Fragment } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
-import { Headline } from '../components/Headline'
 import Button from '../components/Button'
 import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
-import { copy, fill } from '../copy'
+import { copy, copyLocal } from '../copy'
 import { data, v08, segTone } from '../data'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
 // S8 기업 분석(#/analysis/:ticker) · S9c 재무 비율 추가됨(같은 주소, ratios). Figma 0.8v 2103:934 · 2111:895, 마스터 22 · 26쪽.
-// 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음) + 큰 제목.
+// 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음). 큰 제목 「{name}을 짧게 정리했어요」는 12/14 사용자 요청으로 뺐다(DECISIONS 12/14).
+// 한 줄 카드의 질문 줄 · 출처 버튼 글자는 copy_local.json(사용자 결정 글자)에서 읽는다.
 // 시트: 한 줄 카드 → (S9c: 재무 비율) → 비즈니스 모델 → 어디서 돈을 벌까(막대 + 갈래 4줄) → QUIZ → 대화 입력.
 //   (Figma · 마스터는 「어디서 돈을 벌까」가 비즈니스 모델 위. 12/14 사용자 요청으로 바꿈)
 // 안내 대상: S8 = 대화 입력, S9c = QUIZ. Figma에서 라벨 가운데가 대상 위끝보다 4.2px 위(= 아래끝 12.8px 겹침), 가로는 0.8px 오른쪽.
@@ -34,24 +34,23 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
     <Screen
       className="analysis"
       top={
-        <>
-          <div className="analysis__nav">
-            <NavBack onBack={onBack} />
-            {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
-            <div className="analysis__search" aria-disabled="true">
-              <Icon name="search" size={18} />
-              <span className="analysis__search-text">{name}</span>
-            </div>
+        <div className="analysis__nav">
+          <NavBack onBack={onBack} />
+          {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
+          <div className="analysis__search" aria-disabled="true">
+            <Icon name="search" size={18} />
+            <span className="analysis__search-text">{name}</span>
           </div>
-          <Headline text={fill(copy.S8.title, { name })} />
-        </>
+        </div>
       }
     >
       <section className="analysis__verdict">
-        <p className="analysis__verdict-q">{data.verdict.question}</p>
+        <p className="analysis__verdict-q">{copyLocal.S8.verdictQuestion}</p>
         <p className="analysis__verdict-a">{data.verdict.answer}</p>
+        {/* 출처(verdict)로 가는 버튼: 먹색 카드 위 흰 알약 + 꺾쇠(누르는 것처럼 보이게, 12/14 사용자 요청) */}
         <button type="button" className="analysis__verdict-foot" onClick={() => onSource({ kind: 'verdict' })}>
-          {copy.S8.verdictFoot}
+          {copyLocal.S8.sourceAsk}
+          <Icon name="chevron-right" size={16} stroke={2.5} />
         </button>
       </section>
 

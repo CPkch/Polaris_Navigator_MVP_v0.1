@@ -10,6 +10,7 @@ paths:
 
 - `samsung.json` = v4 원본(company · verdict · segments · sources P1 · F1 · images · chips · faq · chat · blockedPatterns(19) · forbiddenWords(10) · disclaimer) + `sources.F2`(Stock Analysis) + 맨 위 `v08` 키(basisShort · segmentCodes · sourcePaths · diorama · how · businessModel · market · chatScript · quiz). `v08`과 F2는 마스터 첨부와 한 글자도 다르지 않아야 한다(check가 대조).
 - `demo_portfolio.json`: 시연 포트폴리오 5종목(사진에서 읽었다고 보는 사용자 값). 평가금액 합 = 7,000,000, 비중 = 평가금액 ÷ 총액 × 100. groups는 목업 표기.
+- `copy_local.json`(12/14~): 마스터 이후 사용자가 바꾸라고 한 화면 글자만. `copy_v08.json`은 그대로 두고 쓰는 곳에서 이 파일을 읽는다. check는 금지어만 본다.
 - `copy_v08.json`: 화면 글자(Figma 0.8v 그대로). `{name}` `{n}` `{weight}` `{asOf}` `{basisShort}` `{pathF1}` 자리와 `{은는}` `{을를}` 조사는 `src/text.ts`의 `fill()`로 채운다.
 - `portfolio.json`: KRX KRICS 분류(정보기술 · 모빌리티 · 미디어·콘텐츠)는 지우지 않는다. 373220 LG에너지솔루션은 분류를 몰라 `industry: null`.
 - 새 문장을 넣을 때는 출처 id와 원문 위치(문서 › 절)를 함께 넣는다. 출처를 못 찾으면 넣지 않고 사용자에게 알린다.

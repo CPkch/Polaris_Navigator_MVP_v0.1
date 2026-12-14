@@ -26,7 +26,7 @@
 - 화면 상태는 주소 해시 하나(마스터 3장: `#/start`, `#/start/sheet`, `#/album`, `#/photo`, `#/reading`, `#/holdings`, `#/overview`, `#/company/:ticker[/seg/:id]`, `#/analysis/:ticker[/how/:id]`, `#/chat/:ticker`, `#/quiz/:ticker`, `#/done/:ticker`, `#/source/verdict|segment/:id|segments`). 폰 뒤로 가기 = 앱 뒤로. 새 화면은 `src/router.ts`에 Route를 더한다.
 - 서버 · 로그인 · 외부 API · LLM · 추적 없음. 저장은 sessionStorage `polaris-v6-*`만(탭을 닫으면 사라짐). `#/start` · 「처음으로」는 guide를 뺀 세션을 지운다.
 - 스타일은 `src/styles.css` 한 파일. 값은 `:root` 변수(마스터 tokens.css)로만 쓰고 화면 파일에 색을 직접 쓰지 않는다. 데이터에서 온 색(종목 칸 · 산업 점)만 `--tone`으로 넘긴다.
-- 화면 글자는 `copy_v08.json`(Figma 0.8v 그대로), 회사 문장 · 숫자는 `samsung.json`, 시연 포트폴리오는 `demo_portfolio.json`에서만 읽는다. 글자를 바꾸거나 새로 만들지 않는다. 비어 있으면 그 요소를 숨긴다.
+- 화면 글자는 `copy_v08.json`(Figma 0.8v 그대로), 회사 문장 · 숫자는 `samsung.json`, 시연 포트폴리오는 `demo_portfolio.json`에서만 읽는다. 글자를 바꾸거나 새로 만들지 않는다. 비어 있으면 그 요소를 숨긴다. 예외: 마스터 이후 사용자가 바꾸라고 한 화면 글자만 `copy_local.json`에 둔다(12/14~, DECISIONS 「12/14 이후 변경」).
 
 ## 제품 원칙 (어기면 안 되는 것 — 마스터 12장으로 11/16 고침)
 
