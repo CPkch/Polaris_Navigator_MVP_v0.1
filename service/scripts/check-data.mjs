@@ -1,8 +1,8 @@
-// 빌드 전 데이터 검사(v6, 마스터 0.8v). 「실패」가 하나라도 있으면 빌드가 멈춘다. 「주의」는 알리기만 한다.
+// 빌드 전 데이터 검사(service/ — 실제 서비스 줄, 처음은 release-1.0 v6 복사). 「실패」가 하나라도 있으면 빌드가 멈춘다. 「주의」는 알리기만 한다.
 // - 금지어: 회사 · 화면 · 포트폴리오 데이터 어디에도 없어야 한다(예외: 고지 문구, 금지어 목록, 차단 규칙, 사용자 질문)
 // - 회사 데이터: 매출 비중 합 100, 문장마다 sources에 있는 출처 id, 원문 형광은 원문 안에, 그림 파일이 있음
 // - 시연 포트폴리오: 평가금액 합 = 총액, 비중 = 평가금액 ÷ 총액 × 100(정수), 종목 · 산업 · 그림 · 사진 행
-// - 화면 글자 · 시연 포트폴리오가 마스터 첨부(docs/master-0.8v/data)와 한 글자도 다르지 않음
+// - (service/에서는 끔) 화면 글자 · 시연 포트폴리오를 마스터 첨부(docs/master-0.8v/data)와 대조하는 검사 — 논문용 release-1.0/에만 있다
 // - 근거 미확인 회사 문장(src/evidence.ts)은 주의로 알리고, 화면 「근거 확인 중」 표시 글자가 비어 있으면 실패(12/15)
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -133,23 +133,10 @@ if (order.length !== demo.holdings.length || !demo.holdings.every((h) => order.i
 const rows = demo.photo.tableRows.map((r) => r.ticker)
 if (rows.join() !== order.join()) problems.push('사진 표 행(tableRows) 순서가 order.photoAndS4와 다름')
 
-// ── 마스터 첨부와 한 글자도 다르지 않은지 ──
-const master = join(root, '..', 'docs', 'master-0.8v', 'data')
-for (const name of ['copy_v08.json', 'demo_portfolio.json']) {
-  const ref = join(master, name)
-  if (!existsSync(ref)) {
-    notes.push(`마스터 첨부 ${name}이 없어 문구 대조를 건너뜀`)
-    continue
-  }
-  const same = JSON.stringify(JSON.parse(readFileSync(ref, 'utf8'))) === JSON.stringify(read(name))
-  if (!same) problems.push(`${name}이 마스터 첨부(docs/master-0.8v/data)와 다름`)
-}
-const additions = join(master, 'samsung_v08_additions.json')
-if (existsSync(additions)) {
-  const add = JSON.parse(readFileSync(additions, 'utf8'))
-  if (JSON.stringify(add.v08) !== JSON.stringify(samsung.v08)) problems.push('samsung.json의 v08이 마스터 첨부와 다름')
-  if (JSON.stringify(add.addToSources.F2) !== JSON.stringify(samsung.sources.F2)) problems.push('samsung.json의 sources.F2가 마스터 첨부와 다름')
-}
+// ── 마스터 첨부 대조: service/에서는 끈다(LOOP_PLAN L00) ──
+// 논문용 release-1.0/은 copy_v08.json · demo_portfolio.json · samsung.json v08 · F2를 docs/master-0.8v/data와
+// 한 글자까지 대조한다. 실제 서비스 줄(service/)은 화면 · 자료를 바꿔 가야 하므로 이 대조를 하지 않는다.
+// 금지어 검사와 위의 자료 검사(합계 · 출처 · 그림 · 순서 · 근거 표시)는 그대로 남긴다.
 
 for (const n of notes) console.log(`주의  ${n}`)
 if (problems.length > 0) {
