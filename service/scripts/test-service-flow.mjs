@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { isPendingCompany, isPendingRoute, parseHash, parentOf, routeTicker, toHash } from '../src/router.ts'
 import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '../src/companies.ts'
 import { readFileSync } from 'node:fs'
+import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine } from '../src/mineStore.ts'
+import { clearSession } from '../src/session.ts'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
@@ -276,4 +278,87 @@ test('L05: 출처 주소 — 종목이 있으면 #/source/:ticker/…, 없으면
   assert.deepEqual(parentOf(parseHash('#/source/verdict')), { name: 'analysis', ticker: '005930', how: null })
   // L02의 회사 주소 규칙은 그대로
   assert.equal(isPendingCompany(parseHash('#/company/000660'), hasCompanyData), true)
+})
+
+// ── L06: 기기 안 저장 ──
+// 가짜 저장소(localStorage · sessionStorage 모양)
+function fakeStore() {
+  const m = new Map()
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    key: (i) => [...m.keys()][i] ?? null,
+    get length() {
+      return m.size
+    },
+    m,
+  }
+}
+const ROWS = [
+  { ticker: '005930', value: '2,800,000' },
+  { ticker: '035720', value: '2100000' },
+]
+
+test('L06: 저장하면 새로 열어도 남고(버전 키), 지우면 사라진다', () => {
+  const store = fakeStore()
+  assert.equal(MINE_KEY, 'polaris-service-mine-v1')
+  assert.deepEqual(loadMine(store), { rows: [], available: true })
+  assert.equal(saveMine(store, ROWS, new Date('2026-12-15T00:00:00Z')), true)
+  const raw = JSON.parse(store.getItem(MINE_KEY))
+  assert.equal(raw.v, MINE_VERSION)
+  assert.equal(raw.savedAt, '2026-12-15T00:00:00.000Z')
+  // 「새로 고침」 = 같은 저장소에서 다시 읽기
+  assert.deepEqual(loadMine(store), { rows: ROWS, available: true })
+  assert.equal(clearMine(store), true)
+  assert.equal(store.getItem(MINE_KEY), null)
+  assert.deepEqual(loadMine(store), { rows: [], available: true })
+})
+
+test('L06: 저장소가 막혀 있거나 가득 차도 멈추지 않고 저장 없이 계속(읽기는 빈 값, 쓰기 · 지우기는 false)', () => {
+  assert.deepEqual(loadMine(null), { rows: [], available: false })
+  assert.equal(saveMine(null, ROWS), false)
+  assert.equal(clearMine(null), false)
+  const throwing = {
+    getItem() {
+      throw new Error('SecurityError')
+    },
+    setItem() {
+      throw new Error('QuotaExceededError')
+    },
+    removeItem() {
+      throw new Error('SecurityError')
+    },
+  }
+  assert.deepEqual(loadMine(throwing), { rows: [], available: false })
+  assert.equal(saveMine(throwing, ROWS), false)
+  assert.equal(clearMine(throwing), false)
+})
+
+test('L06: 버전이 다르거나 모양이 틀린 저장 값은 버린다', () => {
+  const ok = encodeSaved(ROWS, new Date('2026-12-15T00:00:00Z'))
+  assert.deepEqual(decodeSaved(ok), ROWS)
+  for (const bad of [
+    null,
+    '',
+    'x',
+    '{}',
+    JSON.stringify({ v: 2, savedAt: 'a', rows: ROWS }),
+    JSON.stringify({ v: 1, rows: ROWS }),
+    JSON.stringify({ v: 1, savedAt: 'a', rows: 'x' }),
+    JSON.stringify({ v: 1, savedAt: 'a', rows: [{ ticker: 1, value: '2' }] }),
+  ]) {
+    assert.equal(decodeSaved(bad), null, String(bad))
+  }
+})
+
+test('L06: 「처음으로」 세션 지우기는 기기 저장(polaris-service-…)을 건드리지 않는다', () => {
+  const store = fakeStore()
+  store.setItem('polaris-v6-input', '[]')
+  store.setItem('polaris-v6-guide', 'off')
+  saveMine(store, ROWS)
+  clearSession(store)
+  assert.equal(store.getItem('polaris-v6-input'), null)
+  assert.equal(store.getItem('polaris-v6-guide'), 'off')
+  assert.deepEqual(loadMine(store).rows, ROWS)
 })

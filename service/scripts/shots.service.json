@@ -623,5 +623,220 @@
       "expectHash": "#/source/005930/verdict",
       "full": false
     }
+  ],
+  "L06": [
+    {
+      "name": "saved-reload",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2,800,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "105560"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "1,200,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        },
+        {
+          "clearSession": true
+        },
+        {
+          "reload": true
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "삼성전자 70%",
+        "KB금융 30%"
+      ],
+      "expectLocal": "polaris-service-mine-v1",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "input-saved",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2,800,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "105560"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "1,200,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        },
+        {
+          "clearSession": true
+        },
+        {
+          "goto": "#/input"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectText": [
+        "저장한 포트폴리오 지우기"
+      ],
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "input-cleared",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2,800,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "105560"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "1,200,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        },
+        {
+          "goto": "#/input"
+        },
+        {
+          "click": "[data-slot=\"input.clear\"]"
+        },
+        {
+          "goto": "#/mine"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectNoLocal": "polaris-service-mine-v1",
+      "full": false
+    },
+    {
+      "name": "blocked",
+      "base": "preview",
+      "path": "#/start",
+      "blockStorage": true,
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        },
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2,800,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "select": [
+            "#in-stock-1",
+            "105560"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "1,200,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "이 기기에 저장하지 못했어요",
+        "삼성전자 70%"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    }
   ]
 }
