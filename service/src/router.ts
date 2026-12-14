@@ -137,3 +137,8 @@ export function pushRoute(route: Route): void {
 export function replaceRoute(route: Route): void {
   window.history.replaceState({ polaris: historyIndex() }, '', toHash(route))
 }
+
+// 서비스 줄 L02: 회사 요약이 없는 종목의 회사 화면(#/company/:ticker)은 되돌려 보내지 않고 「준비중」을 보인다.
+export function isPendingCompany(route: Route, hasCompany: (ticker: string) => boolean): boolean {
+  return route.name === 'company' && !hasCompany(route.ticker)
+}

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { data } from './data'
 import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
-import { canGoBack, historyIndex, parentOf, parseHash, pushRoute, replaceRoute, START, toHash, type Route } from './router'
+import { canGoBack, historyIndex, isPendingCompany, parentOf, parseHash, pushRoute, replaceRoute, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
@@ -17,6 +17,8 @@ import Chat from './screens/Chat'
 import Source from './screens/Source'
 import Quiz from './screens/Quiz'
 import Done from './screens/Done'
+import Pending from './screens/Pending'
+import { holdingOf } from './demo'
 import type { SourceTarget } from './screens/types'
 
 // 흐름(Figma PN 0.8v ★ 페이지, 마스터 3장): S1 시작 → S2 시트 → S2b 앨범 → S2c 확인 → S3 읽는 중 → S4 인식 → S5 오버뷰
@@ -31,9 +33,14 @@ function initialRoute(): Route {
   return parseHash(window.location.hash, TICKER)
 }
 
-// 삼성전자 밖의 회사 요약 화면은 없다(다른 종목 칸은 누르지 않는다) → 주소로 열면 오버뷰로
+// 회사 요약 자료가 있는 종목(지금은 삼성전자 하나). 서비스 줄 L02: 다른 종목의 회사 주소는 「준비중」 화면.
+const hasCompany = (ticker: string) => ticker === TICKER
+// 종목 이름(「준비중」 제목): 내 포트폴리오에서 찾고, 없으면 코드 그대로
+const stockName = (ticker: string) => holdingOf(ticker)?.name ?? ticker
+
+// 삼성전자 밖의 회사 요약 화면은 없다 → 회사 주소는 「준비중」(L02), 분석 · 대화 · 퀴즈 · 끝 주소는 아직 오버뷰로(L05에서 풂)
 function redirectOf(route: Route): Route | null {
-  if ('ticker' in route && route.ticker !== TICKER) return { name: 'overview' }
+  if ('ticker' in route && route.ticker !== TICKER && route.name !== 'company') return { name: 'overview' }
   if (route.name === 'company' && route.seg && !data.segments.some((s) => s.id === route.seg))
     return { name: 'company', ticker: route.ticker, seg: null }
   if (route.name === 'analysis' && route.how && !(route.how in data.v08.how.items))
@@ -191,6 +198,7 @@ export default function App() {
           />
         )
       case 'company':
+        if (isPendingCompany(view, hasCompany)) return <Pending name={stockName(view.ticker)} onBack={back} />
         return (
           <Company
             ticker={view.ticker}

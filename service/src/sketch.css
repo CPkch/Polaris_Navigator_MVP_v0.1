@@ -25,3 +25,38 @@
   font: var(--t-label);
   color: var(--sk-text-2);
 }
+
+/* ── 공통 스케치 부품(L02~) ── */
+/* 새 화면의 시트: 흰 바탕 */
+.sk-sheet {
+  background: var(--sk-bg);
+}
+
+/* 화면 제목 1개 */
+.sk-title {
+  margin: 12px 0 0;
+  font: var(--t-title);
+  color: var(--sk-text);
+  overflow-wrap: anywhere;
+}
+
+/* 그림 · 꾸밈 자리: 점선 상자 + 자리 이름 */
+.sk-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border: 1px dashed var(--sk-line);
+  color: var(--sk-text-2);
+  font: var(--t-label);
+}
+
+.sk-slot--hero {
+  min-height: 180px;
+}
+
+/* 상태 한 줄(준비중 · 빈 값 · 읽는 중 · 실패) */
+.sk-status {
+  font: var(--t-body);
+  color: var(--sk-text-2);
+}
