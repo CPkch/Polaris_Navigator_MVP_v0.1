@@ -5,6 +5,7 @@ import type { IconName } from './icons'
 import type { ChatData } from './chat'
 import type { ChatScript } from './chatScript'
 import type { QuizChip } from './quizChips'
+import { businessModelEvidence, howDetailEvidence, type Evidence } from './evidence'
 
 export interface Segment {
   id: string
@@ -79,6 +80,7 @@ export interface Data extends ChatData {
   segments: Segment[]
   images: { diorama: string }
   sources: Record<string, Source>
+  evidence?: { businessModel?: { sourceId?: string | null } } // 「근거 확인 중」 출처 자리(v08 밖, 12/15)
   disclaimer: string
   forbiddenWords: string[]
 }
@@ -88,6 +90,17 @@ export const v08 = data.v08
 
 export function segmentOf(id: string | null | undefined): Segment | undefined {
   return data.segments.find((s) => s.id === id)
+}
+
+// 「근거 확인 중」 판정(12/15 사용자 결정). 규칙은 evidence.ts 한 곳 — check-data · 시험도 같은 함수를 쓴다.
+// S8a 갈래 설명: 설명의 「n조」가 그 갈래 출처 원문에 값으로 있는지 · 비즈니스 모델: evidence.businessModel.sourceId의 원문이 있는지
+export function howEvidence(id: string): Evidence {
+  const segment = segmentOf(id)
+  return howDetailEvidence(v08.how.items[id]?.detail, segment ? data.sources[segment.sourceId] : undefined)
+}
+
+export function bmCardEvidence(): Evidence {
+  return businessModelEvidence(data.evidence?.businessModel?.sourceId, data.sources)
 }
 
 // 갈래 색을 CSS 변수 --seg 로 넘긴다(화면 파일에 색 코드를 쓰지 않으려고)
