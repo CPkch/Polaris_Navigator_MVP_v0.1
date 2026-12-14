@@ -41,5 +41,12 @@
   "notFound": {
     "title": "없는 주소예요",
     "home": "처음으로"
-  }
+  },
+  "info": {
+    "terms": "이용약관",
+    "privacy": "개인정보 처리방침",
+    "contact": "문의",
+    "version": "버전 정보"
+  },
+  "infoNav": "안내"
 }
