@@ -3,7 +3,7 @@ import NavBack from '../components/NavBack'
 import { Headline } from '../components/Headline'
 import Button from '../components/Button'
 import Guide from '../components/Guide'
-import { copy, firstSentence } from '../copy'
+import { copy, copyLocal, firstSentence } from '../copy'
 import { data, v08, segmentOf, type Source as SourceData } from '../data'
 import { Icon } from '../icons'
 import type { SourceKind } from '../router'
@@ -11,7 +11,7 @@ import type { SourceKind } from '../router'
 // S10 출처(#/source/verdict · #/source/segment/:id · #/source/segments). Figma 0.8v 2088:712(verdict), 마스터 30쪽 · 9.7 표.
 // 먹색 카드(확인하는 문장 · 문장 · 출처 경로) → 원문 카드 → 바깥 링크(새 탭) → 「돌아가기」(안내 대상).
 //   verdict  : verdict.answer · sourcePaths.P1 · 「…」 줄 + 형광 상자(P1.highlight + 「…」) + 「…」 줄
-//              (P1.text가 채워지면 원문 전체에서 highlight 부분만 형광) · 「DART에서 원문 보기」 → P1.url
+//              (P1.text가 채워지면 원문 전체에서 highlight 부분만 형광) · 「원문 확인해보기」(copy_local, 12/15) → P1.url
 //   segment  : 갈래 문장 첫 문장(S8a에서 왔고 detail이 있으면 detail) · sourcePaths.F1 · F1.text · 「원문 보기」 → F1.url
 //   segments : how.caption · sourcePaths.F1 · F1.text · 「원문 보기」 → F1.url
 // 안내 라벨: Figma에서 가운데가 대상 위끝보다 4.2px 위(= 아래끝 12.8px 겹침), 가로는 0.8px 오른쪽.
@@ -33,7 +33,8 @@ interface View {
 
 function viewOf(kind: SourceKind, id: string | null, from: string | null): View {
   if (kind === 'verdict') {
-    return { sentence: data.verdict.answer, sourceId: data.verdict.sourceId, openLabel: copy.S10.openDart }
+    // 「DART에서 원문 보기」(copy_v08 S10.openDart) 대신 — 주소(P1.url)는 KIND라 글자를 맞춤(12/15 사용자 결정, DECISIONS)
+    return { sentence: data.verdict.answer, sourceId: data.verdict.sourceId, openLabel: copyLocal.S10.openOriginal }
   }
   const segment = kind === 'segment' ? segmentOf(id) : undefined
   if (segment) {
