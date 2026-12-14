@@ -333,6 +333,27 @@ img {
   font: 500 14px/20px var(--font);
 }
 
+/* 조용한 글자 버튼(QUIZ, S8 · S9c · S9). 12/15 사용자 요청: 검정 알약 → 바탕 · 테두리 · 그림자 없는 보조 글자.
+   글자 --text-2 · 13(--t-caption), 누르는 자리 높이 44 그대로(.btn--compact). 화면의 큰 동작(검정 알약)이 아니게 된다.
+   누르면 즉시 흐려지기만(.btn 공통의 0.98 줄어듦을 끔 — 움직임 없음). 안내 대상일 때는 파란 빛만(검정 버튼 그림자 없음).
+   글자 대비: 시트 #fafaf8 위 4.85 · 화면 바탕 #f4f4f5 위 4.61 */
+.btn.btn--compact.btn--quiet {
+  background: transparent;
+  color: var(--text-2);
+  font: var(--t-caption);
+  border: 0;
+  box-shadow: none;
+}
+
+.btn.btn--compact.btn--quiet:active:not(:disabled):not([aria-disabled='true']) {
+  transform: none;
+  opacity: 0.6;
+}
+
+.btn.btn--compact.btn--quiet.guide-glow {
+  box-shadow: var(--guide-glow);
+}
+
 .text-link {
   position: relative;
   align-self: center;

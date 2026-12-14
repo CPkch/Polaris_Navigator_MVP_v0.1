@@ -62,7 +62,7 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
       <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
 
       <Guide active={ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
-        <Button className="btn--compact" onClick={onQuiz}>
+        <Button className="btn--compact btn--quiet" onClick={onQuiz}>
           {copy.S8.quiz}
         </Button>
       </Guide>

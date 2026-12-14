@@ -83,7 +83,7 @@ export default function Chat({ step, offer, onPress, onYes, onNo, onSource, onQu
         )}
       </Thread>
       <Guide active={target === 'quiz'}>
-        <Button className="btn--compact" onClick={onQuiz}>
+        <Button className="btn--compact btn--quiet" onClick={onQuiz}>
           {copy.S9.quiz}
         </Button>
       </Guide>
