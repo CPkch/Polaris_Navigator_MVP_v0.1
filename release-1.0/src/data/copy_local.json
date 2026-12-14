@@ -6,5 +6,9 @@
   },
   "S10": {
     "openOriginal": "원문 확인해보기"
+  },
+  "evidence": {
+    "badge": "근거 확인 중",
+    "description": "이 내용은 아직 출처 원문과 대조하지 않았어요"
   }
 }

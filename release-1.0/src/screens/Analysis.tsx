@@ -4,8 +4,9 @@ import NavBack from '../components/NavBack'
 import Button from '../components/Button'
 import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
+import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, copyLocal } from '../copy'
-import { data, v08, segTone } from '../data'
+import { bmCardEvidence, data, v08, segTone } from '../data'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
@@ -144,11 +145,17 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
 // 12/14 사용자 요청: 스티커 모양(먹색 테두리 · 딱딱한 그림자) → 「직관적으로, 되돌리기 쉽게」(Q3).
 // 물건은 위 줄에서 오른쪽으로(→), 돈은 아래 점선 고리로 고객에서 삼성전자로 돌아온다(귀환 줄 글자는 고리 위).
 // 상자 색은 갈래색을 쓰지 않는다 — tint 짝(삼성전자=DX 등)이 갈래 뜻과 맞지 않아서(원칙 5). 글자 · 데이터는 그대로(DECISIONS 12/14).
+// 12/15: 출처가 없어 이름표 옆에 「근거 확인 중」(규칙 evidence.ts — samsung.json evidence.businessModel.sourceId에
+// 원문이 채워진 출처를 적으면 저절로 사라짐. 카드 글자는 v08(마스터 대조)이라 출처 자리는 v08 밖).
 function BusinessModel() {
   const bm = v08.businessModel
+  const evidence = bmCardEvidence()
   return (
     <section className="analysis__bm">
-      <h2 className="analysis__bm-caption">{bm.caption}</h2>
+      <div className="analysis__bm-head">
+        <h2 className="analysis__bm-caption">{bm.caption}</h2>
+        {!evidence.verified && <EvidenceBadge />}
+      </div>
       <div className="analysis__bm-flow">
         {bm.nodes.map((node, i) => (
           <Fragment key={node.title}>

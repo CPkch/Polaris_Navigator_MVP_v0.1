@@ -318,6 +318,12 @@
       "checked": "2026-11-16"
     }
   },
+  "evidence": {
+    "_note": "「근거 확인 중」 표시의 출처 자리(12/15, src/evidence.ts). 비즈니스 모델 카드는 v08(마스터 대조) 안이라 출처 id를 v08 밖인 여기에 둔다. 사람이 사업보고서 원문을 sources에 넣고 그 id를 sourceId에 적으면 표시와 check 주의가 함께 없어진다.",
+    "businessModel": {
+      "sourceId": null
+    }
+  },
   "images": {
     "diorama": "images/diorama_005930.webp"
   },
