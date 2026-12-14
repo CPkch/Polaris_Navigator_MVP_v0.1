@@ -47,7 +47,7 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
       <section className="analysis__verdict">
         <p className="analysis__verdict-q">{copyLocal.S8.verdictQuestion}</p>
         <p className="analysis__verdict-a">{data.verdict.answer}</p>
-        {/* 출처(verdict)로 가는 버튼: 먹색 카드 위 흰 알약 + 꺾쇠(누르는 것처럼 보이게, 12/14 사용자 요청) */}
+        {/* 출처(verdict)로 가는 버튼: 카드 위 알약 + 꺾쇠(누르는 것처럼 보이게, 12/14 사용자 요청). 색은 styles.css --verdict-*(12/15 A: 웜 카드 위 먹색 알약) */}
         <button type="button" className="analysis__verdict-foot" onClick={() => onSource({ kind: 'verdict' })}>
           {copyLocal.S8.sourceAsk}
           <Icon name="chevron-right" size={16} stroke={2.5} />
