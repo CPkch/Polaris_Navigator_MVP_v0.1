@@ -21,7 +21,7 @@
 | L01 고침 | 12-15 | dc5b2e2 짧은 변 24 · 작은 종목 줄 · 산업 색 · 표시 숫자 · 옛 배치 지움 | 66/66(옛 배치 시험 −7, 새 배치 시험 16개 고쳐 씀) | 통과, 주의 3 | 통과, JS 295.02kB · CSS 292.14kB | shots/loop/L01fix-tmdev-390 · -320(가짜 34개, 점검: 짧은 변 · 「그 밖」 이름 · 붙은 산업 색 · 목록 점 색 · 누르는 자리), L01fix-S05-overview-390 · -320 — 문제 0. 기존 18장 · 16단계 · guide-off 통과 | D18~D27 | H7~H10 |
 
 | L02 (2/2) | 12-15 | 1366c6c 큰 칸 · 판 모든 칸 · 작은 종목 줄을 누르면 그 회사로 | 69/69(+3: test-service-flow) | 통과, 주의 3 | 통과, JS 295.43kB · CSS 292.27kB | shots/loop/L02-S05-overview(점검: 트리맵 · 누르는 자리 · 누를 길), L02-S05-cell-005930 · -cell-035720 · -tile-373220(눌러서 주소 · 「준비중」 확인), L02-pending-000660, L02-company-005930, L02-tmdev — 14장 문제 0. 기존 18장 · 16단계 통과 | D28~D30 | — |
-| L03 | 12-15 | (이 줄의 커밋 둘) 금액 검사 · 내 포트폴리오 모델 / 입력 화면 · 시작 화면 · 오버뷰 잇기 | 74/74(+5: test-service-flow) | 통과, 주의 3 | 통과, JS 302.01kB · CSS 294.20kB | shots/loop/L03-S01-start, -input-empty · -input-error · -input-filled, -input-flow(S1 → 직접 입력 → 3종목 → 트리맵 보기 → #/mine, 53.3 · 40 · 6.7), -mine-reload, -mine-empty(→ #/input), -mine-cell-pending — 16장 문제 0. L01fix 4 · L02 14 다시 0, 기존 18장 · 16단계(남은 세션 0) 통과 | D31~D38 | H11~H13 |
+| L03 | 12-15 | 95c230e · 9c2fbc2 금액 검사 · 내 포트폴리오 모델 / 입력 화면 · 시작 화면 · 오버뷰 잇기 | 74/74(+5: test-service-flow) | 통과, 주의 3 | 통과, JS 302.01kB · CSS 294.20kB | shots/loop/L03-S01-start, -input-empty · -input-error · -input-filled, -input-flow(S1 → 직접 입력 → 3종목 → 트리맵 보기 → #/mine, 53.3 · 40 · 6.7), -mine-reload, -mine-empty(→ #/input), -mine-cell-pending — 16장 문제 0. L01fix 4 · L02 14 다시 0, 기존 18장 · 16단계(남은 세션 0) 통과 | D31~D38 | H11~H13 |
 
 ## 기준선 (L00 끝, 커밋 7d85918, Node v24.13.0)
 
