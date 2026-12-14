@@ -1,7 +1,9 @@
 // 서비스 줄 흐름 규칙 시험(L02~). 가져오는 것이 없는 순수 모듈만 node --test로 직접 불러온다.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isPendingCompany, parseHash, parentOf, toHash } from '../src/router.ts'
+import { isPendingCompany, isPendingRoute, parseHash, parentOf, routeTicker, toHash } from '../src/router.ts'
+import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '../src/companies.ts'
+import { readFileSync } from 'node:fs'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
@@ -229,4 +231,49 @@ test('L04: 자료 색이 빈 글자(\'\')여도 트리맵 입력에는 색이 �
     for (const s of ind.stocks) assert.equal(s.color, undefined)
   }
   assert.deepEqual([...industryColors(input).values()].map((c) => c.color), [IND_PALETTE[0], IND_PALETTE[1]])
+})
+
+// ── L05: 회사 자료 목록 · 여러 회사 주소 ──
+test('L05: 회사 자료 목록 — 지금은 삼성전자 하나, 목록 키 = 파일의 company.ticker, 기본 회사', () => {
+  assert.deepEqual(companyTickers(), ['005930'])
+  assert.deepEqual(Object.keys(COMPANY_FILES), companyTickers())
+  assert.equal(DEFAULT_TICKER, '005930')
+  for (const [ticker, file] of Object.entries(COMPANY_FILES)) {
+    const raw = JSON.parse(readFileSync(new URL(`../src/data/${file}`, import.meta.url), 'utf8'))
+    assert.equal(raw.company.ticker, ticker, file)
+  }
+  assert.equal(hasCompanyData('005930'), true)
+  for (const t of ['000660', '035720', '373220', '005380', '', 'abc']) assert.equal(hasCompanyData(t), false, t)
+  // 시연 · 목록에서 요약이 있다고 적힌 종목은 모두 회사 자료가 있다
+  for (const h of demo.holdings) assert.equal(h.hasSummary, hasCompanyData(h.ticker), h.ticker)
+})
+
+test('L05: 회사 자료가 없는 종목의 회사 주소는 모두 「준비중」(되돌려 보내지 않음), 삼성전자는 그대로', () => {
+  const pend = (h) => isPendingRoute(parseHash(h), hasCompanyData, DEFAULT_TICKER)
+  for (const name of ['company', 'analysis', 'chat', 'quiz', 'done']) {
+    assert.equal(pend(`#/${name}/000660`), true, `${name} 000660`)
+    assert.equal(pend(`#/${name}/005930`), false, `${name} 005930`)
+  }
+  assert.equal(pend('#/company/373220/seg/ds'), true)
+  assert.equal(pend('#/analysis/035720/how/dx'), true)
+  assert.equal(pend('#/source/000660/verdict'), true)
+  assert.equal(pend('#/source/000660/segment/dx?from=how'), true)
+  assert.equal(pend('#/source/verdict'), false) // 종목 없는 예전 주소 = 기본 회사
+  assert.equal(pend('#/source/005930/segments'), false)
+  for (const h of ['#/start', '#/overview', '#/mine', '#/input', '#/holdings']) assert.equal(pend(h), false, h)
+  assert.equal(routeTicker(parseHash('#/overview'), DEFAULT_TICKER), null)
+  assert.equal(routeTicker(parseHash('#/source/verdict'), DEFAULT_TICKER), '005930')
+})
+
+test('L05: 출처 주소 — 종목이 있으면 #/source/:ticker/…, 없으면 예전 주소 그대로, 뒤로는 그 회사 분석', () => {
+  for (const h of ['#/source/verdict', '#/source/segments', '#/source/segment/dx?from=how', '#/source/000660/verdict', '#/source/000660/segment/dx?from=how', '#/source/373220/segments']) {
+    assert.equal(toHash(parseHash(h)), h, h)
+  }
+  assert.equal(parseHash('#/source/verdict').ticker, null)
+  assert.equal(parseHash('#/source/000660/segment/dx').ticker, '000660')
+  assert.equal(parseHash('#/source/000660/segment/dx').id, 'dx')
+  assert.deepEqual(parentOf(parseHash('#/source/000660/verdict')), { name: 'analysis', ticker: '000660', how: null })
+  assert.deepEqual(parentOf(parseHash('#/source/verdict')), { name: 'analysis', ticker: '005930', how: null })
+  // L02의 회사 주소 규칙은 그대로
+  assert.equal(isPendingCompany(parseHash('#/company/000660'), hasCompanyData), true)
 })
