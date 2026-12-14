@@ -16,11 +16,14 @@ export type Route =
   | { name: 'chat'; ticker: string } // S9 · S9b
   | { name: 'quiz'; ticker: string } // S11 · S12
   | { name: 'done'; ticker: string } // S13
-  | { name: 'source'; kind: SourceKind; id: string | null; from: string | null } // S10 (?from=how: S8a에서 옴)
+  | { name: 'source'; kind: SourceKind; id: string | null; from: string | null; ticker: string | null } // S10 (?from=how: S8a에서 옴). ticker가 없으면 기본 회사(L05)
   | { name: 'input' } // 서비스 줄 L03: 직접 입력(스케치)
   | { name: 'mine' } // 서비스 줄 L03: 내 포트폴리오 오버뷰(S5 모양)
 
 export const START: Route = { name: 'start' }
+
+// 종목 코드(6자리 숫자 · 대문자)
+const TICKER_RE = /^[0-9A-Z]{6}$/
 
 function query(hash: string): URLSearchParams {
   const q = hash.indexOf('?')
@@ -62,8 +65,11 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
     case 'done':
       return { name: 'done', ticker }
     case 'source': {
-      const kind = parts[1] === 'segment' ? 'segment' : parts[1] === 'segments' ? 'segments' : 'verdict'
-      return { name: 'source', kind, id: kind === 'segment' ? (parts[2] ?? null) : null, from: params.get('from') }
+      // 서비스 줄 L05: #/source/:ticker/… 도 받는다(종목 코드 6자리). 없으면 예전 주소 그대로(기본 회사)
+      const hasTicker = TICKER_RE.test(parts[1] ?? '')
+      const rest = hasTicker ? parts.slice(2) : parts.slice(1)
+      const kind = rest[0] === 'segment' ? 'segment' : rest[0] === 'segments' ? 'segments' : 'verdict'
+      return { name: 'source', kind, id: kind === 'segment' ? (rest[1] ?? null) : null, from: params.get('from'), ticker: hasTicker ? parts[1] : null }
     }
     default:
       return START
@@ -88,7 +94,8 @@ export function toHash(route: Route): string {
     case 'done':
       return `#/${route.name}/${e(route.ticker)}`
     case 'source': {
-      const base = route.kind === 'segment' ? `#/source/segment/${e(route.id ?? '')}` : `#/source/${route.kind}`
+      const pre = route.ticker ? `#/source/${e(route.ticker)}` : '#/source'
+      const base = route.kind === 'segment' ? `${pre}/segment/${e(route.id ?? '')}` : `${pre}/${route.kind}`
       return route.from ? `${base}?from=${e(route.from)}` : base
     }
     default:
@@ -120,7 +127,7 @@ export function parentOf(route: Route, ticker = '005930'): Route {
     case 'quiz':
       return { name: 'analysis', ticker: route.ticker, how: null }
     case 'source':
-      return { name: 'analysis', ticker, how: null }
+      return { name: 'analysis', ticker: route.ticker ?? ticker, how: null }
     case 'done':
       return START
     case 'input':
@@ -146,6 +153,28 @@ export function pushRoute(route: Route): void {
 
 export function replaceRoute(route: Route): void {
   window.history.replaceState({ polaris: historyIndex() }, '', toHash(route))
+}
+
+// 서비스 줄 L05: 회사 주소(회사 · 분석 · 대화 · 퀴즈 · 끝 · 출처)의 종목. 출처 주소에 종목이 없으면 기본 회사. 회사 주소가 아니면 null.
+export function routeTicker(route: Route, defaultTicker: string): string | null {
+  switch (route.name) {
+    case 'company':
+    case 'analysis':
+    case 'chat':
+    case 'quiz':
+    case 'done':
+      return route.ticker
+    case 'source':
+      return route.ticker ?? defaultTicker
+    default:
+      return null
+  }
+}
+
+// 서비스 줄 L05: 회사 자료가 없는 종목의 회사 주소는 모두 되돌려 보내지 않고 「준비중」을 보인다.
+export function isPendingRoute(route: Route, hasCompany: (ticker: string) => boolean, defaultTicker: string): boolean {
+  const t = routeTicker(route, defaultTicker)
+  return t !== null && !hasCompany(t)
 }
 
 // 서비스 줄 L02: 회사 요약이 없는 종목의 회사 화면(#/company/:ticker)은 되돌려 보내지 않고 「준비중」을 보인다.

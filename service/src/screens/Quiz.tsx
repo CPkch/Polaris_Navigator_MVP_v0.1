@@ -6,7 +6,7 @@ import Button from '../components/Button'
 import Guide, { GuideMode } from '../components/Guide'
 import { TextLink } from '../components/Links'
 import { copy } from '../copy'
-import { data } from '../data'
+import { useCompany } from '../companyContext'
 import { canSubmit, chipAction, insertAt, isSelected, typingFrames, type QuizChip } from '../quizChips'
 
 // S11 한 문장으로 · 입력 전(#/quiz/:ticker) · S12 입력 중(같은 주소, 글자가 있으면). 마스터 9.6 · Figma 2047:1835 · 2047:1912.
@@ -22,15 +22,16 @@ export interface QuizProps {
   onBack: () => void
 }
 
-const quiz = data.v08.quiz
-// 안내 대상 칩(마스터 S11 「안내 대상」: 「반도체」 칩). 칩 이름이 바뀌면 첫 칩으로
-const GUIDE_CHIP = Math.max(0, quiz.chips.findIndex((c) => c.label === '반도체'))
 
 function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 export default function Quiz({ text, onChange, onDone, onSkip, onBack }: QuizProps) {
+  const { v08 } = useCompany()
+  const quiz = v08.quiz
+  // 안내 대상 칩(마스터 S11 「안내 대상」: 「반도체」 칩). 칩 이름이 바뀌면 첫 칩으로
+  const GUIDE_CHIP = Math.max(0, quiz.chips.findIndex((c) => c.label === '반도체'))
   const guideOn = useContext(GuideMode)
   const field = useRef<HTMLTextAreaElement>(null)
   const typing = useRef<number[]>([])

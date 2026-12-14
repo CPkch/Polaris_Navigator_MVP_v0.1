@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { data } from './data'
+import { companyViewOf, type CompanyView } from './data'
+import { DEFAULT_TICKER, hasCompanyData } from './companies'
+import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
-import { canGoBack, historyIndex, isPendingCompany, parentOf, parseHash, pushRoute, replaceRoute, START, toHash, type Route } from './router'
+import { canGoBack, historyIndex, isPendingRoute, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
@@ -31,15 +33,18 @@ import type { SourceTarget } from './screens/types'
 // 곁가지: S8 갈래 줄 → S8a, 출처 줄 → S10. 사진 인식과 대화는 정해진 대본이다(서버 · LLM 없음).
 // 기록: push = 쌓음, replace = 바꿈(S3 → S4, S7 갈래 바꾸기, 「처음으로」), back = 뒤로. 상태 화면은 주소가 같고 세션 값으로 모습만 바뀐다.
 
-const TICKER = data.company.ticker
-const script = data.v08.chatScript
+// 서비스 줄 L05: 회사 자료는 회사마다(src/companies.ts). 주소에 종목이 없을 때의 기본 = 시연 회사.
+const TICKER = DEFAULT_TICKER
+const defaultCompany = companyViewOf(TICKER) as CompanyView
+// 대화 진행(세션)은 아직 시연 회사 대본 하나 기준 — 대화 자료가 있는 회사가 늘면 회사마다(숙제 H19)
+const script = defaultCompany.v08.chatScript
 
 function initialRoute(): Route {
   return parseHash(window.location.hash, TICKER)
 }
 
-// 회사 요약 자료가 있는 종목(지금은 삼성전자 하나). 서비스 줄 L02: 다른 종목의 회사 주소는 「준비중」 화면.
-const hasCompany = (ticker: string) => ticker === TICKER
+// 회사 요약 자료가 있는 종목(src/companies.ts, 지금은 삼성전자 하나). 다른 종목의 회사 주소는 모두 「준비중」 화면(L02 · L05).
+const hasCompany = hasCompanyData
 // 서비스 줄 L04: 직접 입력에서 고를 수 있는 종목 = 종목 목록 파일(빌드 때 넣음, src/stockList.ts)
 const choices = stockChoices
 // 종목 이름(「준비중」 제목): 고를 수 있는 종목 · 시연 포트폴리오에서 찾고, 없으면 코드 그대로
@@ -54,22 +59,25 @@ function checkRows(rows: MineRow[]) {
   )
 }
 
-// 삼성전자 밖의 회사 요약 화면은 없다 → 회사 주소는 「준비중」(L02), 분석 · 대화 · 퀴즈 · 끝 주소는 아직 오버뷰로(L05에서 풂)
+// 주소를 바꿔야 할 때(없는 갈래 · 설명 · 출처 → 그 회사의 기본 화면). 회사 자료가 없는 종목은 바꾸지 않고 「준비중」(L05).
 function redirectOf(route: Route, mineOk: boolean): Route | null {
   // 서비스 줄 L03: 검사를 통과한 입력이 없으면 내 포트폴리오 오버뷰 대신 입력 화면
   if (route.name === 'mine' && !mineOk) return { name: 'input' }
-  if ('ticker' in route && route.ticker !== TICKER && route.name !== 'company') return { name: 'overview' }
-  if (route.name === 'company' && route.seg && !data.segments.some((s) => s.id === route.seg))
+  const ticker = routeTicker(route, TICKER)
+  const c = ticker === null ? null : companyViewOf(ticker)
+  if (!c) return null
+  if (route.name === 'company' && route.seg && !c.data.segments.some((s) => s.id === route.seg))
     return { name: 'company', ticker: route.ticker, seg: null }
-  if (route.name === 'analysis' && route.how && !(route.how in data.v08.how.items))
+  if (route.name === 'analysis' && route.how && !(route.how in c.v08.how.items))
     return { name: 'analysis', ticker: route.ticker, how: null }
-  if (route.name === 'source' && route.kind === 'segment' && !data.segments.some((s) => s.id === route.id))
-    return { name: 'source', kind: 'verdict', id: null, from: null }
+  if (route.name === 'source' && route.kind === 'segment' && !c.data.segments.some((s) => s.id === route.id))
+    return { name: 'source', kind: 'verdict', id: null, from: null, ticker: route.ticker }
   return null
 }
 
-function sourceRoute(t: SourceTarget): Route {
-  return { name: 'source', kind: t.kind, id: t.id ?? null, from: t.from ?? null }
+// 출처 주소: 기본 회사면 예전 주소 그대로(#/source/verdict), 다른 회사면 #/source/:ticker/…
+function sourceRoute(t: SourceTarget, ticker: string): Route {
+  return { name: 'source', kind: t.kind, id: t.id ?? null, from: t.from ?? null, ticker: ticker === TICKER ? null : ticker }
 }
 
 export default function App() {
@@ -86,6 +94,10 @@ export default function App() {
   const redirect = redirectOf(route, mine.ok)
   const view = redirect ?? route
   const key = toHash(view)
+  // 지금 주소의 회사(회사 주소가 아니면 기본 회사)와 그 자료. 자료가 없으면 「준비중」
+  const viewTicker = routeTicker(view, TICKER) ?? TICKER
+  const company = companyViewOf(viewTicker)
+  const pending = isPendingRoute(view, hasCompany, TICKER)
 
   // 세션 값은 바뀔 때마다 sessionStorage에(글자 그대로)
   useEffect(() => write(KEYS.chatStep, step > 0 ? String(step) : null), [step])
@@ -170,10 +182,10 @@ export default function App() {
     setRoute(next)
   }
 
-  // 뒤로 = 앱 안 기록이 있으면 history.back(), 없으면 3장 표의 부모 주소로
+  // 뒤로 = 앱 안 기록이 있으면 history.back(), 없으면 3장 표의 부모 주소로(「준비중」이면 오버뷰로 — 같은 종목의 부모도 「준비중」이라)
   const back = () => {
     if (canGoBack()) window.history.back()
-    else swap(parentOf(view, TICKER))
+    else swap(pending ? { name: 'overview' } : parentOf(view, viewTicker))
   }
 
   const restart = () => {
@@ -187,11 +199,13 @@ export default function App() {
     }
   }
 
-  const toSource = (t: SourceTarget) => go(sourceRoute(t))
-  const analysis: Route = { name: 'analysis', ticker: TICKER, how: null }
-  const quizRoute: Route = { name: 'quiz', ticker: TICKER }
+  const toSource = (t: SourceTarget) => go(sourceRoute(t, viewTicker))
+  const analysis: Route = { name: 'analysis', ticker: viewTicker, how: null }
+  const quizRoute: Route = { name: 'quiz', ticker: viewTicker }
 
   const screen = (() => {
+    // 서비스 줄 L05: 회사 자료가 없는 종목의 회사 주소는 모두 「준비중」(되돌려 보내지 않음)
+    if (pending) return <Pending name={stockName(viewTicker)} onBack={back} />
     switch (view.name) {
       case 'start':
       case 'sheet':
@@ -234,7 +248,6 @@ export default function App() {
           />
         )
       case 'company':
-        if (isPendingCompany(view, hasCompany)) return <Pending name={stockName(view.ticker)} onBack={back} />
         return (
           <Company
             ticker={view.ticker}
@@ -306,5 +319,10 @@ export default function App() {
     }
   })()
 
-  return <GuideMode.Provider value={guide}>{screen}</GuideMode.Provider>
+  // 회사 화면 · 부품은 CompanyContext로 이 회사 자료만 읽는다(L05)
+  return (
+    <GuideMode.Provider value={guide}>
+      <CompanyContext.Provider value={company ?? defaultCompany}>{screen}</CompanyContext.Provider>
+    </GuideMode.Provider>
+  )
 }

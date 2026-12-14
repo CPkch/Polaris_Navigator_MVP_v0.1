@@ -5,7 +5,8 @@ import Button from '../components/Button'
 import Guide from '../components/Guide'
 import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, copyLocal, firstSentence } from '../copy'
-import { data, howEvidence, v08, segmentOf, type Source as SourceData } from '../data'
+import { type CompanyView, type Source as SourceData } from '../data'
+import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
 import type { SourceKind } from '../router'
 
@@ -34,7 +35,8 @@ interface View {
   verified: boolean // false면 문장 바로 옆에 「근거 확인 중」(12/15, 규칙 evidence.ts)
 }
 
-function viewOf(kind: SourceKind, id: string | null, from: string | null): View {
+function viewOf(c: CompanyView, kind: SourceKind, id: string | null, from: string | null): View {
+  const { data, v08, segmentOf, howEvidence } = c
   if (kind === 'verdict') {
     // 「DART에서 원문 보기」(copy_v08 S10.openDart) 대신 — 주소(P1.url)는 KIND라 글자를 맞춤(12/15 사용자 결정, DECISIONS)
     return { sentence: data.verdict.answer, sourceId: data.verdict.sourceId, openLabel: copyLocal.S10.openOriginal, verified: true }
@@ -56,7 +58,9 @@ function viewOf(kind: SourceKind, id: string | null, from: string | null): View 
 }
 
 export default function Source({ kind, id, from, onBack }: SourceProps) {
-  const view = viewOf(kind, id, from)
+  const c = useCompany()
+  const { data, v08 } = c
+  const view = viewOf(c, kind, id, from)
   const source = data.sources[view.sourceId]
   return (
     <Screen

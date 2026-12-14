@@ -7,7 +7,8 @@ import Diorama from '../components/Diorama'
 import { Headline, Subtitle } from '../components/Headline'
 import { SourceLine } from '../components/Links'
 import { copy, fill, firstSentence } from '../copy'
-import { data, segmentOf, segTone, v08 } from '../data'
+import { segTone } from '../data'
+import { useCompany } from '../companyContext'
 import { holdingOf } from '../demo'
 import type { SourceTarget } from './types'
 
@@ -67,6 +68,7 @@ function Handle({ onClose }: { onClose: () => void }) {
 }
 
 export default function Company({ ticker, seg, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
+  const { data, v08, segmentOf } = useCompany()
   const segment = segmentOf(seg)
   const holding = holdingOf(ticker)
 
