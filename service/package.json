@@ -6,14 +6,15 @@
   "scripts": {
     "dev": "vite",
     "check": "node --experimental-strip-types scripts/check-data.mjs",
-    "test": "node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-treemap.mjs scripts/test-flow.mjs scripts/test-evidence.mjs",
-    "prebuild": "node --experimental-strip-types scripts/check-data.mjs && node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-treemap.mjs scripts/test-flow.mjs scripts/test-evidence.mjs",
+    "test": "node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-treemap.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs",
+    "prebuild": "node --experimental-strip-types scripts/check-data.mjs && node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-treemap.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "shots": "node scripts/shots-v6.mjs all",
     "shots:screens": "node scripts/shots-v6.mjs screens",
     "shots:demo": "node scripts/shots-v6.mjs demo",
-    "build:file": "node scripts/build-file.mjs"
+    "build:file": "node scripts/build-file.mjs",
+    "shots:service": "node scripts/shots-service.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-kr": "5.3.1",
