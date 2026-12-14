@@ -6,6 +6,7 @@ import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '.
 import { readFileSync } from 'node:fs'
 import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine } from '../src/mineStore.ts'
 import { clearSession } from '../src/session.ts'
+import { withBootLine } from '../src/boot.ts'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
@@ -361,4 +362,61 @@ test('L06: 「처음으로」 세션 지우기는 기기 저장(polaris-service-
   assert.equal(store.getItem('polaris-v6-input'), null)
   assert.equal(store.getItem('polaris-v6-guide'), 'off')
   assert.deepEqual(loadMine(store).rows, ROWS)
+})
+
+// ── L07: 화면 상태(상태마다 시험 하나) ──
+const oneLine = (s) => typeof s === 'string' && s.trim() !== '' && !s.includes('\n')
+
+test('L07 종목 0개: 유효 종목이 없으면 칸도 작은 종목 줄도 없다 → 화면은 「종목이 없어요」 한 줄', () => {
+  const empty = TREEMAP_CASES.find((c) => c.id === 'empty')
+  for (const W of [248, 318]) {
+    const L = layoutTreemap2(empty.industries, { width: W, height: 220, otherLabel })
+    assert.equal(L.cells.length + L.small.length, 0)
+    assert.equal(L.invalid.length, 3)
+  }
+  assert.equal(layoutTreemap2([], { otherLabel }).cells.length, 0)
+  assert.ok(oneLine(copyService.treemap.empty))
+})
+
+test('L07 입력 오류: 틀린 입력은 이유 한 줄과 그 줄 번호로 막는다(오류 글자는 모두 한 줄)', () => {
+  const r = validateAmounts(entries([{ ticker: '005930', value: '백만' }]), E)
+  assert.deepEqual(r, { ok: false, reason: '삼성전자 평가금액은 숫자로 넣어 주세요', row: 0 })
+  for (const v of Object.values(E)) assert.ok(oneLine(v), v)
+})
+
+test('L07 읽는 중: 앱 글이 오기 전 #root 안에 「읽는 중」 한 줄(React가 그리면 사라짐), 글자는 이스케이프', () => {
+  const html = '<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>'
+  const out = withBootLine(html, copyService.boot.loading)
+  assert.ok(out.includes('<div id="root"><p class="sk-status sk-boot" role="status" data-slot="boot.loading">읽는 중</p></div>'))
+  assert.equal(withBootLine('<div id="root"></div>', '<a&"b>'), '<div id="root"><p class="sk-status sk-boot" role="status" data-slot="boot.loading">&lt;a&amp;&quot;b&gt;</p></div>')
+  assert.equal(withBootLine('<main></main>', 'x'), '<main></main>') // 자리가 없으면 그대로
+  assert.ok(oneLine(copyService.boot.loading))
+})
+
+test('L07 저장 실패: 저장소가 막히면 저장은 false이고 앱은 계속, 화면 상태 글자는 한 줄', () => {
+  const blocked = {
+    getItem() {
+      throw new Error('blocked')
+    },
+    setItem() {
+      throw new Error('blocked')
+    },
+    removeItem() {
+      throw new Error('blocked')
+    },
+  }
+  assert.equal(saveMine(blocked, ROWS), false)
+  assert.deepEqual(loadMine(blocked).rows, [])
+  assert.ok(oneLine(copyService.mine.saveFailed))
+})
+
+test('L07 없는 주소: 모르는 주소는 「없는 주소」(연 주소 그대로), 빈 주소는 시작 화면, 뒤로는 시작', () => {
+  for (const h of ['#/nothing', '#/nothing/at/all', '#/overviews', '#/Mine']) {
+    const r = parseHash(h)
+    assert.equal(r.name, 'notfound', h)
+    assert.equal(toHash(r), h, h)
+    assert.deepEqual(parentOf(r), { name: 'start' })
+  }
+  for (const h of ['', '#', '#/']) assert.equal(parseHash(h).name, 'start', JSON.stringify(h))
+  assert.ok(oneLine(copyService.notFound.title) && oneLine(copyService.notFound.home))
 })

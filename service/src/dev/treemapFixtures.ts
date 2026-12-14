@@ -132,6 +132,11 @@ export const TREEMAP_CASES: TreemapCase[] = [
     ],
   },
   ...colorCases(),
+  {
+    id: 'empty',
+    note: '유효 종목 0개(0 · 음수 · 숫자 아님만) — 「종목이 없어요」 한 줄',
+    industries: [ind('a', '가', [0, -5, Number.NaN])],
+  },
 ]
 
 // 산업 색 확인(L01 고침 B): 산업 n개(2~12), 산업 비중은 큰 순서로 n, n−1, …, 1. 산업마다 종목 1~3개. 산업 색 자료 없음.

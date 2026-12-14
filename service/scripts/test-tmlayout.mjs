@@ -141,7 +141,9 @@ test('사라지는 종목이 없다: 유효 종목은 종목 칸 · 「그 밖�
 
 test('트리맵 넓이는 트리맵에 남은 종목끼리 비례하고, 남은 몫 + 작은 종목 몫 = 1', () => {
   eachLayout((c, W, L) => {
-    assert.ok(Math.abs(L.mapShare + L.smallShare - 1) <= 1e-9, `${c.id} @${W}: ${L.mapShare} + ${L.smallShare}`)
+    // 유효 종목이 없으면(「종목이 없어요」) 둘 다 0
+    const want = validStocks(c).length > 0 ? 1 : 0
+    assert.ok(Math.abs(L.mapShare + L.smallShare - want) <= 1e-9, `${c.id} @${W}: ${L.mapShare} + ${L.smallShare}`)
     for (const x of L.cells) {
       const got = area(x) / (W * H)
       const want = x.share / L.mapShare

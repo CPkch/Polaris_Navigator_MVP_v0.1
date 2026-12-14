@@ -838,5 +838,106 @@
         "paths"
       ]
     }
+  ],
+  "L07": [
+    {
+      "name": "empty",
+      "base": "dev",
+      "path": "?tmdev=1&case=empty",
+      "disclaimer": false,
+      "expectText": "종목이 없어요",
+      "full": false
+    },
+    {
+      "name": "input-error",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "백만"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectText": "삼성전자 평가금액은 숫자로 넣어 주세요",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "loading",
+      "base": "preview",
+      "path": "#/start",
+      "blockJs": true,
+      "disclaimer": false,
+      "expectText": "읽는 중",
+      "full": false
+    },
+    {
+      "name": "save-failed",
+      "base": "preview",
+      "path": "#/input",
+      "blockStorage": true,
+      "steps": [
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "1000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": "이 기기에 저장하지 못했어요",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "notfound",
+      "base": "preview",
+      "path": "#/nothing",
+      "expectHash": "#/nothing",
+      "expectText": [
+        "없는 주소예요",
+        "처음으로"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "notfound-home",
+      "base": "preview",
+      "path": "#/nothing/at/all",
+      "steps": [
+        {
+          "click": "[data-slot=\"notfound.home\"]"
+        }
+      ],
+      "expectHash": "#/start",
+      "full": false
+    }
   ]
 }

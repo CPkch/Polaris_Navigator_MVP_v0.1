@@ -19,6 +19,7 @@ export type Route =
   | { name: 'source'; kind: SourceKind; id: string | null; from: string | null; ticker: string | null } // S10 (?from=how: S8a에서 옴). ticker가 없으면 기본 회사(L05)
   | { name: 'input' } // 서비스 줄 L03: 직접 입력(스케치)
   | { name: 'mine' } // 서비스 줄 L03: 내 포트폴리오 오버뷰(S5 모양)
+  | { name: 'notfound'; path: string } // 서비스 줄 L07: 없는 주소(연 주소 그대로 둠)
 
 export const START: Route = { name: 'start' }
 
@@ -72,7 +73,8 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
       return { name: 'source', kind, id: kind === 'segment' ? (rest[1] ?? null) : null, from: params.get('from'), ticker: hasTicker ? parts[1] : null }
     }
     default:
-      return START
+      // 서비스 줄 L07: 빈 주소(#, #/)만 시작 화면, 모르는 주소는 「없는 주소」(예전에는 말없이 시작 화면)
+      return path === '' ? START : { name: 'notfound', path }
   }
 }
 
@@ -93,6 +95,8 @@ export function toHash(route: Route): string {
     case 'quiz':
     case 'done':
       return `#/${route.name}/${e(route.ticker)}`
+    case 'notfound':
+      return `#/${route.path}`
     case 'source': {
       const pre = route.ticker ? `#/source/${e(route.ticker)}` : '#/source'
       const base = route.kind === 'segment' ? `${pre}/segment/${e(route.id ?? '')}` : `${pre}/${route.kind}`
@@ -134,6 +138,8 @@ export function parentOf(route: Route, ticker = '005930'): Route {
       return START
     case 'mine':
       return { name: 'input' }
+    case 'notfound':
+      return START
   }
 }
 

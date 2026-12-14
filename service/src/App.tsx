@@ -21,6 +21,7 @@ import Quiz from './screens/Quiz'
 import Done from './screens/Done'
 import Pending from './screens/Pending'
 import Input from './screens/Input'
+import NotFound from './screens/NotFound'
 import { demo, holdingOf } from './demo'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
@@ -242,6 +243,8 @@ export default function App() {
             onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
           />
         )
+      case 'notfound':
+        return <NotFound onHome={() => swap(START)} />
       case 'input':
         return (
           <Input

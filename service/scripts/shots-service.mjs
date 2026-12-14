@@ -11,6 +11,7 @@
 //          {clearSession: true}(탭 세션 비우기 — 새 탭처럼)]
 // - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
+// - blockJs: true면 앱 글(.js)을 받지 않는다(「읽는 중」 상태, L07). 그때 생기는 불러오기 오류는 세지 않는다.
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -171,6 +172,7 @@ for (const t of targets) {
       }, t.seed)
     }
     const page = await ctx.newPage()
+    if (t.blockJs) await page.route('**/*.js', (r) => r.abort())
     const errors = []
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     page.on('pageerror', (e) => errors.push(String(e)))
@@ -184,7 +186,7 @@ for (const t of targets) {
     const problems = [...seen.problems]
     if (seen.hscroll) problems.push(`가로 스크롤 ${seen.hscroll}px`)
     if (seen.disclaimers !== wantDisclaimer) problems.push(`고지 ${seen.disclaimers}개(기대 ${wantDisclaimer})`)
-    if (errors.length) problems.push(...errors.map((e) => `오류: ${e.slice(0, 160)}`))
+    if (errors.length && !t.blockJs) problems.push(...errors.map((e) => `오류: ${e.slice(0, 160)}`))
     if (t.expectHash) {
       const hash = new URL(page.url()).hash
       if (hash !== t.expectHash) problems.push(`주소 ${hash}(기대 ${t.expectHash})`)

@@ -238,3 +238,8 @@
   color: var(--sk-text);
   font: var(--t-body-strong);
 }
+
+/* ── 「읽는 중」(L07): 앱 글이 오기 전 index.html #root 안의 한 줄(src/boot.ts) ── */
+.sk-boot {
+  padding: 24px;
+}

@@ -26,6 +26,9 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
+  const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
+  const empty = layout.cells.length === 0 && layout.small.length === 0
+
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
@@ -37,9 +40,19 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
     const ro = new ResizeObserver(sync)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [empty])
 
-  const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
+  // 서비스 줄 L07: 유효 종목이 0개면 빈 카드 대신 상태 한 줄(스케치)
+  if (empty) {
+    return (
+      <div className="tm-block" data-stocks="">
+        <p className="sk-status" role="status" data-slot="treemap.empty">
+          {copyService.treemap.empty}
+        </p>
+      </div>
+    )
+  }
+
   const industryName = new Map(industries.map((i) => [i.id, i.name]))
   const colors = industryColors(industries)
   const stockColors = usesDataColors(industries)
