@@ -7,6 +7,7 @@ export const KEYS = {
   ratios: 'polaris-v6-ratios', // "1" — 재무 비율을 붙였음
   quiz: 'polaris-v6-quiz', // 내가 쓴 문장
   guide: 'polaris-v6-guide', // "off" — 안내 모드 끔(처음으로에도 남김)
+  input: 'polaris-v6-input', // 서비스 줄 L03: 직접 입력 줄(JSON, 종목 · 금액 글자) — 이 기기 탭 안에만, #/start에서 지움
 } as const
 
 const PREFIX = 'polaris-v6-'

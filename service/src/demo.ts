@@ -9,6 +9,6 @@ export { won } from './holdings'
 export const demo = raw as unknown as DemoPortfolio
 
 export const photoOrder = (p: DemoPortfolio = demo): DemoHolding[] => calc.photoOrder(p)
-export const byWeight = (p: DemoPortfolio = demo): DemoHolding[] => calc.byWeight(p)
-export const groupTotals = (p: DemoPortfolio = demo): GroupTotal[] => calc.groupTotals(p)
+export const byWeight = (p: Pick<DemoPortfolio, 'holdings' | 'order'> = demo): DemoHolding[] => calc.byWeight(p)
+export const groupTotals = (p: Pick<DemoPortfolio, 'holdings' | 'order' | 'groups'> = demo): GroupTotal[] => calc.groupTotals(p)
 export const holdingOf = (ticker: string, p: DemoPortfolio = demo): DemoHolding | undefined => calc.holdingOf(ticker, p)

@@ -17,6 +17,8 @@ export type Route =
   | { name: 'quiz'; ticker: string } // S11 · S12
   | { name: 'done'; ticker: string } // S13
   | { name: 'source'; kind: SourceKind; id: string | null; from: string | null } // S10 (?from=how: S8a에서 옴)
+  | { name: 'input' } // 서비스 줄 L03: 직접 입력(스케치)
+  | { name: 'mine' } // 서비스 줄 L03: 내 포트폴리오 오버뷰(S5 모양)
 
 export const START: Route = { name: 'start' }
 
@@ -45,6 +47,10 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
       return { name: 'holdings' }
     case 'overview':
       return { name: 'overview' }
+    case 'input':
+      return { name: 'input' }
+    case 'mine':
+      return { name: 'mine' }
     case 'company':
       return { name: 'company', ticker, seg: parts[2] === 'seg' && parts[3] ? parts[3] : null }
     case 'analysis':
@@ -117,6 +123,10 @@ export function parentOf(route: Route, ticker = '005930'): Route {
       return { name: 'analysis', ticker, how: null }
     case 'done':
       return START
+    case 'input':
+      return START
+    case 'mine':
+      return { name: 'input' }
   }
 }
 
