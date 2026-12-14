@@ -10,10 +10,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 권한은 필요한 job에만(12/14 STEP 4). 기본은 읽기만 — PR에서 도는 build job은 Pages에 쓰거나 OIDC 토큰을 받을 수 없다.
+# pages: write · id-token: write는 PR에서 돌지 않는 deploy job에만 준다.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-${{ github.event_name }}-${{ github.ref }}
@@ -26,6 +26,9 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 저장소를 읽기만 한다. upload-pages-artifact는 실행 토큰을 쓰므로 pages 권한이 필요 없다
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -105,6 +108,10 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    # Pages에 올리는 데 필요한 두 권한만(deploy-pages: pages 쓰기 + OIDC 토큰). 이 job은 PR에서 돌지 않는다
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
