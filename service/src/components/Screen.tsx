@@ -1,0 +1,34 @@
+import type { ReactNode } from 'react'
+import StatusBar from './StatusBar'
+import Disclaimer from './Disclaimer'
+
+// 화면 뼈대(마스터 4장): 상태 표시줄 → 위쪽(뒤로 · 큰 제목, 안쪽 20/24/28/24) → 시트(#fafaf8, 위 모서리 28) → 시트 안 내용 → 맨 아래 고지.
+// 390 기준, 넓은 창에서는 가운데 390 열만 쓴다. hero가 있으면(S6 · S7) 그림이 맨 위를 차지하고 상태 표시줄이 그림 위에 겹친다.
+// 고지는 시트 맨 끝에 한 번 붙는다(margin-top: auto로 바닥에 닿음). noDisclaimer는 S2처럼 다른 화면 위에 겹칠 때만.
+export default function Screen({
+  top,
+  hero,
+  children,
+  className,
+  sheetClassName,
+  topClassName,
+}: {
+  top?: ReactNode
+  hero?: ReactNode
+  children: ReactNode
+  className?: string
+  sheetClassName?: string
+  topClassName?: string
+}) {
+  return (
+    <div className={className ? `screen ${className}` : 'screen'}>
+      <StatusBar over={hero !== undefined} />
+      {hero}
+      {top !== undefined && <header className={topClassName ? `top ${topClassName}` : 'top'}>{top}</header>}
+      <main className={sheetClassName ? `sheet ${sheetClassName}` : 'sheet'}>
+        {children}
+        <Disclaimer />
+      </main>
+    </div>
+  )
+}
