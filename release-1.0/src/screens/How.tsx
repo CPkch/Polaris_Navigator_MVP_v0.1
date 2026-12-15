@@ -2,8 +2,9 @@ import { useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
 import Button from '../components/Button'
+import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, firstSentence } from '../copy'
-import { data, v08, segTone, type Segment } from '../data'
+import { data, howEvidence, v08, segTone, type Segment } from '../data'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
@@ -82,6 +83,7 @@ function HowCard({
   onSource: () => void
 }) {
   const item = v08.how.items[segment.id]
+  const evidence = howEvidence(segment.id)
   const bodyId = `how-body-${segment.id}`
   return (
     <li className={open ? 'how__card how__card--open' : 'how__card'} style={segTone(segment.id)}>
@@ -109,7 +111,16 @@ function HowCard({
             ))}
           </ul>
         )}
-        <p className="how__detail">{item.detail ?? firstSentence(segment.text)}</p>
+        {/* 설명의 숫자가 출처 원문에 없으면 바로 옆에 「근거 확인 중」(12/15, 규칙 evidence.ts) */}
+        <p className="how__detail">
+          {item.detail ?? firstSentence(segment.text)}
+          {!evidence.verified && (
+            <>
+              {' '}
+              <EvidenceBadge />
+            </>
+          )}
+        </p>
         <button
           type="button"
           className="how__more"
