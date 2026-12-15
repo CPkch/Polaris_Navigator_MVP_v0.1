@@ -3,9 +3,11 @@
 // - 회사 데이터: 매출 비중 합 100, 문장마다 sources에 있는 출처 id, 원문 형광은 원문 안에, 그림 파일이 있음
 // - 시연 포트폴리오: 평가금액 합 = 총액, 비중 = 평가금액 ÷ 총액 × 100(정수), 종목 · 산업 · 그림 · 사진 행
 // - 화면 글자 · 시연 포트폴리오가 마스터 첨부(docs/master-0.8v/data)와 한 글자도 다르지 않음
+// - 근거 미확인 회사 문장(src/evidence.ts)은 주의로 알리고, 화면 「근거 확인 중」 표시 글자가 비어 있으면 실패(12/15)
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { badgeProblems, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (name) => JSON.parse(readFileSync(join(root, 'src/data', name), 'utf8'))
@@ -13,6 +15,7 @@ const samsung = read('samsung.json')
 const portfolio = read('portfolio.json')
 const demo = read('demo_portfolio.json')
 const copy = read('copy_v08.json')
+const copyLocal = read('copy_local.json') // 마스터 이후 사용자 결정으로 바꾼 화면 글자(12/14~). 대조 대상은 아니고 금지어만 본다
 
 const problems = []
 const notes = []
@@ -40,6 +43,7 @@ walk(samsung, 'samsung', ['samsung.disclaimer', 'samsung.forbiddenWords', 'samsu
 walk(portfolio, 'portfolio', [])
 walk(demo, 'demo', [])
 walk(copy, 'copy', ['copy.common.disclaimer'])
+walk(copyLocal, 'copyLocal', [])
 if (copy.common.disclaimer !== samsung.disclaimer) problems.push('고지 문구가 copy_v08 · samsung.json에서 서로 다름')
 
 // ── 회사 데이터 ──
@@ -81,14 +85,22 @@ for (const s of samsung.segments) {
   if (!samsung.v08.segmentCodes[s.id]) problems.push(`갈래 코드 없음 — ${s.id}`)
 }
 
-// 마스터 12장 10 · 11: 출처가 약한 목업 문구(실패 아님)
-const f1 = samsung.sources.F1.text
-for (const [id, item] of Object.entries(samsung.v08.how.items)) {
-  for (const m of (item.detail ?? '').match(/\d+(\.\d+)?조/g) ?? []) {
-    if (!f1.includes(m)) notes.push(`S8a ${id} 설명의 「${m}」이 F1 원문에 없음 — 사람이 IR 근거를 F1에 더할 때까지 주의(12장 10번)`)
+// 마스터 12장 10 · 11: 출처가 약한 목업 문구(실패 아님). 12/15부터 화면은 그 자리에 「근거 확인 중」 표시를 단다.
+// 판정 규칙은 src/evidence.ts 한 곳(화면 · 시험과 같은 함수): S8a 「n조」는 출처 원문과 값으로 비교(188조 = 188.0조), 비즈니스 모델은 출처 id.
+// 출처가 붙으면 주의와 표시가 함께 사라진다. 표시 글자(copy_local evidence)가 비어 있으면 실패.
+problems.push(...badgeProblems(copyLocal.evidence))
+const bmSourceId = samsung.evidence?.businessModel?.sourceId ?? null // 비즈니스 모델 출처 자리(v08 밖). 적었는데 sources에 없으면 실패(오타가 표시를 조용히 남기지 않게)
+if (bmSourceId !== null && !samsung.sources[bmSourceId]) problems.push(`출처 없음 — evidence.businessModel.sourceId: "${bmSourceId}"`)
+const badgeLabel = copyLocal.evidence?.badge ?? ''
+for (const spot of unverifiedSpots(samsung)) {
+  if (spot.where === 'how') {
+    for (const m of spot.missing) {
+      notes.push(`S8a ${spot.id} 설명의 「${m}」이 ${spot.sourceId} 원문에 없음 — 사람이 IR 근거를 ${spot.sourceId}에 더할 때까지 주의(12장 10번) · 화면에 '${badgeLabel}' 표시`)
+    }
+  } else {
+    notes.push(`S8 비즈니스 모델 문구(공급·판매 · 기업 · 전 세계 소비자)는 출처 없는 목업 표기(12장 11번) · 화면에 '${badgeLabel}' 표시`)
   }
 }
-notes.push('S8 비즈니스 모델 문구(공급·판매 · 기업 · 전 세계 소비자)는 출처 없는 목업 표기(12장 11번)')
 
 // ── 포트폴리오(KRICS) ──
 const industryNames = new Set(portfolio.industries.map((i) => i.name))

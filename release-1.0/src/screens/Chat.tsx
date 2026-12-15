@@ -83,7 +83,9 @@ export default function Chat({ step, offer, onPress, onYes, onNo, onSource, onQu
         )}
       </Thread>
       <Guide active={target === 'quiz'}>
-        <Button onClick={onQuiz}>{copy.S9.quiz}</Button>
+        <Button className="btn--compact" onClick={onQuiz}>
+          {copy.S9.quiz}
+        </Button>
       </Guide>
       {/* Figma 2047:1657: 라벨 아래끝이 대화 입력 위끝과 12.8px 겹침 */}
       <Guide active={target === 'input'} overlap={13}>

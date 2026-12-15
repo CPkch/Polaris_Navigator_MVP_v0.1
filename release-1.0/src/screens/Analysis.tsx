@@ -1,18 +1,20 @@
 import { Fragment } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
-import { Headline } from '../components/Headline'
 import Button from '../components/Button'
 import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
-import { copy, fill } from '../copy'
-import { data, v08, segTone } from '../data'
+import EvidenceBadge from '../components/EvidenceBadge'
+import { copy, copyLocal } from '../copy'
+import { bmCardEvidence, data, v08, segTone } from '../data'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
 
 // S8 기업 분석(#/analysis/:ticker) · S9c 재무 비율 추가됨(같은 주소, ratios). Figma 0.8v 2103:934 · 2111:895, 마스터 22 · 26쪽.
-// 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음) + 큰 제목.
-// 시트: 한 줄 카드 → (S9c: 재무 비율) → 어디서 돈을 벌까(막대 + 갈래 4줄) → 비즈니스 모델 → QUIZ → 대화 입력.
+// 위쪽: 뒤로 + 검색 알약(모양만, 누르지 않음). 큰 제목 「{name}을 짧게 정리했어요」는 12/14 사용자 요청으로 뺐다(DECISIONS 12/14).
+// 한 줄 카드의 질문 줄 · 출처 버튼 글자는 copy_local.json(사용자 결정 글자)에서 읽는다.
+// 시트: 한 줄 카드 → (S9c: 재무 비율) → 비즈니스 모델 → 어디서 돈을 벌까(막대 + 갈래 4줄) → QUIZ → 대화 입력.
+//   (Figma · 마스터는 「어디서 돈을 벌까」가 비즈니스 모델 위. 12/14 사용자 요청으로 바꿈)
 // 안내 대상: S8 = 대화 입력, S9c = QUIZ. Figma에서 라벨 가운데가 대상 위끝보다 4.2px 위(= 아래끝 12.8px 겹침), 가로는 0.8px 오른쪽.
 const GUIDE_OVERLAP = 12.8
 const GUIDE_DX = 0.8
@@ -33,35 +35,37 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
     <Screen
       className="analysis"
       top={
-        <>
-          <div className="analysis__nav">
-            <NavBack onBack={onBack} />
-            {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
-            <div className="analysis__search" aria-disabled="true">
-              <Icon name="search" size={18} />
-              <span className="analysis__search-text">{name}</span>
-            </div>
+        <div className="analysis__nav">
+          <NavBack onBack={onBack} />
+          {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
+          <div className="analysis__search" aria-disabled="true">
+            <Icon name="search" size={18} />
+            <span className="analysis__search-text">{name}</span>
           </div>
-          <Headline text={fill(copy.S8.title, { name })} />
-        </>
+        </div>
       }
     >
       <section className="analysis__verdict">
-        <p className="analysis__verdict-q">{data.verdict.question}</p>
+        <p className="analysis__verdict-q">{copyLocal.S8.verdictQuestion}</p>
         <p className="analysis__verdict-a">{data.verdict.answer}</p>
+        {/* 출처(verdict)로 가는 버튼: 먹색 카드 위 흰 알약 + 꺾쇠(누르는 것처럼 보이게, 12/14 사용자 요청) */}
         <button type="button" className="analysis__verdict-foot" onClick={() => onSource({ kind: 'verdict' })}>
-          {copy.S8.verdictFoot}
+          {copyLocal.S8.sourceAsk}
+          <Icon name="chevron-right" size={16} stroke={2.5} />
         </button>
       </section>
 
       {ratios && <Ratios />}
 
-      <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
-
+      {/* 12/14 사용자 요청: 비즈니스 모델 바로 아래에 매출 비중 — 고리로 돌아온 돈(매출)이 어느 갈래에서 오는지 이어 읽게(Figma는 반대 순서, DECISIONS 12/14) */}
       <BusinessModel />
 
+      <Segments onHow={onHow} onSources={() => onSource({ kind: 'segments' })} />
+
       <Guide active={ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
-        <Button onClick={onQuiz}>{copy.S8.quiz}</Button>
+        <Button className="btn--compact" onClick={onQuiz}>
+          {copy.S8.quiz}
+        </Button>
       </Guide>
       <Guide active={!ratios} overlap={GUIDE_OVERLAP} dx={GUIDE_DX}>
         <ChatButton className="analysis__chat" onClick={onChat} />
@@ -70,7 +74,8 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
   )
 }
 
-// S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
+// 섹션 오른쪽 링크는 12/14 사용자 요청으로 「출처」(S8.sourceShort) 대신 「출처 보기」(S8a.sourceMore, 같은 copy 파일의 글자)를 쓴다(DECISIONS 12/14).
+// S9c 재무 비율(마스터 26쪽): 「재무 비율」 + 「출처 보기」(F2 새 탭) · 카드 3칸(라벨 · 값 · 단위) + 아래 출처 줄
 function Ratios() {
   const market = v08.market
   const source = data.sources[market.sourceId]
@@ -79,7 +84,7 @@ function Ratios() {
       <div className="section-head">
         <h2 className="analysis__section-title">{copy.S8.ratiosTitle}</h2>
         <a className="analysis__section-link" href={source.url} target="_blank" rel="noopener noreferrer">
-          {copy.S8.sourceShort}
+          {copy.S8a.sourceMore}
         </a>
       </div>
       <div className="analysis__ratios">
@@ -107,7 +112,7 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
       <div className="section-head">
         <h2 className="analysis__section-title">{copy.S8.segmentsTitle}</h2>
         <button type="button" className="analysis__section-link" onClick={onSources}>
-          {copy.S8.sourceShort}
+          {copy.S8a.sourceMore}
         </button>
       </div>
       <div className="analysis__segs">
@@ -136,21 +141,33 @@ function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources
   )
 }
 
-// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 라벨 · 상자 3개(갈래색 15% 원 + 아이콘, 제목, 부제) 사이 → · 귀환 줄
+// 비즈니스 모델(출처 없는 목업 표기, 마스터 12장 11번): 이름표 · 상자 3개(번호, 아이콘, 제목, 부제) 사이 → · 귀환 고리.
+// 12/14 사용자 요청: 스티커 모양(먹색 테두리 · 딱딱한 그림자) → 「직관적으로, 되돌리기 쉽게」(Q3).
+// 물건은 위 줄에서 오른쪽으로(→), 돈은 아래 점선 고리로 고객에서 삼성전자로 돌아온다(귀환 줄 글자는 고리 위).
+// 상자 색은 갈래색을 쓰지 않는다 — tint 짝(삼성전자=DX 등)이 갈래 뜻과 맞지 않아서(원칙 5). 글자 · 데이터는 그대로(DECISIONS 12/14).
+// 12/15: 출처가 없어 이름표 옆에 「근거 확인 중」(규칙 evidence.ts — samsung.json evidence.businessModel.sourceId에
+// 원문이 채워진 출처를 적으면 저절로 사라짐. 카드 글자는 v08(마스터 대조)이라 출처 자리는 v08 밖).
 function BusinessModel() {
   const bm = v08.businessModel
+  const evidence = bmCardEvidence()
   return (
     <section className="analysis__bm">
-      <h2 className="analysis__bm-caption">{bm.caption}</h2>
+      <div className="analysis__bm-head">
+        <h2 className="analysis__bm-caption">{bm.caption}</h2>
+        {!evidence.verified && <EvidenceBadge />}
+      </div>
       <div className="analysis__bm-flow">
         {bm.nodes.map((node, i) => (
           <Fragment key={node.title}>
             {i > 0 && (
               <span className="analysis__bm-arrow" aria-hidden="true">
-                <Icon name="arrow-right" size={20} />
+                <Icon name="arrow-right" size={18} stroke={2.5} />
               </span>
             )}
-            <div className="analysis__bm-node" style={segTone(node.tint)}>
+            <div className="analysis__bm-node">
+              <span className="analysis__bm-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className="analysis__bm-icon" aria-hidden="true">
                 <Icon name={node.icon} size={18} />
               </span>
@@ -162,7 +179,10 @@ function BusinessModel() {
           </Fragment>
         ))}
       </div>
-      <p className="analysis__bm-return">{bm.returnLine}</p>
+      {/* 귀환 고리: 셋째 상자 아래에서 첫째 상자 아래로 돌아오는 점선(그림), 가운데에 귀환 줄 글자 */}
+      <div className="analysis__bm-loop">
+        <p className="analysis__bm-return">{bm.returnLine}</p>
+      </div>
     </section>
   )
 }
