@@ -53,12 +53,12 @@ export default function InfoSources({ companies, stockList, onBack }: InfoSource
         <p className="sk-status">
           {fill(t.asOf, { date: stockList.asOf })} · {fill(t.count, { n: stockList.count })} · {fill(t.industryCount, { n: stockList.industries })}
         </p>
+        {/* 출처 문구(임시 표본이면 그 문구에 「출처 확정 전」이 있음). 파일 머리의 관리용 메모(note — 파일 경로 등)는 화면에 내지 않는다(P13b) */}
         {stockList.sources.map((s) => (
           <p key={s} className="sk-status">
             {s}
           </p>
         ))}
-        {stockList.provisional > 0 && <p className="sk-status">{stockList.note}</p>}
       </section>
     </Screen>
   )
