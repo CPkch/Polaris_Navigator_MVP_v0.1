@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { aggregate, squarify, validate } from '../src/portfolio.ts'
+import { parseAmount, prettyAmount, aggregate, squarify, validate } from '../src/portfolio.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const portfolio = JSON.parse(readFileSync(join(root, 'src/data/portfolio.json'), 'utf8'))
@@ -103,4 +103,17 @@ test('트리맵 칸 넓이가 비중에 비례하고 틀 안에 들어간다', (
     assert.ok(Math.abs((c.w * c.h) / (W * H) - c.value / 100) < 1e-9, `${c.id} 넓이`)
     assert.ok(c.x >= -1e-9 && c.y >= -1e-9 && c.x + c.w <= W + 1e-6 && c.y + c.h <= H + 1e-6, `${c.id} 위치`)
   }
+})
+
+
+test('P21 금액 쉼표 보이기: 값이 그대로인 정수만 쉼표, 소수 · 음수 · 너무 큼 · 숫자 아님 · 빈칸은 친 그대로, 읽은 값은 같다', () => {
+  assert.equal(prettyAmount('2800000'), '2,800,000')
+  assert.equal(prettyAmount('2,800,000'), '2,800,000')
+  assert.equal(prettyAmount(' 2800000원 '), '2,800,000')
+  assert.equal(prettyAmount('1000'), '1,000')
+  assert.equal(prettyAmount('999'), '999')
+  assert.equal(prettyAmount('0'), '0')
+  for (const keep of ['1234.5', '-1000', '1e5', '백만', '', '   ', '1' + '0'.repeat(15)]) assert.equal(prettyAmount(keep), keep, JSON.stringify(keep))
+  assert.equal(prettyAmount('12,34'), '1,234', '읽기(parseAmount)가 쉼표를 모두 지워 1234로 읽으므로 그렇게 보여 준다')
+  assert.equal(parseAmount(prettyAmount('2800000')), parseAmount('2800000'))
 })

@@ -465,3 +465,25 @@
 .sk-results__none {
   padding: 12px 0 0;
 }
+
+/* ── 서비스 줄 P20: 「준비중」 화면의 사실 줄(이름표 · 값) ── */
+.sk-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+.sk-facts > dt {
+  font: var(--t-caption);
+  color: var(--sk-text-2);
+}
+.sk-facts > dd {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--sk-text);
+}
+
+/* P19b: 찾기 입력은 고르기 상자가 있던 자리(첫 칸, 옆에 지우기). 금액 칸만 한 줄을 다 쓴다 */
+.sk-row > .sk-label + .sk-search {
+  grid-column: 1 / 2;
+}

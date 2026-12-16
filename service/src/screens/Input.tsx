@@ -1,4 +1,4 @@
-import { AMOUNT_MAX_CHARS } from '../portfolio'
+import { AMOUNT_MAX_CHARS, prettyAmount } from '../portfolio'
 import { useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
@@ -110,7 +110,7 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
               ) : (
                 <input
                   id={`in-stock-${i}`}
-                  className="sk-input"
+                  className="sk-input sk-search"
                   type="search"
                   autoComplete="off"
                   autoCorrect="off"
@@ -164,6 +164,11 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
                 value={r.value}
                 aria-invalid={bad && r.ticker !== '' ? true : undefined}
                 onChange={(e) => set(i, { value: e.target.value })}
+                // 서비스 줄 P21: 칸에서 나가면 천 단위 쉼표(값이 그대로일 때만 — portfolio.prettyAmount)
+                onBlur={(e) => {
+                  const pretty = prettyAmount(e.target.value)
+                  if (pretty !== e.target.value) set(i, { value: pretty })
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') submit()
                 }}

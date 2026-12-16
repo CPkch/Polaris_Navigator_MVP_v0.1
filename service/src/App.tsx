@@ -294,7 +294,16 @@ export default function App() {
 
   const screen = (() => {
     // 서비스 줄 L05: 회사 자료가 없는 종목의 회사 주소는 모두 「준비중」(되돌려 보내지 않음)
-    if (pending) return <Pending name={nameOf({ ticker: viewTicker })} onBack={back} />
+    if (pending)
+      return (
+        <Pending
+          name={nameOf({ ticker: viewTicker })}
+          code={viewTicker}
+          industry={choices.find((c) => c.ticker === viewTicker)?.industryName}
+          weight={companyWeight(viewTicker, from, demo.holdings, mineShown) ?? undefined}
+          onBack={back}
+        />
+      )
     switch (view.name) {
       case 'start':
       case 'sheet':
