@@ -27,7 +27,7 @@ import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
 import { companyWeight, parseFrom } from '../src/companyWeight.ts'
-import { checkBundle, KEY_PREFIXES, NETWORK_APIS, sourceUrlsOf } from './check-bundle.mjs'
+import { checkBundle, KEY_PREFIXES, NETWORK_APIS, NOT_KEYS, sourceUrlsOf } from './check-bundle.mjs'
 import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
 import { APP_PACKAGES, collectLicenses, licenseUrls } from './collect-licenses.mjs'
 import { companySources, linkable, NO_LINK_HOSTS, stockListInfo } from '../src/sourcesInfo.ts'
@@ -835,6 +835,9 @@ test('P09 번들 검사: 네트워크 API · 허용 목록 밖 주소 · 바깥 
   assert.match(bad({ js: [{ name: 'b.js', text: 'const p="?tmdev=1"' }] }).join(), /개발 전용 글자 tmdev/)
   assert.match(bad({ js: [{ name: 'b.js', text: 'localStorage.setItem("polaris-tracking-id","1")' }] }).join(), /허용 접두어/)
   assert.deepEqual(KEY_PREFIXES, ['polaris-service-', 'polaris-v6-'])
+  // 저장소 키가 아닌 「polaris-」 글자는 적어 둔 것만 통과(P23b — 포트폴리오 파일의 format 표시)
+  assert.deepEqual(bad({ js: [{ name: 'b.js', text: 'const f="polaris-portfolio"' }] }), [])
+  assert.deepEqual(NOT_KEYS, ['polaris-portfolio'])
 })
 
 test('P10 숨은 제목: 큰 제목이 없던 화면(S3 · S5 · #/mine · S8)의 제목 글자 — 한 줄, 분석은 회사 이름을 채움', () => {

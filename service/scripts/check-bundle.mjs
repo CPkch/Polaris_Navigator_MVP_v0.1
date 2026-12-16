@@ -41,6 +41,8 @@ export const ALWAYS_ALLOWED = [
 
 export const DEV_ONLY = ['tmdev', 'DevTreemap', 'treemapFixtures', 'stocks_alt', '가짜 자료'] // 「가짜 자료」 = 시험용 두 번째 회사(P14)
 export const KEY_PREFIXES = ['polaris-service-', 'polaris-v6-']
+// 「polaris-」로 시작하지만 저장소 키가 아닌 글자(여기에 적은 것만 — 새 것이 생기면 왜 키가 아닌지 함께 적는다)
+export const NOT_KEYS = ['polaris-portfolio'] // 포트폴리오 파일의 format 표시 · 파일 이름 앞글자(P23, mine.ts PORTFOLIO_FILE_FORMAT)
 
 const URL_RE = /https?:\/\/[^\s"'`<>()\\]+/g
 const trimUrl = (u) => u.replace(/[.,;:]+$/, '')
@@ -58,7 +60,7 @@ export function checkBundle(files, sourceUrls) {
     for (const d of DEV_ONLY) if (f.text.includes(d)) problems.push(`${f.name}: 개발 전용 글자 ${d}`)
     for (const m of f.text.matchAll(/["'`](polaris-[a-z0-9-]+)["'`]/g)) keys.add(m[1])
   }
-  for (const k of keys) if (!KEY_PREFIXES.some((p) => k.startsWith(p))) problems.push(`저장소 키 ${k}: 허용 접두어(${KEY_PREFIXES.join(' · ')}) 밖`)
+  for (const k of keys) if (!NOT_KEYS.includes(k) && !KEY_PREFIXES.some((p) => k.startsWith(p))) problems.push(`저장소 키 ${k}: 허용 접두어(${KEY_PREFIXES.join(' · ')}) 밖`)
   for (const f of files.css) {
     if (/url\(\s*["']?\s*https?:/i.test(f.text)) problems.push(`${f.name}: 바깥 url(`)
     if (/@import/i.test(f.text)) problems.push(`${f.name}: @import`)
