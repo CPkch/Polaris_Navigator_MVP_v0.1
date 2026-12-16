@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { companyViewOf, type CompanyView } from './data'
 import { DEFAULT_TICKER, hasCompanyData } from './companies'
 import { CompanyContext } from './companyContext'
-import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
+import { answerNo, answerYes, offerState, press } from './chatScript'
+import { readCompanyState, stateKeys, writeCompanyState, type CompanyState } from './companyState'
 import { canGoBack, entryFrom, historyIndex, isAppEntry, isPendingRoute, openFirst, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
@@ -50,8 +51,8 @@ import type { SourceTarget } from './screens/types'
 // 서비스 줄 L05: 회사 자료는 회사마다(src/companies.ts). 주소에 종목이 없을 때의 기본 = 시연 회사.
 const TICKER = DEFAULT_TICKER
 const defaultCompany = companyViewOf(TICKER) as CompanyView
-// 대화 진행(세션)은 아직 시연 회사 대본 하나 기준 — 대화 자료가 있는 회사가 늘면 회사마다(숙제 H19)
-const script = defaultCompany.v08.chatScript
+// 서비스 줄 P14c(제안 C06 · 숙제 H19): 대화 · 재무 비율 · 한 문장 진행은 회사마다(companyState.ts), 대본도 그 회사 것
+const scriptOf = (ticker: string) => (companyViewOf(ticker) ?? defaultCompany).v08.chatScript
 
 function initialRoute(): Route {
   return parseHash(window.location.hash, TICKER)
@@ -103,10 +104,8 @@ function sourceRoute(t: SourceTarget, ticker: string): Route {
 export default function App() {
   const [route, setRoute] = useState<Route>(initialRoute)
   const [guide] = useState(() => initGuide(window.location.search, window.location.hash))
-  const [step, setStep] = useState(() => parseStep(read(KEYS.chatStep), script))
-  const [offerRaw, setOfferRaw] = useState<OfferState>(() => parseOffer(read(KEYS.offer)))
-  const [ratios, setRatios] = useState(() => read(KEYS.ratios) === '1')
-  const [quiz, setQuiz] = useState(() => read(KEYS.quiz) ?? '')
+  // 회사마다의 진행 상태(P14c): 아직 안 읽은 회사는 세션에서 읽고, 바꾸면 세션에도 쓴다(아래 cs · setCs)
+  const [states, setStates] = useState<Record<string, CompanyState>>({})
   // 입력 줄: 이 탭의 고쳐 쓰는 중인 줄(세션) → 없으면 이 기기에 저장한 내 포트폴리오(L06)
   const [rows, setRows] = useState<MineRow[]>(() => decodeRows(read(KEYS.input)))
   const [saved, setSaved] = useState<MineRow[]>(() => loadMine(safeLocalStorage()).rows)
@@ -129,7 +128,6 @@ export default function App() {
   // P07d: 탭 하나의 세션 값이 아니라 지금 기록 항목의 값(router.entryFrom) — 뒤로 · 앞으로 · 새로 고침에도 그 화면이 처음 열린 길을 따른다
   const [from, setFrom] = useState<CompanyFrom | null>(() => entryFrom())
 
-  const offer = offerState(script, step, offerRaw)
   const redirect = redirectOf(route, mine.ok)
   const view = redirect ?? route
   const key = toHash(view)
@@ -137,21 +135,24 @@ export default function App() {
   const viewTicker = routeTicker(view, TICKER) ?? TICKER
   const company = companyViewOf(viewTicker)
   const pending = isPendingRoute(view, hasCompany, TICKER)
+  // 이 회사의 대본과 진행 상태(P14c). 세션 키는 기본 회사만 예전 이름(18장 seed), 다른 회사는 -<종목>
+  const script = scriptOf(viewTicker)
+  const stateKey = stateKeys(KEYS, viewTicker, TICKER)
+  const cs = states[viewTicker] ?? readCompanyState(read, stateKey, script)
+  const setCs = (patch: Partial<CompanyState>) => {
+    const next = { ...cs, ...patch }
+    setStates((s) => ({ ...s, [viewTicker]: next }))
+    writeCompanyState(write, stateKey, next)
+  }
+  const offer = offerState(script, cs.step, cs.offerRaw)
 
   // 세션 값은 바뀔 때마다 sessionStorage에(글자 그대로)
-  useEffect(() => write(KEYS.chatStep, step > 0 ? String(step) : null), [step])
-  useEffect(() => write(KEYS.offer, offerRaw), [offerRaw])
-  useEffect(() => write(KEYS.ratios, ratios ? '1' : null), [ratios])
-  useEffect(() => write(KEYS.quiz, quiz !== '' ? quiz : null), [quiz])
   useEffect(() => write(KEYS.input, rows.some((r) => r.ticker !== '' || r.value.trim() !== '') ? encodeRows(rows) : null), [rows])
 
   // S1(#/start)을 열면 guide를 뺀 세션을 지운다(시연 되돌리기, 마스터 2장)
   const resetSession = () => {
     clearSession()
-    setStep(0)
-    setOfferRaw(null)
-    setRatios(false)
-    setQuiz('')
+    setStates({})
     setRows([])
   }
   useLayoutEffect(() => {
@@ -283,10 +284,7 @@ export default function App() {
     const r = wipeAll(local, session)
     setSaved([])
     setRows([])
-    setStep(0)
-    setOfferRaw(null)
-    setRatios(false)
-    setQuiz('')
+    setStates({})
     return r.ok
   }
 
@@ -392,7 +390,7 @@ export default function App() {
         return (
           <Analysis
             ticker={view.ticker}
-            ratios={ratios}
+            ratios={cs.ratios}
             onBack={back}
             onHow={(id) => go({ name: 'analysis', ticker: view.ticker, how: id })}
             onSource={toSource}
@@ -404,22 +402,20 @@ export default function App() {
         return (
           <Chat
             ticker={view.ticker}
-            step={step}
+            step={cs.step}
             offer={offer}
             onPress={() => {
-              const r = press(script, step, offer)
+              const r = press(script, cs.step, offer)
               if (!r.sent) return false
-              setStep(r.step)
-              if (r.offer !== offer) setOfferRaw(r.offer)
+              setCs(r.offer !== offer ? { step: r.step, offerRaw: r.offer } : { step: r.step })
               return true
             }}
             onYes={() => {
               const r = answerYes()
-              setRatios(r.ratios === '1')
-              setOfferRaw(r.offer)
+              setCs({ ratios: r.ratios === '1', offerRaw: r.offer })
               go(analysis)
             }}
-            onNo={() => setOfferRaw(answerNo().offer)}
+            onNo={() => setCs({ offerRaw: answerNo().offer })}
             onSource={toSource}
             onQuiz={() => go(quizRoute)}
             onBack={back}
@@ -431,15 +427,15 @@ export default function App() {
         return (
           <Quiz
             ticker={view.ticker}
-            text={quiz}
-            onChange={setQuiz}
+            text={cs.quiz}
+            onChange={(v) => setCs({ quiz: v })}
             onDone={() => go({ name: 'done', ticker: view.ticker })}
             onSkip={() => go({ name: 'done', ticker: view.ticker })}
             onBack={back}
           />
         )
       case 'done':
-        return <Done ticker={view.ticker} sentence={quiz} onSource={toSource} onRestart={restart} onBack={back} />
+        return <Done ticker={view.ticker} sentence={cs.quiz} onSource={toSource} onRestart={restart} onBack={back} />
     }
   })()
 
