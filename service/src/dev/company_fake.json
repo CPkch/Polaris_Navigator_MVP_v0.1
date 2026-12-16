@@ -2,22 +2,69 @@
   "_note": "가짜 자료 — 시험용 두 번째 회사(서비스 줄 P14, 제안 C20). 모든 글자 · 숫자는 지어낸 것이고 실제 회사가 아니다. 개발 빌드(COMPANY_EXTRA=1)에만 들어가며 번들 검사가 출시 빌드에 없는지 본다. 모양은 samsung.json(Data)과 같되 그림(diorama)이 없고 갈래 수 · 대본 길이가 다르다.",
   "v08": {
     "basisShort": "가짜 표본 문서 기준",
-    "segmentCodes": { "ga": "가", "na": "나", "da": "다" },
-    "sourcePaths": { "X1": "가짜 표본 문서 › 가짜 절", "X2": "가짜 표본 숫자 › 가짜 표" },
+    "segmentCodes": {
+      "ga": "가",
+      "na": "나",
+      "da": "다"
+    },
+    "sourcePaths": {
+      "X1": "가짜 표본 문서 › 가짜 절",
+      "X2": "가짜 표본 숫자 › 가짜 표"
+    },
     "how": {
       "title": "어떻게 돈을 벌까?",
       "caption": "비중 = 가짜 표본 문서의 숫자(시험용)",
       "items": {
-        "ga": { "title": "표본 제품 가 (가)", "sub": "가짜 자료 · 표본 제품 가", "chips": [{ "icon": "phone", "label": "표본 제품 가" }], "detail": null },
-        "na": { "title": "표본 제품 나 (나)", "sub": "가짜 자료 · 표본 제품 나", "chips": [{ "icon": "chip", "label": "표본 제품 나" }], "detail": null },
-        "da": { "title": "표본 서비스 다 (다)", "sub": "가짜 자료 · 표본 서비스 다", "chips": [{ "icon": "factory", "label": "표본 서비스 다" }], "detail": null }
+        "ga": {
+          "title": "표본 제품 가 (가)",
+          "sub": "가짜 자료 · 표본 제품 가",
+          "chips": [
+            {
+              "icon": "phone",
+              "label": "표본 제품 가"
+            }
+          ],
+          "detail": null
+        },
+        "na": {
+          "title": "표본 제품 나 (나)",
+          "sub": "가짜 자료 · 표본 제품 나",
+          "chips": [
+            {
+              "icon": "chip",
+              "label": "표본 제품 나"
+            }
+          ],
+          "detail": null
+        },
+        "da": {
+          "title": "표본 서비스 다 (다)",
+          "sub": "가짜 자료 · 표본 서비스 다",
+          "chips": [
+            {
+              "icon": "factory",
+              "label": "표본 서비스 다"
+            }
+          ],
+          "detail": null
+        }
       }
     },
     "businessModel": {
       "caption": "비즈니스 모델",
       "nodes": [
-        { "icon": "factory", "tint": "ga", "title": "표본 가 전자", "sub": "공급" },
-        { "icon": "chip", "tint": "na", "title": "표본 제품", "sub": "가\n나" }
+        {
+          "icon": "factory",
+          "tint": "ga",
+          "title": "표본 가 전자",
+          "sub": "공급"
+        },
+        {
+          "icon": "chip",
+          "tint": "na",
+          "title": "표본 제품",
+          "sub": "가\n나"
+        }
       ],
       "returnLine": "← 가짜 자료"
     },
@@ -25,38 +72,113 @@
       "asOf": "2026-12-01",
       "sourceId": "X2",
       "sourceLine": "가짜 표본 숫자 · 2026.12.01",
-      "marketCap": { "valueKrwTrillion": 1.23, "answer": "가짜 자료 기준,\n약 1조 원이에요." },
+      "marketCap": {
+        "valueKrwTrillion": 1.23,
+        "answer": "가짜 자료 기준,\n약 1.23조 원이에요."
+      },
       "ratios": [
-        { "key": "ROE", "value": "1.00", "unit": "%" },
-        { "key": "PER", "value": "2.00", "unit": "배" },
-        { "key": "PBR", "value": "0.30", "unit": "배" }
+        {
+          "key": "ROE",
+          "value": "1.00",
+          "unit": "%"
+        },
+        {
+          "key": "PER",
+          "value": "2.00",
+          "unit": "배"
+        },
+        {
+          "key": "PBR",
+          "value": "0.30",
+          "unit": "배"
+        }
       ]
     },
     "chatScript": {
       "placeholder": "표본 가 전자에 대해 물어보세요",
       "history": [
-        { "q": "표본 가 전자는 무엇으로 돈을 버나요?", "a": { "kind": "answer", "text": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)", "link": { "label": "가짜 표본 문서 · 출처 보기 ›", "to": "source:verdict" } } }
+        {
+          "q": "표본 가 전자는 무엇으로 돈을 버나요?",
+          "a": {
+            "kind": "answer",
+            "text": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)",
+            "link": {
+              "label": "가짜 표본 문서 · 출처 보기 ›",
+              "to": "source:verdict"
+            }
+          }
+        }
       ],
       "steps": [
-        { "q": "지금 사도 될까요?", "a": { "kind": "refusal", "text": "이 질문에는 답하지 않아요" } }
+        {
+          "q": "지금 사도 될까요?",
+          "a": {
+            "kind": "refusal",
+            "text": "이 질문에는 답하지 않아요"
+          }
+        }
       ],
       "answerDelayMs": 500
     },
     "quiz": {
       "placeholder": "표본 가 전자는 …",
       "chips": [
-        { "label": "표본 제품 가", "match": ["표본 제품 가", "제품 가"] },
-        { "label": "만들어 판다", "match": ["만들어 판다"] }
+        {
+          "label": "표본 제품 가",
+          "match": [
+            "표본 제품 가",
+            "제품 가"
+          ]
+        },
+        {
+          "label": "만들어 판다",
+          "match": [
+            "만들어 판다"
+          ]
+        }
       ],
       "sample": "표본 가 전자는 표본 제품 가를 만들어서 파는 가짜 회사"
     }
   },
-  "company": { "name": "표본 가 전자", "ticker": "910001", "market": "가짜 시장", "basis": "가짜 표본 문서(시험용, 2026-12-01)" },
-  "verdict": { "question": "이 회사는 무엇을 하는 곳인가?", "answer": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)", "sourceId": "X1" },
+  "company": {
+    "name": "표본 가 전자",
+    "ticker": "910001",
+    "market": "가짜 시장",
+    "basis": "가짜 표본 문서(시험용, 2026-12-01)"
+  },
+  "verdict": {
+    "question": "이 회사는 무엇을 하는 곳인가?",
+    "answer": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)",
+    "sourceId": "X1"
+  },
   "segments": [
-    { "id": "ga", "name": "표본 제품 가", "share": "60%", "icon": "phone", "color": "ind-1", "text": "가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다.", "sourceId": "X1" },
-    { "id": "na", "name": "표본 제품 나", "share": "30%", "icon": "chip", "color": "ind-2", "text": "가짜 자료: 표본 제품 나를 만들어 표본 기업에 팝니다.", "sourceId": "X1" },
-    { "id": "da", "name": "표본 서비스 다", "share": "10%", "icon": "factory", "color": "ind-3", "text": "가짜 자료: 표본 서비스 다를 표본 기업에 제공합니다.", "sourceId": "X1" }
+    {
+      "id": "ga",
+      "name": "표본 제품 가",
+      "share": "60%",
+      "icon": "phone",
+      "color": "ind-1",
+      "text": "가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다.",
+      "sourceId": "X1"
+    },
+    {
+      "id": "na",
+      "name": "표본 제품 나",
+      "share": "30%",
+      "icon": "chip",
+      "color": "ind-2",
+      "text": "가짜 자료: 표본 제품 나를 만들어 표본 기업에 팝니다.",
+      "sourceId": "X1"
+    },
+    {
+      "id": "da",
+      "name": "표본 서비스 다",
+      "share": "10%",
+      "icon": "factory",
+      "color": "ind-3",
+      "text": "가짜 자료: 표본 서비스 다를 표본 기업에 제공합니다.",
+      "sourceId": "X1"
+    }
   ],
   "segmentsTitle": "어디서 돈을 벌까?",
   "segmentsCaption": "비중은 가짜 표본 문서 기준이에요.",
@@ -65,7 +187,7 @@
       "type": "paragraph",
       "doc": "가짜 표본 문서(시험용)",
       "section": "가짜 절 — 사업의 내용",
-      "text": "가짜 자료 원문: 표본 가 전자는 표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)이다. 표본 제품 가 60% · 표본 제품 나 30% · 표본 서비스 다 10%. 가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다. 가짜 자료: 표본 제품 나를 만들어 표본 기업에 팝니다. 가짜 자료: 표본 서비스 다를 표본 기업에 제공합니다.",
+      "text": "가짜 자료 원문: 표본 가 전자는 표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)이다. 표본 제품 가 60% · 표본 제품 나 30% · 표본 서비스 다 10%. 가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다. 가짜 자료: 표본 제품 나를 만들어 표본 기업에 팝니다. 가짜 자료: 표본 서비스 다를 표본 기업에 제공합니다. 비중 = 가짜 표본 문서의 숫자(시험용) 비중은 가짜 표본 문서 기준이에요. 가짜 자료 · 표본 제품 가 가짜 자료 · 표본 제품 나 가짜 자료 · 표본 서비스 다 비즈니스 모델 · 표본 가 전자 공급 · 표본 제품 가 나",
       "highlight": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)",
       "url": "https://example.invalid/fake-company-document",
       "checked": "2026-12-16"
@@ -80,20 +202,75 @@
       "checked": "2026-12-16"
     }
   },
-  "evidence": { "businessModel": { "sourceId": "X1" } },
-  "chips": ["표본 제품 가", "표본 제품 나"],
+  "evidence": {
+    "businessModel": {
+      "sourceId": "X1"
+    }
+  },
+  "chips": [
+    "표본 제품 가",
+    "표본 제품 나"
+  ],
   "faq": [
-    { "id": "what", "keywords": ["무엇", "뭐"], "answer": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)", "sourceId": "X1" },
-    { "id": "ga", "keywords": ["제품 가"], "answer": "가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다.", "sourceId": "X1" }
+    {
+      "id": "what",
+      "keywords": [
+        "무엇",
+        "뭐"
+      ],
+      "answer": "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)",
+      "sourceId": "X1"
+    },
+    {
+      "id": "ga",
+      "keywords": [
+        "제품 가"
+      ],
+      "answer": "가짜 자료: 표본 제품 가를 만들어 표본 고객에게 팝니다.",
+      "sourceId": "X1"
+    }
   ],
   "chat": {
     "placeholder": "표본 가 전자에 대해 물어보세요",
     "noAnswer": "이 질문에 맞는 검수된 문장이 아직 없어요.",
     "blockedLabel": "고지",
     "noSourceLabel": "출처 없음",
-    "suggestions": ["표본 제품 가가 뭐예요?"]
+    "suggestions": [
+      "표본 제품 가가 뭐예요?"
+    ]
   },
-  "blockedPatterns": ["사도", "살까", "사야", "팔아", "팔까", "팔아야", "오를까", "내릴까", "떨어질", "오를", "주가", "수익률", "시가총액", "목표", "전망", "추천", "지금 사", "언제 사", "언제 팔"],
+  "blockedPatterns": [
+    "사도",
+    "살까",
+    "사야",
+    "팔아",
+    "팔까",
+    "팔아야",
+    "오를까",
+    "내릴까",
+    "떨어질",
+    "오를",
+    "주가",
+    "수익률",
+    "시가총액",
+    "목표",
+    "전망",
+    "추천",
+    "지금 사",
+    "언제 사",
+    "언제 팔"
+  ],
   "disclaimer": "정보 탐색 도구입니다. 매수·매도 권유가 아닙니다.",
-  "forbiddenWords": ["매수", "매도", "추천", "목표가", "전망", "사라", "팔아라", "유망", "저평가", "고평가"]
+  "forbiddenWords": [
+    "매수",
+    "매도",
+    "추천",
+    "목표가",
+    "전망",
+    "사라",
+    "팔아라",
+    "유망",
+    "저평가",
+    "고평가"
+  ]
 }

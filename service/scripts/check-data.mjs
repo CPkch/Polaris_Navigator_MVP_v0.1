@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { badgeProblems, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
+import { badgeProblems, claimReport, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
 import { parseStockList } from '../src/stocks.ts' // 종목 목록 검사(앱과 같은 함수)
 import { checkCompanyShape } from '../src/companySchema.ts' // 회사 자료 모양 검사(서비스 줄 P15 — 칸 · 가리키는 곳, 시험과 같은 함수)
 import { COMPANY_FILES, COMPANY_FILES_EXTRA, DEFAULT_TICKER } from '../src/companies.ts' // 회사 자료 목록(앱과 같은 목록)
@@ -140,6 +140,14 @@ function checkCompany(samsung, ticker) {
     }
   }
 
+  // 서비스 줄 P16(제안 B10 · C05): 넓힌 근거 규칙 — 화면의 모든 회사 문장 · 숫자를 출처 발췌와 대조한 보고(주의, 실패 아님 · 화면 표시는 사람 결정 전까지 좁은 규칙 그대로)
+  const report = claimReport(samsung)
+  if (report.unverified.length > 0) {
+    const by = {}
+    for (const u of report.unverified) (by[u.reason] ??= []).push(u.id + (u.missing.length ? '(' + u.missing.join(' · ') + ')' : ''))
+    const parts = Object.entries(by).map(([r, ids]) => `${r} ${ids.length}: ${ids.join(', ')}`)
+    notes.push(`근거(넓힌 규칙, 화면 표시 아님) — 문장 · 숫자 ${report.claims.length}개 중 발췌로 확인 안 됨 ${report.unverified.length}개 — ${parts.join(' / ')}`)
+  }
   return { problems, notes }
 }
 for (const { ticker, data: c } of companyList) {
