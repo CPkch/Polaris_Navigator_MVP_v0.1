@@ -11,7 +11,8 @@ export const APP_CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // 서비스 줄 P09: 앱은 어떤 요청도 하지 않는다(fetch · XHR · WebSocket · sendBeacon 0 — 번들 검사가 봄). 'self'였던 것을 'none'으로
+  "connect-src 'none'",
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",

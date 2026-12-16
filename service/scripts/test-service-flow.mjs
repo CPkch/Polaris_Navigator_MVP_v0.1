@@ -27,6 +27,7 @@ import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
 import { companyWeight, parseFrom } from '../src/companyWeight.ts'
+import { checkBundle, KEY_PREFIXES, NETWORK_APIS, sourceUrlsOf } from './check-bundle.mjs'
 
 const hasSamsung = (t) => t === '005930'
 
@@ -467,7 +468,7 @@ test('P02 CSP: 바깥 스크립트 · 요청 · 폼 · 틀을 막고 인라인 �
   const d = Object.fromEntries(APP_CSP.split('; ').map((x) => { const [k, ...v] = x.split(' '); return [k, v.join(' ')] }))
   assert.equal(d['default-src'], "'none'")
   assert.equal(d['script-src'], "'self'")
-  assert.equal(d['connect-src'], "'self'")
+  assert.equal(d['connect-src'], "'none'") // P09: 앱은 요청을 하지 않는다 — 'self'에서 조임
   assert.equal(d['form-action'], "'none'")
   assert.equal(d['object-src'], "'none'")
   assert.equal(d['base-uri'], "'none'")
@@ -790,4 +791,34 @@ test('P08 강제 다크 끔: index.html meta color-scheme "only light" · sketch
   assert.ok(html.indexOf('name="color-scheme"') < html.indexOf('<title>'), 'head 앞쪽(제목 전)에')
   const css = readFileSync(new URL('../src/sketch.css', import.meta.url), 'utf8')
   assert.match(css, /:root \{[^}]*color-scheme: only light;/)
+})
+
+// ── P09: 「밖으로 안 보냄」 번들 검사 ──
+test('P09 번들 검사: 네트워크 API · 허용 목록 밖 주소 · 바깥 CSS/HTML · CSP · 소스 맵 · 개발 글자 · 저장소 키를 잡고, 깨끗한 번들은 통과', () => {
+  const srcUrls = sourceUrlsOf(new URL('../src/data', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+  assert.ok(srcUrls.length >= 3 && srcUrls.every((u) => /^https:\/\//.test(u)), '회사 자료 출처 주소')
+  const html = `<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39;; connect-src &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;"><meta name="referrer" content="no-referrer"><script type="module" crossorigin src="./assets/index-x.js"></script><link rel="stylesheet" href="./assets/index-y.css">`
+  const okJs = `const a="http://www.w3.org/2000/svg";throw Error("https://react.dev/errors/418");const k="polaris-service-mine-v1",s="polaris-v6-input";const href=${JSON.stringify(srcUrls[0])}`
+  const clean = { html, js: [{ name: 'a.js', text: okJs }], css: [{ name: 'a.css', text: '.x{background:url(./assets/f.woff2)}' }], names: ['index.html', 'assets/a.js', 'assets/a.css'] }
+  const r = checkBundle(clean, srcUrls)
+  assert.deepEqual(r.problems, [])
+  assert.deepEqual(r.keys, ['polaris-service-mine-v1', 'polaris-v6-input'])
+  const bad = (patch) => checkBundle({ ...clean, ...patch }, srcUrls).problems
+  for (const [label] of NETWORK_APIS) {
+    const code = { 'fetch(': 'fetch(u)', 'new Worker(': 'new Worker(u)', 'window.open(': 'window.open(u)', 'navigator.share': 'navigator.share(x)' }[label] ?? `new ${label}(u)`
+    assert.equal(bad({ js: [{ name: 'b.js', text: code }] }).length, 1, label)
+  }
+  assert.match(bad({ js: [{ name: 'b.js', text: 'const u="https://tracker.example.com/p"' }] })[0], /허용 목록 밖 주소/)
+  assert.match(bad({ css: [{ name: 'b.css', text: '.x{background:url("https://cdn.example.com/a.png")}' }] }).join(), /바깥 url\(/)
+  assert.match(bad({ css: [{ name: 'b.css', text: '@import "x.css";' }] }).join(), /@import/)
+  assert.match(bad({ html: html.replace('connect-src &#39;none&#39;', 'connect-src &#39;self&#39;') }).join(), /connect-src 'none' 없음/)
+  assert.match(bad({ html: html.replace('<meta http-equiv="Content-Security-Policy"', '<meta x') }).join(), /CSP meta 없음/)
+  assert.match(bad({ html: html + '<script>alert(1)</script>' }).join(), /인라인 script/)
+  assert.match(bad({ html: html + '<script src="https://cdn.example.com/x.js"></script>' }).join(), /바깥 script/)
+  assert.match(bad({ html: html.replace('<meta name="referrer" content="no-referrer">', '') }).join(), /referrer/)
+  assert.match(bad({ names: [...clean.names, 'assets/a.js.map'] }).join(), /소스 맵 파일/)
+  assert.match(bad({ js: [{ name: 'b.js', text: '//# sourceMappingURL=a.js.map' }] }).join(), /소스 맵 연결/)
+  assert.match(bad({ js: [{ name: 'b.js', text: 'const p="?tmdev=1"' }] }).join(), /개발 전용 글자 tmdev/)
+  assert.match(bad({ js: [{ name: 'b.js', text: 'localStorage.setItem("polaris-tracking-id","1")' }] }).join(), /허용 접두어/)
+  assert.deepEqual(KEY_PREFIXES, ['polaris-service-', 'polaris-v6-'])
 })

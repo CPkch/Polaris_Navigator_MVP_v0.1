@@ -54,4 +54,7 @@ export default defineConfig({
     },
   ],
   resolve: { alias: { '@stock-list': stockList } },
+  // 서비스 줄 P09: 모듈 미리 받기 보조 코드(fetch를 부름)를 넣지 않는다 — 앱 글이 한 덩어리라 쓰이지 않고,
+  // 「밖으로 안 보냄」 번들 검사(scripts/check-bundle.mjs)가 네트워크 API 0을 본다. CSP도 connect-src 'none'(src/csp.ts)
+  build: { modulePreload: { polyfill: false } },
 })
