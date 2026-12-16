@@ -8,7 +8,7 @@
 //           "tap"(보이는 button · a · input · select 누르는 자리 44 이상),
 //           "paths"(트리맵이 받은 종목(.tm-block[data-stocks]) 모두에 누를 수 있는 data-stock 버튼이 하나 이상 있고 화면 읽기 이름이 있음)
 // - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로},
-//          {clearSession: true}(탭 세션 비우기 — 새 탭처럼)]
+//          {clearSession: true}(탭 세션 비우기 — 새 탭처럼), {back: true} · {forward: true}(브라우저 뒤로 · 앞으로, P07d)]
 // - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
 // - expectText · expectNoText: 끝났을 때 그 글자가 화면에 있어야 / 없어야 함(expectNoText는 P07 — 바로 연 회사 주소에 「내 비중」 없음)
 // - expectSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 함(P07c — 버전 화면의 버전 한 줄)
@@ -50,6 +50,8 @@ async function runSteps(page, steps = []) {
     else if (s.reload) await page.reload({ waitUntil: 'networkidle' })
     else if (s.goto) await page.goto(new URL(s.goto, page.url()).href, { waitUntil: 'networkidle' })
     else if (s.clearSession) await page.evaluate(() => sessionStorage.clear())
+    else if (s.back) await page.goBack({ waitUntil: 'networkidle' })
+    else if (s.forward) await page.goForward({ waitUntil: 'networkidle' })
     await page.waitForTimeout(50)
   }
 }
