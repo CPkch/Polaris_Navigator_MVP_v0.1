@@ -3240,5 +3240,173 @@
       "expectText": "LG에너지솔루션",
       "full": false
     }
+  ],
+  "R6": [
+    {
+      "name": "S05-overview",
+      "base": "preview",
+      "path": "#/overview",
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "mine-many15",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "expectHash": "#/mine",
+      "full": false
+    },
+    {
+      "name": "mine-small-heavy",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "expectHash": "#/mine",
+      "expectSelector": "[data-slot=\"treemap.small\"]",
+      "full": false
+    }
   ]
 }

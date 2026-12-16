@@ -75,6 +75,8 @@ async function inspect(page, t) {
     const sc = document.scrollingElement
     const hscroll = Math.max(0, sc.scrollWidth - sc.clientWidth)
     const disclaimers = document.querySelectorAll('.disclaimer').length
+    // R6(엄밀 규칙, 12/17): 화면에서 읽은 칸 사각형의 넓이 비가 비중 비와 같은지 — 가장 큰 차이(몫, 0~1)를 돌려준다
+    let r6 = null
     if (checks.includes('treemap')) {
       for (const tm of document.querySelectorAll('.tm')) {
         const fr = tm.getBoundingClientRect()
@@ -99,6 +101,28 @@ async function inspect(page, t) {
             // 칸 밖으로 나가거나, 줄 상자가 눌려(flex 줄어듦) 글자 높이보다 낮아지면 잘린 것.
             // 한글 글꼴은 줄 상자보다 1px 넘치는 것이 보통이라(잰 값 1) 2px까지는 봐준다. 예전 결함은 5px 눌림.
             if (lr.top < r.top - 0.5 || lr.bottom > r.bottom + 0.5 || line.scrollHeight - line.clientHeight > 2) problems.push(`글자 줄이 칸 위아래로 잘림: ${id}`)
+          }
+        }
+        // R6: 그린 넓이 검사 — 칸 사각형 넓이 ÷ 칸 넓이 합 = data-share ÷ data-share 합(배치는 소수 px, 화면은 1/64px 단위라 몫 차이 5e-4 안)
+        {
+          const cs6 = [...tm.querySelectorAll('.tm-cell')].map((el) => {
+            const r = el.getBoundingClientRect()
+            return { a: r.width * r.height, s: Number(el.dataset.share), id: el.getAttribute('aria-label') ?? '?' }
+          })
+          const sumA = cs6.reduce((n, c) => n + c.a, 0)
+          const sumS = cs6.reduce((n, c) => n + c.s, 0)
+          if (cs6.length && sumA > 0 && sumS > 0) {
+            for (const c of cs6) {
+              if (!Number.isFinite(c.s)) {
+                problems.push(`비중 값(data-share)이 숫자가 아님: ${c.id}`)
+                continue
+              }
+              const diff = Math.abs(c.a / sumA - c.s / sumS)
+              r6 = Math.max(r6 ?? 0, diff)
+              if (diff > 5e-4) problems.push(`그린 넓이 몫 ≠ 비중 몫: ${c.id} 넓이 ${(c.a / sumA).toFixed(5)} · 비중 ${(c.s / sumS).toFixed(5)}`)
+            }
+            // 칸을 모두 더하면 틀 전체(틈 · 테두리 없음)
+            if (Math.abs(sumA / (fr.width * fr.height) - 1) > 0.01) problems.push(`칸 넓이 합이 틀과 다름: ${(sumA / (fr.width * fr.height)).toFixed(4)}`)
           }
         }
         // 서로 붙은 다른 산업 칸은 색이 달라야 한다(산업 색 순서 6 이하, 자료 색은 0)
@@ -161,7 +185,7 @@ async function inspect(page, t) {
         if (w < 44 - 0.5 || h < 44 - 0.5) problems.push(`누르는 자리 44 미만: ${el.tagName.toLowerCase()} ${Math.round(w)}×${Math.round(h)} ${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}`)
       }
     }
-    return { hscroll, disclaimers, problems, height: sc.scrollHeight }
+    return { hscroll, disclaimers, problems, height: sc.scrollHeight, r6 }
   }, t.checks ?? [])
 }
 
@@ -286,10 +310,11 @@ for (const t of targets) {
       const n = await page.locator('h1').count()
       if (n !== 1) problems.push(`큰 제목(h1) ${n}개(기대 1)`)
     }
-    const row ={ name: t.name, width, file: `shots/loop/${lap}-${t.name}-${width}.png`, height: seen.height, problems }
+    const row = { name: t.name, width, file: `shots/loop/${lap}-${t.name}-${width}.png`, height: seen.height, problems, ...(seen.r6 !== null ? { r6: seen.r6 } : {}) }
     report.push(row)
     if (problems.length) bad++
-    console.log(`${problems.length ? 'FAIL' : 'ok  '}  ${lap} ${t.name} @${width}  높이 ${seen.height}${problems.length ? '\n      ' + problems.join('\n      ') : ''}`)
+    const r6note = seen.r6 !== null ? `  넓이 몫 차이 최대 ${seen.r6.toExponential(1)}` : ''
+    console.log(`${problems.length ? 'FAIL' : 'ok  '}  ${lap} ${t.name} @${width}  높이 ${seen.height}${r6note}${problems.length ? '\n      ' + problems.join('\n      ') : ''}`)
     await ctx.close()
   }
 }
