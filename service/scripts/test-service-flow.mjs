@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine } from '../src/mineStore.ts'
 import { clearSession } from '../src/session.ts'
 import { withBootLine, withNoScript } from '../src/boot.ts'
+import { APP_CSP, inlineCsp, REFERRER_POLICY } from '../src/csp.ts'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
@@ -453,4 +454,18 @@ test('P01 대체 화면 · noscript: 글자는 copy_service.json에 한 줄씩, 
   assert.ok(html.includes('</p></div><noscript><p class="sk-status" data-slot="boot.noscript">'))
   assert.ok(withNoScript('<div id="root"></div>', '<x>').includes('&lt;x&gt;'))
   assert.equal(withNoScript('<main></main>', 'x'), '<main></main>') // 자리가 없으면 그대로
+})
+
+test('P02 CSP: 바깥 스크립트 · 요청 · 폼 · 틀을 막고 인라인 · eval을 허용하지 않는다, 한 장 파일은 넣은 글자의 해시만', () => {
+  const d = Object.fromEntries(APP_CSP.split('; ').map((x) => { const [k, ...v] = x.split(' '); return [k, v.join(' ')] }))
+  assert.equal(d['default-src'], "'none'")
+  assert.equal(d['script-src'], "'self'")
+  assert.equal(d['connect-src'], "'self'")
+  assert.equal(d['form-action'], "'none'")
+  assert.equal(d['object-src'], "'none'")
+  assert.equal(d['base-uri'], "'none'")
+  assert.ok(!APP_CSP.includes('unsafe-inline') && !APP_CSP.includes('unsafe-eval') && !/https?:/.test(APP_CSP))
+  assert.equal(REFERRER_POLICY, 'no-referrer')
+  const i = inlineCsp('AAA=', 'BBB=')
+  assert.ok(i.includes("script-src 'sha256-AAA='") && i.includes("style-src 'sha256-BBB='") && !i.includes("'self'") && !i.includes('unsafe'))
 })
