@@ -4,10 +4,10 @@ import NavBack from '../components/NavBack'
 import Button from '../components/Button'
 import Guide from '../components/Guide'
 import Diorama from '../components/Diorama'
+import SegmentList from '../components/SegmentList'
 import { Headline, Subtitle } from '../components/Headline'
 import { SourceLine } from '../components/Links'
 import { copy, fill, firstSentence } from '../copy'
-import { segTone } from '../data'
 import { useCompany } from '../companyContext'
 import type { SourceTarget } from './types'
 
@@ -71,10 +71,11 @@ function Handle({ onClose }: { onClose: () => void }) {
 }
 
 export default function Company({ seg, weight, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
-  const { data, v08, segmentOf } = useCompany()
+  const { data, v08, segmentOf, segTone } = useCompany()
   const segment = segmentOf(seg)
 
-  const hero = (
+  // 서비스 줄 P14(제안 C07): 그림(v08.diorama)이 없는 회사는 디오라마 대신 갈래 줄 머리(SegmentList, 스케치). 삼성전자는 그대로 디오라마
+  const hero = v08.diorama ? (
     <Diorama
       selected={segment ? segment.id : null}
       guideSeg={segment ? undefined : GUIDE_SEG}
@@ -83,6 +84,10 @@ export default function Company({ seg, weight, onBack, onSegment, onCloseSegment
     >
       <NavBack onBack={onBack} size={40} className="diorama__back" />
     </Diorama>
+  ) : (
+    <SegmentList selected={segment ? segment.id : null} onSelect={onSegment} onClose={onCloseSegment}>
+      <NavBack onBack={onBack} size={40} />
+    </SegmentList>
   )
 
   if (segment) {

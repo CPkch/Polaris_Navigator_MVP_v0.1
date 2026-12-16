@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { asset, segTone, type V08 } from '../data'
+import { asset, type V08 } from '../data'
 import { useCompany } from '../companyContext'
 import Guide from './Guide'
 import iconSelected from '../assets/figma/icon-selected.svg'
@@ -29,7 +29,7 @@ interface Line {
 }
 
 // 그림 상자 비율 → 머리(폭 width × 높이 hero.height, cover · 가운데) 안의 px. 디오라마 자리는 회사 자료(v08.diorama)에서.
-function pinPoint(dio: V08['diorama'], id: string, width: number): Point {
+function pinPoint(dio: NonNullable<V08['diorama']>, id: string, width: number): Point {
   const { hero, imageSize, pinsOnImage } = dio
   const [rx, ry] = pinsOnImage[id] ?? [0.5, 0.5]
   const [iw, ih] = imageSize
@@ -57,8 +57,8 @@ export default function Diorama({
   onClose: () => void
   children?: ReactNode // 그림 위에 얹을 것(뒤로 버튼)
 }) {
-  const { data, v08 } = useCompany()
-  const { hero, pillsOnHero } = v08.diorama
+  const { data, v08, segTone } = useCompany()
+  const { hero, pillsOnHero } = v08.diorama!
   const stage = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(hero.width)
   const [lines, setLines] = useState<Line[]>([])
@@ -74,7 +74,7 @@ export default function Diorama({
       const next: Line[] = []
       el.querySelectorAll<HTMLElement>('[data-pill]').forEach((pill) => {
         const id = pill.dataset.pill ?? ''
-        const pin = pinPoint(v08.diorama, id, w)
+        const pin = pinPoint(v08.diorama!, id, w)
         const r = pill.getBoundingClientRect()
         const left = r.left - box.left
         const top = r.top - box.top
@@ -106,7 +106,7 @@ export default function Diorama({
   }, [selected])
 
   const press = (id: string) => (id === selected ? onClose() : onSelect(id))
-  const sel = selected ? pinPoint(v08.diorama, selected, width) : null
+  const sel = selected ? pinPoint(v08.diorama!, selected, width) : null
 
   return (
     <div className="diorama">
@@ -114,7 +114,7 @@ export default function Diorama({
       <div className="diorama__stage" ref={stage}>
         <img
           className="diorama__img"
-          src={asset(v08.diorama.image)}
+          src={asset(v08.diorama!.image)}
           alt=""
           width={hero.width}
           height={hero.height}
@@ -136,7 +136,7 @@ export default function Diorama({
           <span className="diorama__halo" style={{ left: sel.x, top: sel.y, ...segTone(selected) }} aria-hidden="true" />
         )}
         {data.segments.map((seg) => {
-          const p = pinPoint(v08.diorama, seg.id, width)
+          const p = pinPoint(v08.diorama!, seg.id, width)
           const isSel = seg.id === selected
           // 알약이 보이면(S6 전부, S7 고른 갈래) 핀은 손가락용으로만 둔다
           const quiet = selected === null || isSel

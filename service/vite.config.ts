@@ -29,6 +29,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+    // 서비스 줄 P14: COMPANY_EXTRA=1 이면 시험용 두 번째 회사(가짜 자료)를 넣는다(개발 · 다른 목록 빌드용). 출시 빌드는 false → 묶이지 않음
+    __COMPANY_EXTRA__: process.env.COMPANY_EXTRA === '1',
   },
   plugins: [
     react(),

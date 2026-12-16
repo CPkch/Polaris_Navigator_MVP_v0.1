@@ -33,6 +33,10 @@ import { APP_PACKAGES, collectLicenses, licenseUrls } from './collect-licenses.m
 import { companySources, linkable, NO_LINK_HOSTS, stockListInfo } from '../src/sourcesInfo.ts'
 import { INFO_PAGES, START_INFO_PAGES } from '../src/router.ts'
 import pkgJson from '../package.json' with { type: 'json' }
+import fakeCompany from '../src/dev/company_fake.json' with { type: 'json' }
+import { segToneOf } from '../src/segTone.ts'
+import { businessModelEvidence, howDetailEvidence } from '../src/evidence.ts'
+import { COMPANY_FILES_EXTRA } from '../src/companies.ts'
 
 const hasSamsung = (t) => t === '005930'
 
@@ -949,4 +953,41 @@ test('P13 자료 출처: 회사 출처 줄(문서 · 확인한 날 · 링크 —
   for (const k of ['sources', 'licenses']) assert.ok(oneLine(copyService.info[k]), k)
   for (const k of ['companies', 'stockList', 'checked', 'asOf', 'count', 'industryCount']) assert.ok(oneLine(copyService.sources[k]), k)
   assert.equal(fill(copyService.sources.asOf, { date: '2026-12-15' }), '기준일 2026-12-15')
+})
+
+
+// ── P14: 시험용 두 번째 회사(가짜 자료) ──
+test('P14 C20: 가짜 두 번째 회사 — 출시 코드(node · define 없음)에는 없고, 자료 모양은 삼성전자와 같되 그림 없음 · 갈래 3 · 대본 짧음, 갈래 색은 자료의 변수 이름', () => {
+  assert.deepEqual(companyTickers(), ['005930'], 'define 없이는 삼성전자 하나')
+  assert.deepEqual(COMPANY_FILES_EXTRA, { '910001': '../dev/company_fake.json' })
+  assert.equal(fakeCompany.company.ticker, '910001')
+  assert.ok(fakeCompany._note.includes('가짜 자료'), '번들 검사 표시 글자')
+  assert.equal(fakeCompany.v08.diorama, undefined)
+  assert.equal(fakeCompany.images, undefined)
+  assert.equal(fakeCompany.segments.length, 3)
+  assert.ok(Math.abs(fakeCompany.segments.reduce((a, s) => a + parseFloat(s.share), 0) - 100) < 1e-9)
+  assert.equal(fakeCompany.v08.chatScript.history.length + fakeCompany.v08.chatScript.steps.length, 2, '삼성전자(4)보다 짧은 대본')
+  for (const s of Object.values(fakeCompany.sources)) assert.match(s.url, /^https:\/\//)
+  for (const s of fakeCompany.segments) {
+    assert.ok(fakeCompany.v08.how.items[s.id] && fakeCompany.v08.segmentCodes[s.id], s.id)
+    assert.ok(fakeCompany.sources[s.sourceId].text.includes(s.text), s.id + ' 문장이 원문 안에')
+  }
+  assert.ok(fakeCompany.sources.X1.text.includes(fakeCompany.sources.X1.highlight))
+  assert.deepEqual(segToneOf(fakeCompany.segments, 'ga'), { '--seg': 'var(--ind-1)' })
+  assert.deepEqual(segToneOf(fakeCompany.segments, 'da'), { '--seg': 'var(--ind-3)' })
+  assert.deepEqual(segToneOf(fakeCompany.segments, '없음'), { '--seg': 'var(--ind-1)' }, '모르는 갈래는 첫 색')
+  assert.deepEqual(segToneOf([{ id: 'x', color: '' }, { id: 'y', color: 'bad name' }], 'y'), { '--seg': 'var(--ind-2)' }, '이름이 비거나 틀리면 순서 색')
+  assert.deepEqual(segToneOf(Array.from({ length: 9 }, (_, i) => ({ id: 's' + i })), 's8'), { '--seg': 'var(--ind-6)' }, '여섯째 이후는 여섯째 색')
+  assert.equal(businessModelEvidence(fakeCompany.evidence.businessModel.sourceId, fakeCompany.sources).verified, true, '출처 X1을 적어 근거 있음')
+  assert.equal(howDetailEvidence(fakeCompany.v08.how.items.ga.detail, fakeCompany.sources.X1).verified, true)
+  assert.deepEqual(segToneOf(samsung.segments, 'dx'), { '--seg': 'var(--seg-dx)' }, '삼성전자는 전과 같은 변수')
+  assert.deepEqual(segToneOf(samsung.segments, 'harman'), { '--seg': 'var(--seg-harman)' })
+  const words = samsung.forbiddenWords
+  const walk = (n, p) => {
+    if (typeof n === 'string') { for (const w of words) assert.ok(!n.includes(w), p + ': ' + w) }
+    else if (Array.isArray(n)) n.forEach((x, i) => walk(x, p + '[' + i + ']'))
+    else if (n && typeof n === 'object') for (const [k, x] of Object.entries(n)) if (!['disclaimer', 'forbiddenWords', 'blockedPatterns'].includes(k)) walk(x, p + '.' + k)
+  }
+  const { v08: { chatScript, ...v08rest }, ...rest } = fakeCompany
+  walk(rest, 'fake'); walk(v08rest, 'fake.v08'); walk(chatScript.history.map((p) => p.a), 'fake.a'); walk(chatScript.steps.map((p) => p.a), 'fake.steps.a')
 })

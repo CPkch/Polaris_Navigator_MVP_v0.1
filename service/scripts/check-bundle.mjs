@@ -39,7 +39,7 @@ export const ALWAYS_ALLOWED = [
   'https://react.dev/errors/',
 ]
 
-export const DEV_ONLY = ['tmdev', 'DevTreemap', 'treemapFixtures', 'stocks_alt']
+export const DEV_ONLY = ['tmdev', 'DevTreemap', 'treemapFixtures', 'stocks_alt', '가짜 자료'] // 「가짜 자료」 = 시험용 두 번째 회사(P14)
 export const KEY_PREFIXES = ['polaris-service-', 'polaris-v6-']
 
 const URL_RE = /https?:\/\/[^\s"'`<>()\\]+/g
@@ -76,11 +76,12 @@ export function checkBundle(files, sourceUrls) {
   return { problems, keys: [...keys].sort() }
 }
 
-// src/data/*.json 가운데 sources가 있는 회사 자료의 출처 주소
+// src/data/*.json(과 src/dev/*.json — 개발 빌드의 가짜 회사, P14) 가운데 sources가 있는 회사 자료의 출처 주소
 export function sourceUrlsOf(dataDir) {
   const urls = []
-  for (const n of readdirSync(dataDir).filter((x) => x.endsWith('.json'))) {
-    const j = JSON.parse(readFileSync(join(dataDir, n), 'utf8'))
+  const dirs = [dataDir, join(dataDir, '..', 'dev')].filter((d) => existsSync(d))
+  for (const dir of dirs) for (const n of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const j = JSON.parse(readFileSync(join(dir, n), 'utf8'))
     if (j && typeof j.sources === 'object' && j.sources) for (const s of Object.values(j.sources)) if (s && typeof s.url === 'string' && s.url) urls.push(s.url)
   }
   return urls
