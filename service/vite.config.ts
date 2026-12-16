@@ -33,6 +33,16 @@ export default defineConfig({
     react(),
     // 「읽는 중」 한 줄(L07) + 자바스크립트가 꺼졌을 때 한 줄(P01)
     { name: 'boot-line', transformIndexHtml: (html) => withNoScript(withBootLine(html, copyService.boot.loading), copyService.boot.noscript) },
+    // 서비스 줄 P06: 글꼴은 woff2만 — @fontsource CSS에서 woff 대체 줄을 처리 전에 빼면 woff 파일도 안 나간다(dist · 포장 크기 줄임, 점검 G19).
+    // CSS를 묶기 전에 바꾸므로 파일 이름의 해시도 바뀐 내용을 따른다. 최근 Chrome · WebView는 모두 woff2
+    {
+      name: 'woff2-only',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.includes('@fontsource') || !id.split('?')[0].endsWith('.css')) return null
+        return code.replace(/,\s*url\([^)]*?\.woff\)\s*format\(["']?woff["']?\)/g, '')
+      },
+    },
     // 서비스 줄 P02: 빌드 결과에만 CSP · referrer meta(개발 서버는 인라인 스크립트를 써서 넣지 않음, src/csp.ts)
     {
       name: 'security-meta',

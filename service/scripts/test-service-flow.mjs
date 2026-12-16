@@ -17,7 +17,7 @@ import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
 import { AMOUNT_MAX_CHARS, parseAmount, validateAmounts } from '../src/portfolio.ts'
 import { maskIdentifiers } from '../src/maskText.ts'
 import { wipeAll } from '../src/wipe.ts'
-import { fill } from '../src/text.ts'
+import { APP_NAME, fill, screenTitle } from '../src/text.ts'
 import { clampRect, fromPoints, isPainted, keepOnly, ocrLinesToMasks, paintRects, viewToImage } from '../src/photoMask.ts'
 import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
@@ -571,4 +571,10 @@ test('P05 이 기기의 내 자료 모두 지우기: 기기 저장(polaris-servi
   assert.deepEqual(wipeAll(broken, fake({ 'polaris-v6-quiz': 'a' })), { removed: 1, ok: false })
   for (const k of ['wipe', 'wipeConfirm', 'wipeDone', 'wipeFailed', 'versionLine']) assert.ok(oneLine(copyService.info[k]), k)
   assert.equal(fill(copyService.info.versionLine, { version: '0.1.0', commit: 'abc1234', date: '2026-12-16' }), '버전 0.1.0 · abc1234 · 2026-12-16')
+})
+
+test('P06 문서 제목: 화면의 큰 제목 · 앱 이름(줄바꿈 · 겹 빈칸은 한 칸), 제목이 없으면 앱 이름만', () => {
+  assert.equal(screenTitle('보유 종목으로\n산업 쏠림 보기'), '보유 종목으로 산업 쏠림 보기 · Polaris Navigator')
+  assert.equal(screenTitle('  '), 'Polaris Navigator')
+  assert.equal(screenTitle(''), APP_NAME)
 })

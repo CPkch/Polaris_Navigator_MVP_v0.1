@@ -32,3 +32,10 @@ export function firstSentence(text: string): string {
   const i = text.indexOf('.')
   return i >= 0 ? text.slice(0, i + 1) : text
 }
+
+// 서비스 줄 P06: 문서 제목(화면의 큰 제목 · 앱 이름). 줄바꿈 · 겹 빈칸은 한 칸으로, 제목이 없으면 앱 이름만
+export const APP_NAME = 'Polaris Navigator'
+export function screenTitle(heading: string): string {
+  const h = heading.replace(/\s+/g, ' ').trim()
+  return h ? `${h} · ${APP_NAME}` : APP_NAME
+}
