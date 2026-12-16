@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { badgeProblems, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
 import { parseStockList } from '../src/stocks.ts' // 종목 목록 검사(앱과 같은 함수)
+import { checkCompanyShape } from '../src/companySchema.ts' // 회사 자료 모양 검사(서비스 줄 P15 — 칸 · 가리키는 곳, 시험과 같은 함수)
 import { COMPANY_FILES, COMPANY_FILES_EXTRA, DEFAULT_TICKER } from '../src/companies.ts' // 회사 자료 목록(앱과 같은 목록)
 import { resolve } from 'node:path'
 
@@ -77,6 +78,8 @@ problems.push(...badgeProblems(copyLocal.evidence))
 function checkCompany(samsung, ticker) {
   const problems = []
   const notes = []
+  // 서비스 줄 P15: 모양(필수 칸 · 출처 id · 갈래 id 대응 · 그림 둘 다/둘 다 없음)을 먼저 — 아래 깊은 검사(숫자 · 근거 · 그림 파일)보다 앞서 빠진 칸을 이름으로 알려 준다
+  problems.push(...checkCompanyShape(samsung).map((m) => `모양 — ${m}`))
   if (samsung.company?.ticker !== ticker) problems.push(`회사 목록 키 ${ticker} ≠ 파일의 company.ticker ${samsung.company?.ticker}`)
   const shareSum = samsung.segments.reduce((s, seg) => s + parseFloat(seg.share), 0)
   if (Math.abs(shareSum - 100) > 0.1) problems.push(`매출 비중 합이 ${shareSum}% (100이어야 함)`)
