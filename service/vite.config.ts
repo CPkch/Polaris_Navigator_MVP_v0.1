@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { withBootLine, withNoScript } from './src/boot'
 import { APP_CSP, REFERRER_POLICY } from './src/csp'
+import { collectLicenses } from './scripts/collect-licenses.mjs'
 
 // 서비스 줄 L04: 종목 목록 파일을 빌드 때 넣는다. 기본은 src/data/stocks.json, STOCK_LIST=경로 로 다른 목록을 바꿔 끼운다.
 const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
@@ -42,6 +43,12 @@ export default defineConfig({
         if (!id.includes('@fontsource') || !id.split('?')[0].endsWith('.css')) return null
         return code.replace(/,\s*url\([^)]*?\.woff\)\s*format\(["']?woff["']?\)/g, '')
       },
+    },
+    // 서비스 줄 P13: 앱에 들어가는 오픈소스의 사용 허락 글을 가상 모듈로(「오픈소스 라이선스」 화면). 빌드 · 개발 서버 둘 다
+    {
+      name: 'app-licenses',
+      resolveId: (id) => (id === 'virtual:app-licenses' ? '\0virtual:app-licenses' : null),
+      load: (id) => (id === '\0virtual:app-licenses' ? `export default ${JSON.stringify(collectLicenses(resolve('node_modules')))}` : null),
     },
     // 서비스 줄 P02: 빌드 결과에만 CSP · referrer meta(개발 서버는 인라인 스크립트를 써서 넣지 않음, src/csp.ts)
     {

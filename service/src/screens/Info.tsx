@@ -12,11 +12,12 @@ export interface InfoProps {
   page: InfoPage
   onBack: () => void
   onWipe: () => boolean // 이 기기의 내 자료를 모두 지운다(지웠으면 true)
+  onInfo: (page: InfoPage) => void // 서비스 줄 P13: 버전 정보 → 자료 출처 · 오픈소스 라이선스 (push)
 }
 
 const BUILD = { version: __APP_VERSION__, commit: __BUILD_COMMIT__, date: __BUILD_DATE__ }
 
-export default function Info({ page, onBack, onWipe }: InfoProps) {
+export default function Info({ page, onBack, onWipe, onInfo }: InfoProps) {
   const t = copyService.info
   const [armed, setArmed] = useState(false)
   const [result, setResult] = useState<boolean | null>(null)
@@ -34,9 +35,19 @@ export default function Info({ page, onBack, onWipe }: InfoProps) {
       }
     >
       {page === 'version' ? (
-        <p className="sk-status" data-slot="info.version.line">
-          {fill(t.versionLine, BUILD)}
-        </p>
+        <>
+          <p className="sk-status" data-slot="info.version.line">
+            {fill(t.versionLine, BUILD)}
+          </p>
+          {/* 서비스 줄 P13: 자료 출처 · 오픈소스 라이선스(글자 버튼 — 글자는 각 화면 제목) */}
+          <nav className="sk-links sk-links--left" aria-label={copyService.infoNav} data-slot="info.version.more">
+            {(['sources', 'licenses'] as const).map((p) => (
+              <button key={p} type="button" className="sk-link" data-info={p} onClick={() => onInfo(p)}>
+                {t[p]}
+              </button>
+            ))}
+          </nav>
+        </>
       ) : (
         <p className="sk-status" data-slot={`info.${page}.status`}>
           {copyService.pending.status}

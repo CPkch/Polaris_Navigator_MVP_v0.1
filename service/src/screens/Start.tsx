@@ -4,7 +4,7 @@ import { BrandPill, Headline } from '../components/Headline'
 import BottomSheet, { SHEET_MS } from '../components/BottomSheet'
 import Guide from '../components/Guide'
 import { copy, copyService } from '../copy'
-import { INFO_PAGES, type InfoPage } from '../router'
+import { START_INFO_PAGES, type InfoPage } from '../router'
 import { Icon } from '../icons'
 import uploadIcon from '../assets/figma/icon-upload.svg'
 
@@ -128,7 +128,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
           </button>
           {/* 서비스 줄 L08: 안내 화면 자리로 가는 줄(스케치). 글자는 각 화면 제목 그대로 */}
           <nav className="sk-links" aria-label={copyService.infoNav} data-slot="start.info">
-            {INFO_PAGES.map((p) => (
+            {START_INFO_PAGES.map((p) => (
               <button key={p} type="button" className="sk-link" data-info={p} onClick={() => onInfo(p)}>
                 {copyService.info[p]}
               </button>

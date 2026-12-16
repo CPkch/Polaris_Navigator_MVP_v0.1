@@ -13,6 +13,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { collectLicenses, licenseUrls } from './collect-licenses.mjs'
 
 export const NETWORK_APIS = [
   ['fetch(', /\bfetch\s*\(/],
@@ -110,7 +111,8 @@ function main() {
     css: names.filter((n) => n.endsWith('.css')).map(read),
     names,
   }
-  const { problems, keys } = checkBundle(files, sourceUrlsOf(join(root, 'src', 'data')))
+  // 허용 주소 = 회사 자료 출처 주소 + 오픈소스 사용 허락 글 속 주소(P13 — 글자이지 요청이 아님)
+  const { problems, keys } = checkBundle(files, [...sourceUrlsOf(join(root, 'src', 'data')), ...licenseUrls(collectLicenses(join(root, 'node_modules')))])
   if (problems.length) {
     console.error(`번들 검사 실패 ${problems.length}건 — 「밖으로 안 보냄」 규칙(scripts/check-bundle.mjs)`)
     for (const p of problems) console.error('  ' + p)

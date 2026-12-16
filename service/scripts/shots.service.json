@@ -2072,5 +2072,104 @@
       "expectHash": "#/overview",
       "full": false
     }
+  ],
+  "P13": [
+    {
+      "name": "version-links",
+      "base": "preview",
+      "path": "#/info/version",
+      "expectSelector": [
+        "[data-info=\"sources\"]",
+        "[data-info=\"licenses\"]"
+      ],
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "sources",
+      "base": "preview",
+      "path": "#/info/version",
+      "steps": [
+        {
+          "click": "[data-info=\"sources\"]"
+        }
+      ],
+      "expectHash": "#/info/sources",
+      "expectText": [
+        "자료 출처",
+        "2025 사업보고서 › 주요 사업의 내용",
+        "기준일 2026-12-15 · 33종목 · 18개 산업",
+        "확인한 날 2026-11-16"
+      ],
+      "expectSelector": [
+        "a[href^=\"https://kind.krx.co.kr/\"]",
+        "a[href^=\"https://www.samsung.com/\"]"
+      ],
+      "expectNoSelector": "a[href*=\"stockanalysis.com\"]",
+      "expectFocus": "h1",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "licenses",
+      "base": "preview",
+      "path": "#/info/version",
+      "steps": [
+        {
+          "click": "[data-info=\"licenses\"]"
+        }
+      ],
+      "expectHash": "#/info/licenses",
+      "expectText": [
+        "오픈소스 라이선스",
+        "react 19",
+        "SIL Open Font License",
+        "MIT License"
+      ],
+      "expectNoText": [
+        "준비중"
+      ],
+      "expectFocus": "h1",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "licenses-full",
+      "base": "preview",
+      "path": "#/info/licenses",
+      "checks": [
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "sources-deeplink-back",
+      "base": "preview",
+      "path": "#/info/sources",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/info/version",
+      "full": false
+    },
+    {
+      "name": "start-links-four",
+      "base": "preview",
+      "path": "#/start",
+      "expectSelector": "[data-slot=\"start.info\"] [data-info=\"version\"]",
+      "expectNoSelector": "[data-slot=\"start.info\"] [data-info=\"sources\"]",
+      "full": false
+    }
   ]
 }

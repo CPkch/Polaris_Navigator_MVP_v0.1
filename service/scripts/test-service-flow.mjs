@@ -29,6 +29,10 @@ import { stockDisplay } from '../src/tmlayout.ts'
 import { companyWeight, parseFrom } from '../src/companyWeight.ts'
 import { checkBundle, KEY_PREFIXES, NETWORK_APIS, sourceUrlsOf } from './check-bundle.mjs'
 import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
+import { APP_PACKAGES, collectLicenses, licenseUrls } from './collect-licenses.mjs'
+import { companySources, linkable, NO_LINK_HOSTS, stockListInfo } from '../src/sourcesInfo.ts'
+import { INFO_PAGES, START_INFO_PAGES } from '../src/router.ts'
+import pkgJson from '../package.json' with { type: 'json' }
 
 const hasSamsung = (t) => t === '005930'
 
@@ -899,4 +903,50 @@ test('P12 G22: 바로 연 주소(앱이 만들지 않은 항목)는 아래에 �
   } finally {
     globalThis.window = saved
   }
+})
+
+
+// ── P13: 자료 출처 · 오픈소스 라이선스 안내 화면 ──
+test('P13 오픈소스 라이선스: 앱에 들어가는 패키지(dependencies ⊆ 목록)마다 사용 허락 글이 있고(MIT · OFL-1.1), 글 속 주소는 번들 검사 허용 목록으로', () => {
+  const entries = collectLicenses(new URL('../node_modules', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+  assert.deepEqual(entries.map((e) => e.name), APP_PACKAGES)
+  for (const dep of Object.keys(pkgJson.dependencies)) assert.ok(APP_PACKAGES.includes(dep), dep + '이 목록에 있음')
+  for (const e of entries) {
+    assert.ok(['MIT', 'OFL-1.1'].includes(e.license), e.name + ' ' + e.license)
+    assert.ok(e.text.length > 500 && !e.text.includes('\r'), e.name + ' 글 전문')
+    assert.match(e.version, /^\d+\.\d+\.\d+/)
+  }
+  assert.ok(entries.find((e) => e.name === '@fontsource/noto-sans-kr').text.includes('SIL Open Font License'))
+  const urls = licenseUrls(entries)
+  assert.ok(urls.length >= 1 && urls.every((u) => /^https?:\/\//.test(u)), urls.join(','))
+})
+
+test('P13 자료 출처: 회사 출처 줄(문서 · 확인한 날 · 링크 — 제3자 통계 사이트는 링크 없음), 종목 목록 기준(기준일 · 수 · 산업 수 · 임시 표본)', () => {
+  const c = companySources({ ticker: '005930', name: samsung.company.name, sources: samsung.sources, sourcePaths: samsung.v08.sourcePaths })
+  assert.deepEqual(c.rows.map((r) => r.id), ['P1', 'F1', 'F2'])
+  const by = Object.fromEntries(c.rows.map((r) => [r.id, r]))
+  assert.equal(by.P1.path, '2025 사업보고서 › 주요 사업의 내용')
+  assert.match(by.P1.url, /^https:\/\/kind\.krx\.co\.kr\//)
+  assert.match(by.F1.url, /^https:\/\/www\.samsung\.com\//)
+  assert.equal(by.F2.url, null, '제3자 통계 사이트는 사람 결정 전까지 링크 없음')
+  assert.equal(by.F2.checked, '2026-11-16')
+  assert.equal(by.P1.checked, null)
+  assert.deepEqual(NO_LINK_HOSTS, ['stockanalysis.com'])
+  assert.equal(linkable('https://stockanalysis.com/x'), false)
+  assert.equal(linkable('https://www.stockanalysis.com/x'), false)
+  assert.equal(linkable('http://kind.krx.co.kr/x'), false, 'https만')
+  assert.equal(linkable('https://dart.fss.or.kr/x'), true)
+  const info = stockListInfo(listOf(stocksRaw))
+  assert.deepEqual([info.count, info.industries, info.asOf, info.provisional], [33, 18, '2026-12-15', 33])
+  assert.deepEqual(info.sources, ['임시 표본(손으로 넣음, 출처 확정 전)'])
+  assert.ok(info.note.includes(PROVISIONAL_NOTE))
+  // 주소 · 부모 · 시작 화면 링크
+  assert.deepEqual([...INFO_PAGES], ['terms', 'privacy', 'contact', 'version', 'sources', 'licenses'])
+  assert.deepEqual([...START_INFO_PAGES], ['terms', 'privacy', 'contact', 'version'])
+  assert.deepEqual(parseHash('#/info/licenses'), { name: 'info', page: 'licenses' })
+  assert.deepEqual(parentOf(parseHash('#/info/sources')), { name: 'info', page: 'version' })
+  assert.deepEqual(parentOf(parseHash('#/info/version')), START)
+  for (const k of ['sources', 'licenses']) assert.ok(oneLine(copyService.info[k]), k)
+  for (const k of ['companies', 'stockList', 'checked', 'asOf', 'count', 'industryCount']) assert.ok(oneLine(copyService.sources[k]), k)
+  assert.equal(fill(copyService.sources.asOf, { date: '2026-12-15' }), '기준일 2026-12-15')
 })

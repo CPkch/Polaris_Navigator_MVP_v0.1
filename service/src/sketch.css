@@ -298,3 +298,60 @@
 [data-route-focus]:focus {
   outline: none;
 }
+
+/* ── 서비스 줄 P13: 안내 화면 절 · 이름표-값 줄 · 사용 허락 글 ── */
+.sk-section {
+  margin: 0 0 20px;
+}
+.sk-section__title {
+  margin: 0 0 8px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+.sk-kv {
+  margin: 0 0 12px;
+}
+.sk-kv__name {
+  margin: 0 0 4px;
+  font: var(--t-body);
+  font-weight: 700;
+  color: var(--sk-text);
+}
+.sk-kv__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-kv__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--sk-line);
+}
+.sk-kv__label {
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+.sk-kv__value {
+  font: var(--t-body);
+  color: var(--sk-text);
+  overflow-wrap: anywhere;
+}
+.sk-kv__link {
+  align-self: flex-start;
+}
+.sk-links--left {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+.sk-pre {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--sk-line);
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--sk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--sk-bg);
+}
