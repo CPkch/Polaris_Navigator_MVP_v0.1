@@ -1059,5 +1059,39 @@
         "paths"
       ]
     }
+  ],
+  "P03": [
+    {
+      "name": "S13-masked",
+      "base": "preview",
+      "path": "#/done/005930?guide=off",
+      "seed": {
+        "session": {
+          "polaris-v6-quiz": "내 계좌 123-45-678901 [위탁]에 삼성전자가 2,800,000원어치 있어요"
+        }
+      }
+    },
+    {
+      "name": "input-tooBig",
+      "base": "preview",
+      "path": "#/input?guide=off",
+      "steps": [
+        {
+          "select": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "1234567890123456"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ]
+    }
   ]
 }

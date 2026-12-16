@@ -14,7 +14,8 @@ import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
 import { layoutTreemap2 } from '../src/tmlayout.ts'
 import { byWeight, groupTotals, treemapInput } from '../src/holdings.ts'
 import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
-import { parseAmount, validateAmounts } from '../src/portfolio.ts'
+import { AMOUNT_MAX_CHARS, parseAmount, validateAmounts } from '../src/portfolio.ts'
+import { maskIdentifiers } from '../src/maskText.ts'
 import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
 import { industryColors, IND_PALETTE } from '../src/industryColor.ts'
@@ -468,4 +469,56 @@ test('P02 CSP: 바깥 스크립트 · 요청 · 폼 · 틀을 막고 인라인 �
   assert.equal(REFERRER_POLICY, 'no-referrer')
   const i = inlineCsp('AAA=', 'BBB=')
   assert.ok(i.includes("script-src 'sha256-AAA='") && i.includes("style-src 'sha256-BBB='") && !i.includes("'self'") && !i.includes('unsafe'))
+})
+
+test('P03 계좌번호 가리기: 계좌 · 전화 · 카드 · 주민 꼴은 끝 2자리만, 금액 · 비율 · 종목 코드 · 날짜 · 시각은 그대로', () => {
+  const cases = [
+    ['123-45-678901 [위탁]', '***-**-****01 [위탁]'],
+    ['계좌번호: 12345678901', '계좌번호: *********01'],
+    ['5012-3456-78', '****-****-78'],
+    ['12345678-01', '********-01'],
+    ['5512345678-01 위탁종합', '**********-01 위탁종합'],
+    ['계좌 123 45 678901', '계좌 *** ** ****01'],
+    ['ISA 계좌 123456', 'ISA 계좌 ****56'],
+    ['acct: 123456', 'acct: ****56'],
+    ['010-1234-5678', '***-****-**78'],
+    ['010 1234 5678', '*** **** **78'],
+    ['전화 02 123 4567', '전화 ** *** **67'],
+    ['1234 5678 9012 3456', '**** **** **** **56'],
+    ['1234-5678-9012-3456', '****-****-****-**56'],
+    ['900101-1234567', '******-*****67'],
+    ['１２３－４５－６７８９０１', '＊＊＊－＊＊－＊＊＊＊０１'],
+    ['2026.10.30 12345678901', '2026.10.30 *********01'],
+    ['총 평가금액 7,000,000원', '총 평가금액 7,000,000원'],
+    ['2,800,000원 40%', '2,800,000원 40%'],
+    ['12345678901원', '12345678901원'],
+    ['₩12345678901', '₩12345678901'],
+    ['삼성전자 005930', '삼성전자 005930'],
+    ['삼성전자 005930 종합', '삼성전자 005930 종합'],
+    ['A005930 KR7005930003', 'A005930 KR7005930003'],
+    ['2026-10-30 09:41', '2026-10-30 09:41'],
+    ['2026.10.30 20261030', '2026.10.30 20261030'],
+    ['2025-2026년', '2025-2026년'],
+    ['PER 6.93배 · 12주', 'PER 6.93배 · 12주'],
+    ['', ''],
+  ]
+  for (const [input, want] of cases) assert.equal(maskIdentifiers(input), want, input)
+  for (const [input] of cases) assert.equal(maskIdentifiers(maskIdentifiers(input)), maskIdentifiers(input), '두 번 돌려도 같음: ' + input)
+  assert.equal(maskIdentifiers('010-1234-5678', 0), '***-****-****')
+  assert.equal(maskIdentifiers('010-1234-5678', 4), '***-****-5678')
+})
+
+test('P03 금액 칸: 정수 15자리까지(16자리 · 309자리는 「너무 커요」, 「숫자로」가 아님), 칸 글자 수 20, 오류 글자는 한 줄', () => {
+  const run = (value) => validateAmounts([{ ticker: '005930', name: '삼성전자', value }], copyService.input.errors)
+  assert.equal(run('999,999,999,999,999원').ok, true)
+  assert.equal(run('123456789012345').ok, true)
+  for (const v of ['1234567890123456', '9'.repeat(309), '1234567890123456.5']) {
+    const r = run(v)
+    assert.equal(r.ok, false, v)
+    assert.equal(r.reason, '삼성전자 평가금액이 너무 커요', v)
+  }
+  assert.equal(run('abc').reason, '삼성전자 평가금액은 숫자로 넣어 주세요')
+  assert.equal(AMOUNT_MAX_CHARS, 20)
+  assert.ok('999,999,999,999,999원'.length <= AMOUNT_MAX_CHARS)
+  assert.ok(oneLine(copyService.input.errors.tooBig))
 })

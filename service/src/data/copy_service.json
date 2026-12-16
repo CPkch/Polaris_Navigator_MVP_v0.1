@@ -28,7 +28,8 @@
       "notNumber": "{name} 평가금액은 숫자로 넣어 주세요",
       "negative": "{name} 평가금액은 0보다 커야 해요",
       "zero": "{name} 평가금액은 0보다 커야 해요",
-      "duplicate": "같은 종목이 두 줄에 있어요: {name}"
+      "duplicate": "같은 종목이 두 줄에 있어요: {name}",
+      "tooBig": "{name} 평가금액이 너무 커요"
     },
     "clear": "저장한 포트폴리오 지우기"
   },
