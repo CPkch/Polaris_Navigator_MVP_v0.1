@@ -1,5 +1,5 @@
 import { AMOUNT_MAX_CHARS, prettyAmount } from '../portfolio'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
 import { copyService, fill } from '../copy'
@@ -23,15 +23,20 @@ export interface InputProps {
   onSubmit: () => void // 검사를 통과했을 때만 부른다
   saved: boolean // 이 기기에 저장한 포트폴리오가 있음(L06)
   onClear: () => void // 저장한 포트폴리오 지우기(L06)
+  // 서비스 줄 P23: 포트폴리오 파일 — 내보내기(기기 저장 창) · 불러오기(고른 파일의 글자, 브라우저 안에서만 읽음). 읽은 파일이 맞으면 true(App이 #/mine으로)
+  onExport: () => void
+  onImport: (text: string) => boolean
   onBack: () => void
 }
 
 const EMPTY: MineRow = { ticker: '', value: '' }
 export const RESULT_LIMIT = 8
 
-export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit, onClear, onBack }: InputProps) {
+export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit, onClear, onExport, onImport, onBack }: InputProps) {
   const t = copyService.input
   const [error, setError] = useState<{ reason: string; row: number } | null>(null)
+  const [fileError, setFileError] = useState(false) // 불러온 파일이 맞지 않음(P23)
+  const fileInput = useRef<HTMLInputElement>(null)
   const [queries, setQueries] = useState<Record<number, string>>({}) // 줄마다 찾는 글자(고르면 비움)
   const list = rows.length > 0 ? rows : [EMPTY]
   const listed = new Set(choices.map((c) => c.ticker))
@@ -39,7 +44,9 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
   const change = (next: MineRow[]) => {
     onChange(next)
     setError(null)
+    setFileError(false)
   }
+  const hasAny = list.some((r) => r.ticker !== '')
   const set = (i: number, patch: Partial<MineRow>) => change(list.map((r, k) => (k === i ? { ...r, ...patch } : r)))
   const focus = (id: string) => window.requestAnimationFrame(() => document.getElementById(id)?.focus())
   const add = () => {
@@ -199,6 +206,38 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
           }}
         >
           {t.clear}
+        </button>
+      )}
+      {/* 서비스 줄 P23: 파일에서 불러오기(고른 파일을 브라우저가 읽음 — 어디로도 보내지 않음) · 파일로 내보내기(기기 저장 창) */}
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        className="sk-hidden-file"
+        data-slot="input.file"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (!file) return
+          void file.text().then((text) => {
+            setError(null)
+            setFileError(!onImport(text))
+          }, () => setFileError(true))
+        }}
+      />
+      <button type="button" className="sk-btn sk-btn--wide" data-slot="input.import" onClick={() => fileInput.current?.click()}>
+        {t.importFile}
+      </button>
+      {fileError && (
+        <p className="sk-error" role="alert" data-slot="input.importFailed">
+          {t.importFailed}
+        </p>
+      )}
+      {hasAny && (
+        <button type="button" className="sk-btn sk-btn--wide" data-slot="input.export" onClick={onExport}>
+          {t.exportFile}
         </button>
       )}
     </Screen>

@@ -487,3 +487,8 @@
 .sk-row > .sk-label + .sk-search {
   grid-column: 1 / 2;
 }
+
+/* ── 서비스 줄 P23: 파일 입력은 숨기고(버튼이 대신 엶) ── */
+.sk-hidden-file {
+  display: none;
+}

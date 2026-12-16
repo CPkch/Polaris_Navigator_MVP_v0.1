@@ -1,0 +1,11 @@
+{
+  "format": "polaris-portfolio",
+  "version": 1,
+  "savedAt": "2026-12-17T00:00:00.000Z",
+  "_note": "시험용 표본(서비스 줄 P23 캡처) — 실제 보유가 아님",
+  "rows": [
+    { "ticker": "005930", "value": "7,000,000", "name": "삼성전자" },
+    { "ticker": "035720", "value": "2,000,000", "name": "카카오" },
+    { "ticker": "373220", "value": "1,000,000", "name": "LG에너지솔루션" }
+  ]
+}
