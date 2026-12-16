@@ -23,6 +23,11 @@ import Pending from './screens/Pending'
 import Input from './screens/Input'
 import NotFound from './screens/NotFound'
 import Info from './screens/Info'
+import InfoSources from './screens/InfoSources'
+import InfoLicenses from './screens/InfoLicenses'
+import { companySources, stockListInfo } from './sourcesInfo'
+import { companyTickers } from './companies'
+import { stockList } from './stockList'
 import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
@@ -54,6 +59,11 @@ function initialRoute(): Route {
 
 // 회사 요약 자료가 있는 종목(src/companies.ts, 지금은 삼성전자 하나). 다른 종목의 회사 주소는 모두 「준비중」 화면(L02 · L05).
 const hasCompany = hasCompanyData
+// 서비스 줄 P13: 자료 출처 화면 — 회사마다 출처 줄(회사 이름 · 문서 · 확인한 날 · 링크)
+const sourcesOfAll = companyTickers().flatMap((t) => {
+  const c = companyViewOf(t)
+  return c ? [companySources({ ticker: t, name: c.data.company.name, sources: c.data.sources, sourcePaths: c.v08.sourcePaths })] : []
+})
 // 서비스 줄 L04: 직접 입력에서 고를 수 있는 종목 = 종목 목록 파일(빌드 때 넣음, src/stockList.ts)
 const choices = stockChoices
 const listedNames = new Map(choices.map((c) => [c.ticker, c.name]))
@@ -319,7 +329,10 @@ export default function App() {
       case 'notfound':
         return <NotFound onHome={() => swap(START)} />
       case 'info':
-        return <Info page={view.page} onBack={back} onWipe={wipeDevice} />
+        // 서비스 줄 P13: 자료 출처 · 오픈소스 라이선스 화면(버전 정보에서 감)
+        if (view.page === 'sources') return <InfoSources companies={sourcesOfAll} stockList={stockListInfo(stockList)} onBack={back} />
+        if (view.page === 'licenses') return <InfoLicenses onBack={back} />
+        return <Info page={view.page} onBack={back} onWipe={wipeDevice} onInfo={(page) => go({ name: 'info', page })} />
       case 'input':
         return (
           <Input

@@ -10,3 +10,9 @@ declare module '@stock-list' {
 declare const __APP_VERSION__: string
 declare const __BUILD_COMMIT__: string
 declare const __BUILD_DATE__: string
+
+// 서비스 줄 P13: 앱에 들어가는 오픈소스의 사용 허락 글(vite.config.ts app-licenses 플러그인, scripts/collect-licenses.mjs)
+declare module 'virtual:app-licenses' {
+  const value: Array<{ name: string; version: string; license: string; text: string }>
+  export default value
+}

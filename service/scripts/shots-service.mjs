@@ -11,7 +11,7 @@
 //          {clearSession: true}(탭 세션 비우기 — 새 탭처럼), {back: true} · {forward: true}(브라우저 뒤로 · 앞으로, P07d)]
 // - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
 // - expectText · expectNoText: 끝났을 때 그 글자가 화면에 있어야 / 없어야 함(expectNoText는 P07 — 바로 연 회사 주소에 「내 비중」 없음)
-// - expectSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 함(P07c — 버전 화면의 버전 한 줄)
+// - expectSelector · expectNoSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 / 없어야 함(P07c · P13)
 // - expectFocus: 끝났을 때 초점이 그 선택자에 맞는 요소에 있어야 함, expectTitle: 문서 제목(P10 — 화면 바뀔 때 제목으로 초점)
 // - checks "h1": 화면에 큰 제목(h1)이 정확히 하나(숨은 제목 포함, P10)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
@@ -242,6 +242,7 @@ for (const t of targets) {
     }
     for (const s of [].concat(t.expectNoText ?? [])) if (await page.locator(`text=${s}`).count()) problems.push(`글자가 있음: ${s}`)
     for (const sel of [].concat(t.expectSelector ?? [])) if (!(await page.locator(sel).count())) problems.push(`요소 없음: ${sel}`)
+    for (const sel of [].concat(t.expectNoSelector ?? [])) if (await page.locator(sel).count()) problems.push(`요소가 있음: ${sel}`)
     if (t.expectFocus) {
       const f = await page.evaluate((sel) => {
         const a = document.activeElement

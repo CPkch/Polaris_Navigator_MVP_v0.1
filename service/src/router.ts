@@ -5,8 +5,10 @@ import type { CompanyFrom } from './companyWeight'
 export type SourceKind = 'verdict' | 'segment' | 'segments'
 
 // 서비스 줄 L08: 안내 화면 자리
-export const INFO_PAGES = ['terms', 'privacy', 'contact', 'version'] as const
+export const INFO_PAGES = ['terms', 'privacy', 'contact', 'version', 'sources', 'licenses'] as const
 export type InfoPage = (typeof INFO_PAGES)[number]
+// 시작 화면 안내 줄에 두는 것(서비스 줄 P13: 자료 출처 · 오픈소스 라이선스는 버전 정보 화면 안에서 간다)
+export const START_INFO_PAGES = ['terms', 'privacy', 'contact', 'version'] as const satisfies readonly InfoPage[]
 
 export type Route =
   | { name: 'start' } // S1
@@ -159,8 +161,10 @@ export function parentOf(route: Route, ticker = '005930'): Route {
     case 'mine':
       return { name: 'input' }
     case 'notfound':
-    case 'info':
       return START
+    case 'info':
+      // 서비스 줄 P13: 자료 출처 · 오픈소스 라이선스의 부모는 버전 정보 화면
+      return route.page === 'sources' || route.page === 'licenses' ? { name: 'info', page: 'version' } : START
   }
 }
 
