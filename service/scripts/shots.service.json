@@ -1605,5 +1605,98 @@
       "expectText": "내 비중 <0.1%",
       "full": false
     }
+  ],
+  "P08": [
+    {
+      "name": "dark-start",
+      "base": "preview",
+      "path": "#/start",
+      "forceDark": true,
+      "full": false
+    },
+    {
+      "name": "dark-mine",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "forceDark": true,
+      "checks": [
+        "treemap"
+      ],
+      "full": false
+    },
+    {
+      "name": "dark-company",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        }
+      ],
+      "expectText": "내 비중 40%",
+      "forceDark": true,
+      "full": false
+    },
+    {
+      "name": "dark-input",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "forceDark": true,
+      "full": false
+    },
+    {
+      "name": "dark-source",
+      "base": "preview",
+      "path": "#/source/verdict",
+      "forceDark": true,
+      "full": false
+    },
+    {
+      "name": "dark-privacy",
+      "base": "preview",
+      "path": "#/info/privacy",
+      "forceDark": true,
+      "full": false
+    }
   ]
 }
