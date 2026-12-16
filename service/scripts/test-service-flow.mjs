@@ -16,6 +16,7 @@ import { byWeight, groupTotals, treemapInput } from '../src/holdings.ts'
 import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
 import { AMOUNT_MAX_CHARS, parseAmount, validateAmounts } from '../src/portfolio.ts'
 import { maskIdentifiers } from '../src/maskText.ts'
+import { clampRect, fromPoints, isPainted, keepOnly, ocrLinesToMasks, paintRects, viewToImage } from '../src/photoMask.ts'
 import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
 import { industryColors, IND_PALETTE } from '../src/industryColor.ts'
@@ -521,4 +522,33 @@ test('P03 금액 칸: 정수 15자리까지(16자리 · 309자리는 「너무 �
   assert.equal(AMOUNT_MAX_CHARS, 20)
   assert.ok('999,999,999,999,999원'.length <= AMOUNT_MAX_CHARS)
   assert.ok(oneLine(copyService.input.errors.tooBig))
+})
+
+test('P04 사진 가리기(순수): 상자 바꾸기 · 자르기 · 표만 남기기 · 불투명 칠하기 · 다시 확인 · 번호 줄 찾기', () => {
+  assert.deepEqual(fromPoints(50, 40, 10, 10), { x: 10, y: 10, w: 40, h: 30 })
+  // PhotoCard: 원본 898 폭을 318로 줄이고 위 300을 잘라 보인다 → 보이는 창 전체 = 원본 (0, 300, 898, 816)
+  const v = viewToImage({ x: 0, y: 0, w: 318, h: (816 * 318) / 898 }, { scale: 318 / 898, cropTop: 300 })
+  assert.ok(Math.abs(v.x) < 1e-9 && Math.abs(v.y - 300) < 1e-9 && Math.abs(v.w - 898) < 1e-9 && Math.abs(v.h - 816) < 1e-9)
+  assert.deepEqual(clampRect({ x: -5, y: -5, w: 20, h: 20 }, 100, 100), { x: 0, y: 0, w: 15, h: 15 })
+  assert.deepEqual(clampRect({ x: 1.5, y: 1.5, w: 2, h: 2 }, 100, 100), { x: 1, y: 1, w: 3, h: 3 }) // 시작 내림 · 끝 올림
+  assert.deepEqual(clampRect({ x: 10, y: 10, w: 5, h: 5 }, 100, 100, 4), { x: 6, y: 6, w: 13, h: 13 })
+  for (const bad of [{ x: NaN, y: 0, w: 1, h: 1 }, { x: 200, y: 0, w: 5, h: 5 }, { x: 0, y: 0, w: 0, h: 5 }, { x: 0, y: 0, w: -3, h: 5 }]) assert.equal(clampRect(bad, 100, 100), null)
+  const outside = keepOnly({ x: 10, y: 20, w: 30, h: 40 }, 100, 100)
+  assert.equal(outside.length, 4)
+  assert.equal(outside.reduce((s, r) => s + r.w * r.h, 0), 100 * 100 - 30 * 40)
+  assert.deepEqual(keepOnly({ x: NaN, y: 0, w: 1, h: 1 }, 100, 100), [{ x: 0, y: 0, w: 100, h: 100 }]) // 틀린 남길 상자 → 전체를 가림
+  // 4 × 3 화소, 모두 흰색 → 가운데 2칸만 검정 불투명
+  const w = 4, h = 3, data = new Uint8ClampedArray(w * h * 4).fill(255)
+  const painted = paintRects(data, w, h, [{ x: 1, y: 1, w: 2, h: 1 }, { x: 2, y: 1, w: 1, h: 1 }])
+  assert.equal(painted, 2) // 겹친 화소는 한 번
+  assert.equal(isPainted(data, w, h, { x: 1, y: 1, w: 2, h: 1 }), true)
+  assert.equal(isPainted(data, w, h, { x: 0, y: 0, w: 1, h: 1 }), false)
+  assert.deepEqual([...data.slice(0, 4)], [255, 255, 255, 255]) // 바깥은 그대로
+  assert.deepEqual([...data.slice((1 * w + 1) * 4, (1 * w + 1) * 4 + 4)], [0, 0, 0, 255]) // 알파까지 덮음
+  assert.throws(() => paintRects(new Uint8ClampedArray(5), 4, 3, []))
+  const masks = ocrLinesToMasks([
+    { text: '계좌 123-45-678901 [위탁]', box: { x: 10, y: 10, w: 100, h: 20 } },
+    { text: '삼성전자 12주 2,800,000원', box: { x: 10, y: 40, w: 100, h: 20 } },
+  ], (text) => maskIdentifiers(text) !== text)
+  assert.deepEqual(masks, [{ x: 6, y: 6, w: 108, h: 28 }])
 })
