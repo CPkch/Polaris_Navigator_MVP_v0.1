@@ -40,6 +40,7 @@ import { COMPANY_FILES_EXTRA } from '../src/companies.ts'
 import { EMPTY_STATE, readCompanyState, stateKeys, writeCompanyState } from '../src/companyState.ts'
 import { parseOffer, parseStep } from '../src/chatScript.ts'
 import { checkCompanyShape } from '../src/companySchema.ts'
+import { HEAD_BLIND, HEAD_FULL, sheetRows, toTsv } from './review-sheet.mjs'
 import { KEYS } from '../src/session.ts'
 
 const hasSamsung = (t) => t === '005930'
@@ -1067,4 +1068,37 @@ test('P15 B07 · C04: 회사 자료 모양 검사 — 삼성전자 · 가짜 회
   delete sc.v08.diorama.pinsOnImage.ds
   assert.ok(checkCompanyShape(sc).some((m) => /pinsOnImage\.ds 없음/.test(m)))
   assert.equal(samsung.evidence.businessModel.sourceId, null)
+})
+
+
+// ── P17: 검수 시트 · P18: CI 초안 ──
+test('P17 C14: 검수 시트 — 회사 문장 · 숫자마다 한 줄, 기계 판정 열, 판정자용(--blind)에는 기계 판정이 없음, 탭 · 줄바꿈이 칸을 깨지 않음', () => {
+  const rows = sheetRows(samsung)
+  assert.equal(rows.length, 23)
+  const verdict = rows.find((r) => r.id === 'verdict')
+  assert.deepEqual([verdict.kind, verdict.sourceId, verdict.sourcePath, verdict.machine], ['문장', 'P1', '2025 사업보고서 › 주요 사업의 내용', '출처 발췌가 비어 있음'])
+  assert.equal(rows.find((r) => r.id === 'how.dx.detail').missing, '126.5조')
+  assert.equal(rows.find((r) => r.id === 'market.ROE').machine, '발췌에 있음')
+  const full = toTsv(rows)
+  assert.ok(full.startsWith('\uFEFF' + HEAD_FULL.join('\t')))
+  assert.equal(full.split('\n').length, rows.length + 2, '머리 + 줄 + 끝 줄바꿈')
+  for (const line of full.split('\n').slice(1).filter(Boolean)) assert.equal(line.split('\t').length, HEAD_FULL.length, line.slice(0, 40))
+  const blind = toTsv(rows, true)
+  assert.ok(blind.startsWith('\uFEFF' + HEAD_BLIND.join('\t')))
+  for (const w of ['발췌에 구절 없음', '발췌에 있음', '출처 발췌가 비어 있음', '출처 자리 없음', '발췌에 숫자 없음']) assert.ok(!blind.includes(w), '판정자용에는 기계 판정이 없음: ' + w)
+  assert.ok(blind.includes('126.5조'), '화면 문장(S8a 설명)의 숫자는 판정자용에도 보임 — 보이는 글이니까')
+  for (const line of blind.split('\n').slice(1).filter(Boolean)) assert.equal(line.split('\t').length, HEAD_BLIND.length)
+  // 시가총액 답에는 줄바꿈이 있다 — 칸 안에서 한 칸으로
+  assert.ok(samsung.v08.market.marketCap.answer.includes('\n') && !full.includes(samsung.v08.market.marketCap.answer))
+  assert.equal(sheetRows(fakeCompany).length, 19)
+})
+
+test('P18 O-09: service 전용 CI 초안 — 읽기 권한만 · 비밀값 없음 · check → test → build 순서 · service/ 안에서만', () => {
+  const yml = readFileSync(new URL('../ci/service-ci.yml', import.meta.url), 'utf8')
+  assert.match(yml, /permissions:\s*\n\s*contents: read/)
+  assert.ok(!/secrets\./.test(yml) && !/id-token|pages: write|deploy/.test(yml), '비밀값 · 배포 없음')
+  const order = ['npm ci', 'npm run check', 'npm test', 'npm run build'].map((c) => yml.indexOf('- run: ' + c))
+  assert.ok(order.every((i) => i >= 0) && order.every((v, i, a) => i === 0 || a[i - 1] < v), '순서 ' + order.join(','))
+  assert.match(yml, /working-directory: service/)
+  assert.match(yml, /node-version: 22/)
 })
