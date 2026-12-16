@@ -18,6 +18,7 @@ export interface DemoGroup {
   id: string
   name: string
   color: string
+  neutral?: boolean // 서비스 줄 P07b: 「목록에 없는 종목」 묶음 — 산업 색 6개를 쓰지 않고 회색(industryColor.ts)
 }
 
 export interface TableRow {
@@ -84,6 +85,7 @@ export function treemapInput(groups: GroupTotal[]): TmIndustryIn[] {
     name: g.group.name,
     color: g.group.color || undefined,
     stocks: g.holdings.map((h) => ({ id: h.ticker, name: h.name, weight: h.weight, color: h.tile || undefined })),
+    ...(g.group.neutral ? { neutral: true } : null),
   }))
 }
 

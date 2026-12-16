@@ -23,11 +23,12 @@ import Pending from './screens/Pending'
 import Input from './screens/Input'
 import NotFound from './screens/NotFound'
 import Info from './screens/Info'
-import { demo, groupTotals, holdingOf } from './demo'
+import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
 import { companyWeight, parseFrom, type CompanyFrom } from './companyWeight'
-import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
+import { buildMine, decodeRows, encodeRows, nameFor, safeCopy, withNames, type MineRow } from './mine'
+import { maskIdentifiers } from './maskText'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
 import { screenTitle } from './text'
@@ -55,14 +56,15 @@ function initialRoute(): Route {
 const hasCompany = hasCompanyData
 // 서비스 줄 L04: 직접 입력에서 고를 수 있는 종목 = 종목 목록 파일(빌드 때 넣음, src/stockList.ts)
 const choices = stockChoices
-// 종목 이름(「준비중」 제목): 고를 수 있는 종목 · 시연 포트폴리오에서 찾고, 없으면 코드 그대로
-const stockName = (ticker: string) => choices.find((c) => c.ticker === ticker)?.name ?? holdingOf(ticker)?.name ?? ticker
+const listedNames = new Map(choices.map((c) => [c.ticker, c.name]))
+const demoNames = new Map(demo.holdings.map((h) => [h.ticker, h.name]))
+// 이름 사본에 번호 꼴(계좌 · 전화 등)이 있는지 — 가리기 규칙(maskText.ts)이 바꾸는 글자가 있으면 있음(P07b)
+const hasIdentifier = (s: string) => maskIdentifiers(s) !== s
 
-// 입력 줄 → 검사(금액 → 비중)
-function checkRows(rows: MineRow[]) {
-  const name = new Map(choices.map((c) => [c.ticker, c.name]))
+// 입력 줄 → 검사(금액 → 비중). 오류 줄의 종목 이름은 화면과 같은 이름(nameOf)
+function checkRows(rows: MineRow[], nameOf: (r: MineRow) => string) {
   return validateAmounts(
-    rows.map((r) => ({ ticker: r.ticker, name: name.get(r.ticker) ?? r.ticker, value: r.value })),
+    rows.map((r) => ({ ticker: r.ticker, name: nameOf(r), value: r.value })),
     copyService.input.errors,
   )
 }
@@ -100,9 +102,18 @@ export default function App() {
   const [saved, setSaved] = useState<MineRow[]>(() => loadMine(safeLocalStorage()).rows)
   const [saveOk, setSaveOk] = useState(true) // 마지막 저장이 됐는지(L07에서 상태 줄로)
   const shownRows = rows.length > 0 ? rows : saved
-  const mine = checkRows(shownRows)
+  // 종목 이름 — 어디서나 같은 순서(목록 → 보여도 되는 이름 사본 → 시연 이름 → 코드, mine.nameFor). 이름 사본은 종목 목록에 없는
+  // 저장 종목에만 쓰이고, 번호 꼴 · 금지어가 있으면 쓰지 않는다(P07b)
+  const rowNames = new Map<string, string>()
+  for (const r of shownRows) {
+    const n = r.ticker !== '' ? safeCopy(r.name, defaultCompany.data.forbiddenWords, hasIdentifier) : undefined
+    if (n) rowNames.set(r.ticker, n)
+  }
+  const nameOf = (r: Pick<MineRow, 'ticker'>) => nameFor({ ticker: r.ticker, name: rowNames.get(r.ticker) }, listedNames, demoNames)
+  const mine = checkRows(shownRows, nameOf)
   // 내 포트폴리오 오버뷰 자료(#/mine)와 표시 숫자 — 트리맵 · 판 · 회사 화면 「내 비중」이 같은 값(P07)
-  const mineData = mine.ok ? buildMine(mine.holdings, choices, demo, hasCompany) : null
+  // 종목 목록에 없는 저장 종목은 빼지 않고 회색 「목록에 없는 종목」 묶음으로(P07b)
+  const mineData = mine.ok ? buildMine(mine.holdings, choices, demo, hasCompany, { label: copyService.mine.unlisted, names: rowNames }) : null
   const mineShown = mineData ? stockDisplay(treemapInput(groupTotals(mineData))) : null
   // 회사 화면에 어디서 왔는지(P07, F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(바로 연 주소 — 「내 비중」 숨김)
   const [from, setFrom] = useState<CompanyFrom | null>(() => parseFrom(read(KEYS.companyFrom)))
@@ -246,7 +257,7 @@ export default function App() {
 
   const screen = (() => {
     // 서비스 줄 L05: 회사 자료가 없는 종목의 회사 주소는 모두 「준비중」(되돌려 보내지 않음)
-    if (pending) return <Pending name={stockName(viewTicker)} onBack={back} />
+    if (pending) return <Pending name={nameOf({ ticker: viewTicker })} onBack={back} />
     switch (view.name) {
       case 'start':
       case 'sheet':
@@ -288,13 +299,15 @@ export default function App() {
           <Input
             rows={shownRows}
             choices={choices}
+            nameOf={nameOf}
             saved={saved.length > 0}
             onChange={setRows}
             onSubmit={() => {
-              // 검사를 통과한 줄을 이 기기에 저장(막혀 있으면 저장 없이 계속, L06)
-              const ok = saveMine(safeLocalStorage(), shownRows)
+              // 검사를 통과한 줄을 이 기기에 저장(막혀 있으면 저장 없이 계속, L06). 이름 사본은 지금 종목 목록 이름으로 새로 적음(P07b)
+              const named = withNames(shownRows, choices)
+              const ok = saveMine(safeLocalStorage(), named)
               setSaveOk(ok)
-              if (ok) setSaved(shownRows)
+              if (ok) setSaved(named)
               go({ name: 'mine' })
             }}
             onClear={() => {

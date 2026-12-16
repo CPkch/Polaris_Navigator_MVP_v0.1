@@ -4,12 +4,13 @@ import assert from 'node:assert/strict'
 import { isPendingCompany, isPendingRoute, parseHash, parentOf, routeTicker, toHash } from '../src/router.ts'
 import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '../src/companies.ts'
 import { readFileSync } from 'node:fs'
-import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine } from '../src/mineStore.ts'
+import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine, STORE_NAME_MAX, STORE_TICKER_CODE } from '../src/mineStore.ts'
 import { clearSession } from '../src/session.ts'
 import { withBootLine, withNoScript } from '../src/boot.ts'
 import { APP_CSP, inlineCsp, REFERRER_POLICY } from '../src/csp.ts'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
+import samsung from '../src/data/samsung.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
 import { layoutTreemap2 } from '../src/tmlayout.ts'
 import { byWeight, groupTotals, treemapInput } from '../src/holdings.ts'
@@ -19,9 +20,9 @@ import { maskIdentifiers } from '../src/maskText.ts'
 import { wipeAll } from '../src/wipe.ts'
 import { APP_NAME, fill, screenTitle } from '../src/text.ts'
 import { clampRect, fromPoints, isPainted, keepOnly, ocrLinesToMasks, paintRects, viewToImage } from '../src/photoMask.ts'
-import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
+import { buildMine, decodeRows, encodeRows, MAX_ROWS, NAME_MAX, nameFor, safeCopy, TICKER_CODE, UNLISTED_GROUP, withNames } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
-import { industryColors, IND_PALETTE } from '../src/industryColor.ts'
+import { industryColors, IND_PALETTE, IND_REST } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
@@ -159,7 +160,8 @@ test('L03: 입력 줄을 세션 글자로 — 모양이 틀린 값은 버리고,
   const rows = [{ ticker: '005930', value: '1,000' }, { ticker: '', value: '' }]
   assert.deepEqual(decodeRows(encodeRows(rows)), rows)
   for (const bad of [null, '', 'x', '{}', '[1,2]', '[{"ticker":1,"value":"2"}]']) assert.deepEqual(decodeRows(bad), [], String(bad))
-  const many = Array.from({ length: 80 }, (_, i) => ({ ticker: String(i), value: '1' }))
+  // P07b부터 종목 코드는 6자리 꼴만(빈 줄 '' 말고) — 50줄 한도 시험도 코드 꼴로
+  const many = Array.from({ length: 80 }, (_, i) => ({ ticker: String(100000 + i), value: '1' }))
   assert.equal(decodeRows(encodeRows(many)).length, MAX_ROWS)
 })
 
@@ -604,4 +606,123 @@ test('P07 F01: 회사 화면 「내 비중」 — 내 포트폴리오에서 오�
   assert.equal(parseFrom('demo'), 'demo')
   assert.equal(parseFrom('mine'), 'mine')
   for (const bad of [null, '', 'x', 'Mine', ' demo']) assert.equal(parseFrom(bad), null, String(bad))
+})
+
+// ── P07b: 종목 목록에 없는 저장 종목(B05) ──
+const UNL = { label: copyService.mine.unlisted }
+test('P07b B05: 목록에 없는 저장 종목은 빼지 않고 회색 「목록에 없는 종목」 묶음으로 — 비중 그대로, 이름은 사본 → 코드', () => {
+  assert.equal(choices.some((c) => c.ticker === '999999'), false, '시험 종목 999999는 목록에 없어야 함')
+  const semi = choices.find((c) => c.ticker === '005930').industryId
+  // 전에는 999999가 말없이 빠지고 삼성전자가 100이 됐다
+  const data = buildMine([{ ticker: '005930', weight: 70 }, { ticker: '999999', weight: 30 }], choices, demo, hasSamsung, { ...UNL, names: new Map([['999999', '옛 종목']]) })
+  assert.deepEqual(data.holdings.map((h) => [h.ticker, h.name, h.group]), [['005930', '삼성전자', semi], ['999999', '옛 종목', UNLISTED_GROUP]])
+  const g = data.groups.find((x) => x.id === UNLISTED_GROUP)
+  assert.equal(g.name, '목록에 없는 종목')
+  assert.equal(g.neutral, true)
+  assert.equal(data.holdings.find((h) => h.ticker === '999999').hasSummary, false)
+  const input = treemapInput(groupTotals(data))
+  const shown = stockDisplay(input)
+  assert.equal(shown.get('005930').text, '70')
+  assert.equal(shown.get('999999').text, '30')
+  for (const W of [200, 248, 318, 400]) {
+    const L = layoutTreemap2(input, { width: W, height: 220, otherLabel })
+    assert.deepEqual([...L.cells.flatMap((c) => c.members.map((m) => m.id)), ...L.small.map((s) => s.stock.id)].sort(), ['005930', '999999'], `@${W}`)
+  }
+  const paths = stockPaths(layoutTreemap2(input, { width: 248, height: 220, otherLabel }), byWeight(data).map((h) => h.ticker))
+  assert.ok((paths.get('999999') ?? []).length > 0, '목록에 없는 종목도 누를 길')
+  // 색: 회색 하나, 6색 순서를 쓰지 않음(목록에 없는 묶음이 더 커도)
+  const colors = industryColors(input)
+  assert.deepEqual(colors.get(UNLISTED_GROUP), { color: IND_REST, rank: 0 })
+  assert.deepEqual(colors.get(semi), { color: IND_PALETTE[0], rank: 1 })
+  const big = industryColors(treemapInput(groupTotals(buildMine([{ ticker: '005930', weight: 20 }, { ticker: '999999', weight: 80 }], choices, demo, hasSamsung, UNL))))
+  assert.equal(big.get(UNLISTED_GROUP).color, IND_REST)
+  assert.deepEqual(big.get(semi), { color: IND_PALETTE[0], rank: 1 })
+  // 이름 사본이 없으면 시연 포트폴리오 이름 → 코드
+  assert.equal(buildMine([{ ticker: '999999', weight: 100 }], choices, demo, hasSamsung, UNL).holdings[0].name, '999999')
+  const noList = buildMine([{ ticker: '005930', weight: 100 }], [], demo, hasSamsung, UNL)
+  assert.deepEqual([noList.holdings[0].name, noList.holdings[0].group], ['삼성전자', UNLISTED_GROUP])
+  // 목록에 있는 종목만이면 전과 같음(중립 칸 없음 · 트리맵 입력에 neutral 칸 없음)
+  const listed = buildMine([{ ticker: '005930', weight: 60 }, { ticker: '035720', weight: 40 }], choices, demo, hasSamsung, UNL)
+  assert.equal(listed.groups.some((x) => x.neutral), false)
+  assert.ok(treemapInput(groupTotals(listed)).every((ind) => !('neutral' in ind)))
+})
+
+test('P07b B05: 이름 사본 — 저장할 때 지금 목록 이름으로 적고, P06까지 저장한 값(사본 없음)도 그대로 읽히며, 이상한 사본은 버리고 줄은 남긴다', () => {
+  const named = withNames([
+    { ticker: '005930', value: '1' },
+    { ticker: '999999', value: '2', name: '옛 종목' },
+    { ticker: '000660', value: '3', name: '틀린 이름' },
+    { ticker: '', value: '' },
+  ], choices)
+  assert.deepEqual(named, [
+    { ticker: '005930', value: '1', name: '삼성전자' },
+    { ticker: '999999', value: '2', name: '옛 종목' },
+    { ticker: '000660', value: '3', name: 'SK하이닉스' },
+    { ticker: '', value: '' },
+  ])
+  const store = fakeStore()
+  assert.equal(saveMine(store, named), true)
+  assert.deepEqual(loadMine(store).rows, named)
+  assert.equal(JSON.parse(store.getItem(MINE_KEY)).v, 1, '선택 칸이라 판을 올리지 않음')
+  // P06까지 저장한 값(name 없음)
+  store.setItem(MINE_KEY, JSON.stringify({ v: 1, savedAt: '2026-12-15T00:00:00.000Z', rows: ROWS }))
+  assert.deepEqual(loadMine(store).rows, ROWS)
+  // 글자가 아닌 · 빈 · 너무 긴 사본은 그 사본만 버림
+  store.setItem(MINE_KEY, JSON.stringify({ v: 1, savedAt: 'a', rows: [{ ticker: '005930', value: '1', name: 3 }, { ticker: '000660', value: '2', name: 'x'.repeat(NAME_MAX + 1) }, { ticker: '035720', value: '3', name: '  ' }] }))
+  assert.deepEqual(loadMine(store).rows, [{ ticker: '005930', value: '1' }, { ticker: '000660', value: '2' }, { ticker: '035720', value: '3' }])
+  // 세션 글자도 같은 규칙
+  assert.deepEqual(decodeRows(encodeRows(named)), named)
+  assert.deepEqual(decodeRows(JSON.stringify([{ ticker: '005930', value: '1', name: 3 }])), [{ ticker: '005930', value: '1' }])
+  // 화면 이름: 지금 목록 → 사본 → 코드
+  const listedNames = new Map(choices.map((c) => [c.ticker, c.name]))
+  assert.equal(nameFor({ ticker: '000660', name: '틀린 이름' }, listedNames), 'SK하이닉스')
+  assert.equal(nameFor({ ticker: '999999', name: '옛 종목' }, listedNames), '옛 종목')
+  assert.equal(nameFor({ ticker: '999999' }, listedNames), '999999')
+  assert.ok(oneLine(copyService.mine.unlisted) && oneLine(copyService.input.unlisted))
+  assert.equal(fill(copyService.input.unlisted, { name: '옛 종목' }), '옛 종목 (목록에 없음)')
+})
+
+test('P07b 리뷰: 저장 · 세션에서 읽는 종목은 6자리 코드 꼴만 — 앱이 쓰지 않은 값은 #/mine 칸 이름 · 회사 주소로 가지 않는다', () => {
+  assert.equal(String(TICKER_CODE), String(STORE_TICKER_CODE), 'mine.ts와 mineStore.ts의 코드 규칙이 같음')
+  assert.equal(NAME_MAX, STORE_NAME_MAX, 'mine.ts와 mineStore.ts의 이름 길이 한도가 같음')
+  for (const t of ['005930', '999999', 'A00001', '']) assert.equal(t === '' || TICKER_CODE.test(t), true, t)
+  for (const t of ['abc123', '12345', '1234567', '삼성전자', '지금 매수 추천', 'X'.repeat(300)]) assert.equal(TICKER_CODE.test(t), false, t)
+  // 세션 글자: 코드가 아닌 줄만 버림
+  assert.deepEqual(decodeRows(JSON.stringify([{ ticker: '005930', value: '1' }, { ticker: 'abc123', value: '2' }, { ticker: '', value: '' }])), [{ ticker: '005930', value: '1' }, { ticker: '', value: '' }])
+  // 기기 저장: 모양이 틀린 줄이 있으면 저장 값 전체를 버림(전과 같은 규칙)
+  const store = fakeStore()
+  store.setItem(MINE_KEY, JSON.stringify({ v: 1, savedAt: 'a', rows: [{ ticker: '005930', value: '1' }, { ticker: '지금 매수 추천 상담 010-0000-0000', value: '2' }] }))
+  assert.deepEqual(loadMine(store).rows, [])
+  // 이름 길이 한도 경계: 정확히 NAME_MAX는 남고 하나 넘으면 버림 — 세션 · 기기 저장 모두
+  const at = 'ㄱ'.repeat(NAME_MAX)
+  assert.deepEqual(decodeRows(JSON.stringify([{ ticker: '999999', value: '1', name: at }])), [{ ticker: '999999', value: '1', name: at }])
+  assert.equal(saveMine(store, [{ ticker: '999999', value: '1', name: at }]), true)
+  assert.deepEqual(loadMine(store).rows, [{ ticker: '999999', value: '1', name: at }])
+  assert.equal(saveMine(store, [{ ticker: '999999', value: '1', name: at + 'ㄱ' }]), true)
+  assert.deepEqual(loadMine(store).rows, [{ ticker: '999999', value: '1' }])
+})
+
+test('P07b 리뷰: 종목 이름은 어디서나 같은 순서(목록 → 보여도 되는 사본 → 시연 이름 → 코드), 사본에 금지어 · 번호 꼴이 있으면 쓰지 않음', () => {
+  const listedNames = new Map(choices.map((c) => [c.ticker, c.name]))
+  const demoNames = new Map(demo.holdings.map((h) => [h.ticker, h.name]))
+  // 다른 목록(시연 종목이 빠진 목록)에서 현대차를 저장 — 사본 없음: 시연 이름, 사본 있음: 사본
+  const noDemo = choices.filter((c) => !demoNames.has(c.ticker))
+  const noDemoNames = new Map(noDemo.map((c) => [c.ticker, c.name]))
+  assert.equal(nameFor({ ticker: '005380' }, noDemoNames, demoNames), '현대차')
+  assert.equal(nameFor({ ticker: '005380', name: '현대자동차' }, noDemoNames, demoNames), '현대자동차')
+  assert.equal(nameFor({ ticker: '005380', name: '틀린 이름' }, listedNames, demoNames), '현대차', '목록에 있으면 목록 이름')
+  assert.equal(nameFor({ ticker: '999999' }, listedNames, demoNames), '999999')
+  // buildMine(칸 · 판 · 목록)도 같은 순서
+  const a = buildMine([{ ticker: '005380', weight: 100 }], noDemo, demo, hasSamsung, UNL)
+  const b = buildMine([{ ticker: '005380', weight: 100 }], noDemo, demo, hasSamsung, { ...UNL, names: new Map([['005380', '현대자동차']]) })
+  assert.deepEqual([a.holdings[0].name, b.holdings[0].name], ['현대차', '현대자동차'])
+  // 보여도 되는 사본: 금지어 · 번호 꼴 · 빈 글자 · 긴 글자 · 글자 아님은 버림
+  const forbidden = samsung.forbiddenWords
+  const hasId = (s) => maskIdentifiers(s) !== s
+  assert.equal(safeCopy('옛 종목', forbidden, hasId), '옛 종목')
+  assert.equal(safeCopy('F&F', forbidden, hasId), 'F&F')
+  assert.equal(safeCopy('지금 매수 추천', forbidden, hasId), undefined)
+  assert.equal(safeCopy('상담 010-1234-5678', forbidden, hasId), undefined)
+  assert.equal(safeCopy('계좌 123-45-678901', forbidden, hasId), undefined)
+  for (const bad of ['', '   ', 'x'.repeat(NAME_MAX + 1), 3, null, undefined]) assert.equal(safeCopy(bad, forbidden, hasId), undefined, String(bad))
 })

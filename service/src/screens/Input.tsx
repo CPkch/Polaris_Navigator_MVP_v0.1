@@ -2,7 +2,7 @@ import { AMOUNT_MAX_CHARS } from '../portfolio'
 import { useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
-import { copyService } from '../copy'
+import { copyService, fill } from '../copy'
 import { validateAmounts } from '../portfolio'
 import { MAX_ROWS, type MineRow, type StockChoice } from '../mine'
 
@@ -14,6 +14,8 @@ import { MAX_ROWS, type MineRow, type StockChoice } from '../mine'
 export interface InputProps {
   rows: MineRow[]
   choices: StockChoice[]
+  // 서비스 줄 P07b: 종목 이름(목록 → 이름 사본 → 시연 이름 → 코드, App이 mine.nameFor로 — #/mine · 「준비중」과 같은 이름)
+  nameOf: (r: MineRow) => string
   onChange: (rows: MineRow[]) => void
   onSubmit: () => void // 검사를 통과했을 때만 부른다
   saved: boolean // 이 기기에 저장한 포트폴리오가 있음(L06)
@@ -23,11 +25,11 @@ export interface InputProps {
 
 const EMPTY: MineRow = { ticker: '', value: '' }
 
-export default function Input({ rows, choices, saved, onChange, onSubmit, onClear, onBack }: InputProps) {
+export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit, onClear, onBack }: InputProps) {
   const t = copyService.input
   const [error, setError] = useState<{ reason: string; row: number } | null>(null)
   const list = rows.length > 0 ? rows : [EMPTY]
-  const nameOf = new Map(choices.map((c) => [c.ticker, c.name]))
+  const listed = new Set(choices.map((c) => c.ticker))
 
   const change = (next: MineRow[]) => {
     onChange(next)
@@ -46,7 +48,7 @@ export default function Input({ rows, choices, saved, onChange, onSubmit, onClea
   }
   const submit = () => {
     const check = validateAmounts(
-      list.map((r) => ({ ticker: r.ticker, name: nameOf.get(r.ticker) ?? r.ticker, value: r.value })),
+      list.map((r) => ({ ticker: r.ticker, name: nameOf(r), value: r.value })),
       t.errors,
     )
     if (!check.ok) {
@@ -85,9 +87,13 @@ export default function Input({ rows, choices, saved, onChange, onSubmit, onClea
                 className="sk-select"
                 value={r.ticker}
                 aria-invalid={bad && r.ticker === '' ? true : undefined}
-                onChange={(e) => set(i, { ticker: e.target.value })}
+                // 종목을 바꾸면 옛 종목의 이름 사본을 버린다(P07b — 다음 저장에서 새 종목 이름으로 적힘)
+                onChange={(e) => set(i, { ticker: e.target.value, name: undefined })}
               >
                 <option value="">{t.pick}</option>
+                {/* 서비스 줄 P07b: 저장한 종목이 지금 종목 목록에 없으면 그 줄에만 「이름 (목록에 없음)」.
+                    전에는 맞는 선택지가 없어 그 줄이 「종목 고르기」(안 고른 것)처럼 보였는데 비중에는 들어갔다. */}
+                {r.ticker !== '' && !listed.has(r.ticker) && <option value={r.ticker}>{fill(t.unlisted, { name: nameOf(r) })}</option>}
                 {choices.map((c) => (
                   <option key={c.ticker} value={c.ticker}>
                     {c.name}

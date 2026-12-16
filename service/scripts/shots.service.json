@@ -1154,5 +1154,201 @@
       "base": "preview",
       "path": "#/info/version?guide=off"
     }
+  ],
+  "P07": [
+    {
+      "name": "mine-company",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 70%",
+      "full": false
+    },
+    {
+      "name": "demo-company",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 40%",
+      "full": false
+    },
+    {
+      "name": "direct-company",
+      "base": "preview",
+      "path": "#/company/005930",
+      "expectHash": "#/company/005930",
+      "expectNoText": "내 비중",
+      "full": false
+    },
+    {
+      "name": "restart-clears-from",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "goto": "#/start"
+        },
+        {
+          "goto": "#/company/005930"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectNoText": "내 비중",
+      "full": false
+    },
+    {
+      "name": "unlisted-mine",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "999999",
+                "value": "3000000",
+                "name": "옛 종목"
+              }
+            ]
+          }
+        }
+      },
+      "expectText": [
+        "목록에 없는 종목",
+        "옛 종목"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": true
+    },
+    {
+      "name": "unlisted-input",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "999999",
+                "value": "3000000",
+                "name": "옛 종목"
+              }
+            ]
+          }
+        }
+      },
+      "expectText": "옛 종목 (목록에 없음)",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "unlisted-pending",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "999999",
+                "value": "3000000",
+                "name": "옛 종목"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"999999\"]"
+        }
+      ],
+      "expectHash": "#/company/999999",
+      "expectText": [
+        "옛 종목",
+        "준비중"
+      ],
+      "full": false
+    }
   ]
 }

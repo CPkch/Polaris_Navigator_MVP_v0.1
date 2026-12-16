@@ -33,6 +33,7 @@ export interface TmIndustryIn {
   name: string
   stocks: TmStockIn[]
   color?: string
+  neutral?: boolean // 그릴 때만 씀(배치에는 쓰지 않음) — 「목록에 없는 종목」 묶음은 회색(industryColor.ts, P07b)
 }
 
 export interface TmOptions2 {

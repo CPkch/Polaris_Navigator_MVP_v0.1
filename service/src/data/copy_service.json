@@ -18,6 +18,7 @@
     "stock": "종목",
     "amount": "평가금액(원)",
     "pick": "종목 고르기",
+    "unlisted": "{name} (목록에 없음)",
     "add": "종목 추가",
     "remove": "지우기",
     "submit": "트리맵 보기",
@@ -34,7 +35,8 @@
     "clear": "저장한 포트폴리오 지우기"
   },
   "mine": {
-    "saveFailed": "이 기기에 저장하지 못했어요"
+    "saveFailed": "이 기기에 저장하지 못했어요",
+    "unlisted": "목록에 없는 종목"
   },
   "boot": {
     "loading": "읽는 중",

@@ -3,6 +3,7 @@
 // - 하나라도 없으면 모든 산업을 비중 큰 순서로 정해 둔 색 6개(var(--ind-1) ~ var(--ind-6), styles.css :root),
 //   일곱째부터는 회색 하나(var(--ind-rest)). 자료 색과 섞으면 다른 산업이 같은 색이 될 수 있어서 섞지 않는다(L01 고침 2).
 // - 빨강은 쓰지 않는다(등락 색으로 읽히지 않게). 색은 산업 구분에만 쓴다.
+// - 중립 묶음(neutral — 종목 목록에 없는 저장 종목, 서비스 줄 P07b)은 비중과 상관없이 회색 하나(var(--ind-rest))이고 6색 순서를 쓰지 않는다.
 // 순수 함수(가져오는 값 없음) — scripts/test-tmlayout.mjs가 직접 시험한다.
 // 이 파일을 빼려면 Treemap.tsx · Overview.tsx의 industryColors 두 줄을 지우면 된다(칸은 종목 색 → 산업 자료 색 → 중립 --tm-box).
 import type { TmIndustryIn } from './tmlayout'
@@ -12,7 +13,7 @@ export const IND_REST = 'var(--ind-rest)'
 
 export interface IndustryColor {
   color: string
-  rank: number // 자료 색이 없는 산업끼리 비중 큰 순서(1부터). 자료 색이면 0.
+  rank: number // 자료 색이 없는 산업끼리 비중 큰 순서(1부터). 자료 색이거나 중립 묶음이면 0.
 }
 
 // 산업마다 유효 비중의 합(가장 큰 종목 비중으로 먼저 나눠 아주 큰 값도 Infinity가 되지 않게). 순서만 쓴다.
@@ -41,7 +42,8 @@ export function industryColors(input: TmIndustryIn[]): Map<string, IndustryColor
   const unassigned: Array<{ id: string; share: number }> = []
   for (const ind of input) {
     if (out.has(ind.id) || unassigned.some((u) => u.id === ind.id)) continue
-    if (data && ind.color) out.set(ind.id, { color: ind.color, rank: 0 })
+    if (ind.neutral) out.set(ind.id, { color: IND_REST, rank: 0 })
+    else if (data && ind.color) out.set(ind.id, { color: ind.color, rank: 0 })
     else unassigned.push({ id: ind.id, share: shares.get(ind.id) ?? 0 })
   }
   unassigned
