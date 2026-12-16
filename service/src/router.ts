@@ -200,6 +200,20 @@ export function replaceRoute(route: Route, from: CompanyFrom | null = entryFrom(
   window.history.replaceState(entryState(historyIndex(), from), '', toHash(route))
 }
 
+// 지금 기록 항목을 앱이 만들었는지(순번이 있음). 새로 고침 · 개발 모드의 두 번째 마운트에서는 참, 바로 연 주소(새 탭 · 링크 · 즐겨찾기)에서는 거짓
+export function isAppEntry(): boolean {
+  return typeof (window.history.state as EntryState | null)?.polaris === 'number'
+}
+
+// 서비스 줄 P12(점검 G22): 바로 연 주소가 시작 화면이 아니면 그 아래에 부모 화면 항목을 하나 넣는다(부모 = 순번 0, 연 화면 = 순번 1).
+// 폰의 뒤로가 앱을 닫는 대신 부모 화면으로 가고(앱 안 뒤로 버튼과 같은 곳), 「처음으로」는 순번 0까지 되감아 시작 화면으로 바꿔 넣는다.
+// 연 항목에 미리 있던 from(18장 점검의 S06 seed 등)은 연 화면 항목에 그대로 옮긴다. 앱이 만든 항목(새로 고침)에는 다시 넣지 않는다 — App이 isAppEntry로 거른다.
+export function openFirst(route: Route, parent: Route): void {
+  const from = entryFrom()
+  window.history.replaceState(entryState(0, null), '', toHash(parent))
+  window.history.pushState(entryState(1, from), '', toHash(route))
+}
+
 // 서비스 줄 L05: 회사 주소(회사 · 분석 · 대화 · 퀴즈 · 끝 · 출처)의 종목. 출처 주소에 종목이 없으면 기본 회사. 회사 주소가 아니면 null.
 export function routeTicker(route: Route, defaultTicker: string): string | null {
   switch (route.name) {

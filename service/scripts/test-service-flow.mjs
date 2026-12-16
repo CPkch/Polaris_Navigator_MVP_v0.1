@@ -1,7 +1,7 @@
 // 서비스 줄 흐름 규칙 시험(L02~). 가져오는 것이 없는 순수 모듈만 node --test로 직접 불러온다.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { entryFrom, historyIndex, isPendingCompany, isPendingRoute, parseHash, parentOf, pushRoute, replaceRoute, routeTicker, START, toHash } from '../src/router.ts'
+import { entryFrom, historyIndex, isAppEntry, isPendingCompany, isPendingRoute, openFirst, parseHash, parentOf, pushRoute, replaceRoute, routeTicker, START, toHash } from '../src/router.ts'
 import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '../src/companies.ts'
 import { readFileSync } from 'node:fs'
 import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine, STORE_NAME_MAX, STORE_TICKER_CODE } from '../src/mineStore.ts'
@@ -863,4 +863,40 @@ test('P11 종목 찾기: 코드 · 이름 · 초성(쓰는 중인 「삼ㅅ」�
   // 초성 · 정리 도우미
   assert.equal(choseong('SK하이닉스'), 'SKㅎㅇㄴㅅ')
   assert.equal(normalize(' ＡＢ c '), 'abc')
+})
+
+
+// ── P12: 바로 연 주소 아래에 부모 항목 ──
+test('P12 G22: 바로 연 주소(앱이 만들지 않은 항목)는 아래에 부모 항목을 넣고(순번 0 · 1), 미리 있던 from은 연 화면에 옮기며, 앱이 만든 항목(새로 고침)은 다시 넣지 않는다', () => {
+  const entries = [{ state: null, url: '#/company/005930' }]
+  let at = 0
+  const history = {
+    get state() { return entries[at].state },
+    pushState(state, _t, url) { entries.splice(at + 1); entries.push({ state, url }); at++ },
+    replaceState(state, _t, url) { entries[at] = { state, url } },
+  }
+  const saved = globalThis.window
+  globalThis.window = { history }
+  try {
+    assert.equal(isAppEntry(), false, '새 탭 · 링크')
+    const r = parseHash('#/company/005930')
+    openFirst(r, parentOf(r))
+    assert.deepEqual(entries.map((e) => [e.url, e.state]), [['#/overview', { polaris: 0 }], ['#/company/005930', { polaris: 1 }]])
+    assert.equal(isAppEntry(), true, '이제 앱이 만든 항목 → 새로 고침 · 두 번째 마운트에서는 다시 넣지 않음')
+    assert.equal(historyIndex(), 1, '뒤로 갈 곳 있음')
+    // 18장 점검 S06처럼 미리 from이 있는 항목: 연 화면 항목에 옮김
+    entries.length = 0; entries.push({ state: { from: 'demo' }, url: '#/company/005930' }); at = 0
+    assert.equal(isAppEntry(), false)
+    openFirst(r, parentOf(r))
+    assert.deepEqual(entries.map((e) => e.state), [{ polaris: 0 }, { polaris: 1, from: 'demo' }])
+    assert.equal(entryFrom(), 'demo')
+    // 부모: 준비중(회사 주소) → 오버뷰, 출처 → 분석, 내 포트폴리오 → 입력, 없는 주소 → 시작, 시작은 부모가 자기 자신(App이 넣지 않음)
+    assert.deepEqual(parentOf(parseHash('#/company/000660')), { name: 'overview' })
+    assert.deepEqual(parentOf(parseHash('#/source/verdict')), { name: 'analysis', ticker: '005930', how: null })
+    assert.deepEqual(parentOf(parseHash('#/mine')), { name: 'input' })
+    assert.deepEqual(parentOf(parseHash('#/nothing')), START)
+    assert.deepEqual(parentOf(parseHash('#/start')), START)
+  } finally {
+    globalThis.window = saved
+  }
 })

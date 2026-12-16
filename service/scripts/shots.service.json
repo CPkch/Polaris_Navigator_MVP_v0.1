@@ -1919,5 +1919,158 @@
       "expectFocus": "[data-pill=\"ds\"]",
       "full": false
     }
+  ],
+  "P12": [
+    {
+      "name": "deeplink-company-back",
+      "base": "preview",
+      "path": "#/company/005930",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/overview",
+      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "full": false
+    },
+    {
+      "name": "deeplink-pending-back",
+      "base": "preview",
+      "path": "#/company/000660",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/overview",
+      "full": false
+    },
+    {
+      "name": "deeplink-source-back",
+      "base": "preview",
+      "path": "#/source/verdict",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/analysis/005930",
+      "full": false
+    },
+    {
+      "name": "deeplink-mine-back",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/input",
+      "expectText": "직접 입력",
+      "full": false
+    },
+    {
+      "name": "deeplink-notfound-back",
+      "base": "preview",
+      "path": "#/nothing/here",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/start",
+      "full": false
+    },
+    {
+      "name": "deeplink-reload-once",
+      "base": "preview",
+      "path": "#/company/005930",
+      "steps": [
+        {
+          "reload": true
+        },
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/overview",
+      "full": false
+    },
+    {
+      "name": "deeplink-forward",
+      "base": "preview",
+      "path": "#/company/005930",
+      "steps": [
+        {
+          "back": true
+        },
+        {
+          "forward": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "2025 사업보고서 기준",
+      "expectNoText": "내 비중",
+      "full": false
+    },
+    {
+      "name": "deeplink-restart",
+      "base": "preview",
+      "path": "#/done/005930",
+      "steps": [
+        {
+          "click": ".done-restart"
+        }
+      ],
+      "expectHash": "#/start",
+      "expectText": "보유 종목으로",
+      "full": false
+    },
+    {
+      "name": "deeplink-inapp-back",
+      "base": "preview",
+      "path": "#/analysis/005930",
+      "steps": [
+        {
+          "click": ".back-btn"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "full": false
+    },
+    {
+      "name": "deeplink-pending-chat-back",
+      "base": "preview",
+      "path": "#/chat/035720",
+      "steps": [
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/overview",
+      "full": false
+    }
   ]
 }
