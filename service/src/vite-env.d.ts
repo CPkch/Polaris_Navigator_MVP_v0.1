@@ -5,3 +5,8 @@ declare module '@stock-list' {
   const value: unknown
   export default value
 }
+
+// 서비스 줄 P05: 빌드 정보(vite.config.ts define) — 버전 정보 화면 한 줄(문의 때 어느 판인지)
+declare const __APP_VERSION__: string
+declare const __BUILD_COMMIT__: string
+declare const __BUILD_DATE__: string

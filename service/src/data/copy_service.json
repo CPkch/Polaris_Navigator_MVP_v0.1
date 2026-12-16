@@ -53,7 +53,12 @@
     "terms": "이용약관",
     "privacy": "개인정보 처리방침",
     "contact": "문의",
-    "version": "버전 정보"
+    "version": "버전 정보",
+    "wipe": "이 기기의 내 자료 모두 지우기",
+    "wipeConfirm": "한 번 더 누르면 모두 지워요",
+    "wipeDone": "이 기기의 내 자료를 지웠어요",
+    "wipeFailed": "지우지 못했어요",
+    "versionLine": "버전 {version} · {commit} · {date}"
   },
   "infoNav": "안내"
 }

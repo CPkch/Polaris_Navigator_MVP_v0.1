@@ -26,6 +26,7 @@ import Info from './screens/Info'
 import { demo, holdingOf } from './demo'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
+import { browserStores, wipeAll } from './wipe'
 import { stockChoices } from './stockList'
 import { validateAmounts } from './portfolio'
 import { copyService } from './copy'
@@ -209,6 +210,19 @@ export default function App() {
     }
   }
 
+  // 서비스 줄 P05: 이 기기의 내 자료 모두 지우기(개인정보 처리방침 화면) — 저장소를 지우고 화면 상태도 비운다
+  const wipeDevice = () => {
+    const { local, session } = browserStores()
+    const r = wipeAll(local, session)
+    setSaved([])
+    setRows([])
+    setStep(0)
+    setOfferRaw(null)
+    setRatios(false)
+    setQuiz('')
+    return r.ok
+  }
+
   const toSource = (t: SourceTarget) => go(sourceRoute(t, viewTicker))
   const analysis: Route = { name: 'analysis', ticker: viewTicker, how: null }
   const quizRoute: Route = { name: 'quiz', ticker: viewTicker }
@@ -248,7 +262,7 @@ export default function App() {
       case 'notfound':
         return <NotFound onHome={() => swap(START)} />
       case 'info':
-        return <Info page={view.page} onBack={back} />
+        return <Info page={view.page} onBack={back} onWipe={wipeDevice} />
       case 'input':
         return (
           <Input
