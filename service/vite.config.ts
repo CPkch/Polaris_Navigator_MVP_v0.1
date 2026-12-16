@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { withBootLine, withNoScript } from './src/boot'
+import { APP_CSP, REFERRER_POLICY } from './src/csp'
 
 // 서비스 줄 L04: 종목 목록 파일을 빌드 때 넣는다. 기본은 src/data/stocks.json, STOCK_LIST=경로 로 다른 목록을 바꿔 끼운다.
 const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
@@ -15,6 +16,15 @@ export default defineConfig({
     react(),
     // 「읽는 중」 한 줄(L07) + 자바스크립트가 꺼졌을 때 한 줄(P01)
     { name: 'boot-line', transformIndexHtml: (html) => withNoScript(withBootLine(html, copyService.boot.loading), copyService.boot.noscript) },
+    // 서비스 줄 P02: 빌드 결과에만 CSP · referrer meta(개발 서버는 인라인 스크립트를 써서 넣지 않음, src/csp.ts)
+    {
+      name: 'security-meta',
+      apply: 'build',
+      transformIndexHtml: () => [
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: APP_CSP }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { name: 'referrer', content: REFERRER_POLICY }, injectTo: 'head-prepend' },
+      ],
+    },
   ],
   resolve: { alias: { '@stock-list': stockList } },
 })

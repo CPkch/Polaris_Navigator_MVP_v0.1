@@ -8,6 +8,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
+import { inlineCsp } from '../src/csp.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const dist = process.argv[2] ?? join(root, 'dist')
@@ -108,10 +110,17 @@ css = css.replace(/@font-face\s*{[^}]*}/g, (block) => {
 
 // ── 한 장으로 ──
 const script = (consts.join('\n') + '\n' + js).replace(/<\/script/gi, '<\\/script')
+// 서비스 줄 P02: 빌드 결과의 CSP('self')는 HTML 안에 넣은 JS · CSS를 막는다 → 넣은 글자의 sha256만 허용하는 정책으로 바꾼다
+const styleText = `\n${css}\n`
+const scriptText = `\n${script}\n`
+const sha = (s) => createHash('sha256').update(s, 'utf8').digest('base64')
+const cspMeta = `<meta http-equiv="Content-Security-Policy" content="${inlineCsp(sha(scriptText), sha(styleText))}">`
+const appCsp = /<meta http-equiv="Content-Security-Policy"[^>]*>/
+html = appCsp.test(html) ? html.replace(appCsp, () => cspMeta) : html.replace('<head>', () => `<head>\n    ${cspMeta}`)
 html = html
   .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
-  .replace(cssRef[0], () => `<style>\n${css}\n</style>`)
-  .replace(jsRef[0], () => `<script type="module">\n${script}\n</script>`)
+  .replace(cssRef[0], () => `<style>${styleText}</style>`)
+  .replace(jsRef[0], () => `<script type="module">${scriptText}</script>`)
 if (/src="\.\/assets|href="\.\/assets/.test(html)) throw new Error('바깥 파일을 가리키는 줄이 남아 있음')
 const leftovers = [...script.matchAll(/["'`](?:\.\/)?images\/[\w.-]+\.(webp|png|jpe?g|svg)["'`]/g)].map((m) => m[0])
 if (leftovers.length) throw new Error(`그림 주소가 남아 있음: ${leftovers.join(', ')}`)
