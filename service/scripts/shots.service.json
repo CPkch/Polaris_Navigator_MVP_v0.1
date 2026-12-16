@@ -1027,5 +1027,37 @@
       "expectHash": "#/start",
       "full": false
     }
+  ],
+  "P01": [
+    {
+      "name": "error-fallback",
+      "base": "dev",
+      "path": "?crash=1",
+      "allowErrors": [
+        "dev crash",
+        "DevCrash",
+        "ErrorBoundary"
+      ]
+    },
+    {
+      "name": "notfound-spoof",
+      "base": "preview",
+      "path": "#/company/%EC%A7%80%EA%B8%88%20%EB%A7%A4%EC%88%98%20%EC%B6%94%EC%B2%9C%20-%20%EC%83%81%EB%8B%B4%20010-0000-0000"
+    },
+    {
+      "name": "notfound-percent",
+      "base": "preview",
+      "path": "#/%"
+    },
+    {
+      "name": "S05-overview",
+      "base": "preview",
+      "path": "#/overview",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ]
+    }
   ]
 }

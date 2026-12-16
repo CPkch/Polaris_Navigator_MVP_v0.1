@@ -38,9 +38,19 @@ function query(hash: string): URLSearchParams {
 
 export function parseHash(hash: string, defaultTicker = '005930'): Route {
   const path = hash.replace(/^#\/?/, '').split('?')[0]
-  const parts = path.split('/').filter(Boolean).map((p) => decodeURIComponent(p))
+  let parts: string[]
+  try {
+    parts = path.split('/').filter(Boolean).map((p) => decodeURIComponent(p))
+  } catch {
+    // 서비스 줄 P01: 깨진 % 글자(예: #/%)는 「없는 주소」. 던지면 첫 그리기에서 앱 전체가 빈 화면이 된다.
+    return { name: 'notfound', path }
+  }
   const params = query(hash)
   const ticker = parts[1] || defaultTicker
+  // 서비스 줄 P01: 회사 주소의 종목 칸은 종목 코드 꼴(6자리)만 받는다. 아니면 「없는 주소」 —
+  // 링크에 넣은 아무 글자가 「준비중」 화면 큰 제목으로 나오지 않게(금지어 검사를 거치지 않는 글자)
+  const badTicker = parts[1] !== undefined && !TICKER_RE.test(parts[1])
+  if (badTicker && ['company', 'analysis', 'chat', 'quiz', 'done'].includes(parts[0])) return { name: 'notfound', path }
   switch (parts[0]) {
     case 'start':
       return parts[1] === 'sheet' ? { name: 'sheet' } : START

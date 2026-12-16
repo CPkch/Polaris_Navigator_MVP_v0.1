@@ -261,3 +261,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ── 그리기 오류 대체 화면(P01): 앱 부품(Screen) 없이 — 제목 1 + 버튼 1 + 고지 ── */
+.sk-fallback {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--sk-bg);
+}
+.sk-fallback .disclaimer {
+  margin-top: auto;
+}

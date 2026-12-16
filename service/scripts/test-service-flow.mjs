@@ -6,7 +6,7 @@ import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '.
 import { readFileSync } from 'node:fs'
 import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine } from '../src/mineStore.ts'
 import { clearSession } from '../src/session.ts'
-import { withBootLine } from '../src/boot.ts'
+import { withBootLine, withNoScript } from '../src/boot.ts'
 import copyService from '../src/data/copy_service.json' with { type: 'json' }
 import demo from '../src/data/demo_portfolio.json' with { type: 'json' }
 import { cellPressable, stockPaths, TAP_MIN } from '../src/stockPaths.ts'
@@ -432,4 +432,25 @@ test('L08: 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보 
   }
   for (const h of ['#/info', '#/info/xyz', '#/info/terms/more']) assert.equal(parseHash(h).name, 'notfound', h)
   assert.ok(oneLine(copyService.pending.status) && oneLine(copyService.infoNav))
+})
+
+test('P01 주소 안전: 깨진 % 글자 · 종목 코드 꼴이 아닌 회사 주소는 「없는 주소」(던지지 않음, 링크 글자가 큰 제목에 나오지 않음)', () => {
+  for (const h of ['#/%', '#/%E0', '#/company/%E0%A4%A', '#/info/%']) assert.equal(parseHash(h).name, 'notfound', h)
+  const spoof = '#/company/' + encodeURIComponent('지금 매수 추천 - 상담 010-0000-0000')
+  assert.equal(parseHash(spoof).name, 'notfound')
+  for (const n of ['company', 'analysis', 'chat', 'quiz', 'done']) {
+    assert.equal(parseHash(`#/${n}/abc`).name, 'notfound', n)
+    assert.equal(parseHash(`#/${n}/` + 'x'.repeat(5000)).name, 'notfound', n)
+    assert.equal(parseHash(`#/${n}/000660`).name, n)
+  }
+  assert.equal(parseHash('#/company').name, 'company') // 종목 칸이 없으면 기본 회사(예전 그대로)
+  assert.deepEqual(parseHash('#/company/005930/seg/ds'), { name: 'company', ticker: '005930', seg: 'ds' })
+})
+
+test('P01 대체 화면 · noscript: 글자는 copy_service.json에 한 줄씩, noscript는 #root 바로 뒤', () => {
+  assert.ok(oneLine(copyService.error.title) && oneLine(copyService.error.home) && oneLine(copyService.boot.noscript))
+  const html = withNoScript(withBootLine('<body><div id="root"></div><script></script></body>', copyService.boot.loading), copyService.boot.noscript)
+  assert.ok(html.includes('</p></div><noscript><p class="sk-status" data-slot="boot.noscript">'))
+  assert.ok(withNoScript('<div id="root"></div>', '<x>').includes('&lt;x&gt;'))
+  assert.equal(withNoScript('<main></main>', 'x'), '<main></main>') // 자리가 없으면 그대로
 })
