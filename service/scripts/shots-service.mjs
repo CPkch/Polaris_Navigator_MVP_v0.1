@@ -10,6 +10,7 @@
 // - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로},
 //          {clearSession: true}(탭 세션 비우기 — 새 탭처럼)]
 // - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
+// - expectText · expectNoText: 끝났을 때 그 글자가 화면에 있어야 / 없어야 함(expectNoText는 P07 — 바로 연 회사 주소에 「내 비중」 없음)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // - blockJs: true면 앱 글(.js)을 받지 않는다(「읽는 중」 상태, L07). 그때 생기는 불러오기 오류는 세지 않는다.
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
@@ -205,7 +206,8 @@ for (const t of targets) {
     if (t.expectText) {
       for (const s of [].concat(t.expectText)) if (!(await page.locator(`text=${s}`).count())) problems.push(`글자 없음: ${s}`)
     }
-    const row = { name: t.name, width, file: `shots/loop/${lap}-${t.name}-${width}.png`, height: seen.height, problems }
+    for (const s of [].concat(t.expectNoText ?? [])) if (await page.locator(`text=${s}`).count()) problems.push(`글자가 있음: ${s}`)
+    const row ={ name: t.name, width, file: `shots/loop/${lap}-${t.name}-${width}.png`, height: seen.height, problems }
     report.push(row)
     if (problems.length) bad++
     console.log(`${problems.length ? 'FAIL' : 'ok  '}  ${lap} ${t.name} @${width}  높이 ${seen.height}${problems.length ? '\n      ' + problems.join('\n      ') : ''}`)

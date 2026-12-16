@@ -8,6 +8,7 @@ export const KEYS = {
   quiz: 'polaris-v6-quiz', // 내가 쓴 문장
   guide: 'polaris-v6-guide', // "off" — 안내 모드 끔(처음으로에도 남김)
   input: 'polaris-v6-input', // 서비스 줄 L03: 직접 입력 줄(JSON, 종목 · 금액 글자) — 이 기기 탭 안에만, #/start에서 지움
+  companyFrom: 'polaris-v6-company-from', // 서비스 줄 P07: 회사 화면에 어디서 왔는지 "demo"(예시 오버뷰) · "mine"(내 포트폴리오) — S6 「내 비중」 숫자를 고른다
 } as const
 
 const PREFIX = 'polaris-v6-'

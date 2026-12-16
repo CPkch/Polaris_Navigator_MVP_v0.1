@@ -23,7 +23,10 @@ import Pending from './screens/Pending'
 import Input from './screens/Input'
 import NotFound from './screens/NotFound'
 import Info from './screens/Info'
-import { demo, holdingOf } from './demo'
+import { demo, groupTotals, holdingOf } from './demo'
+import { treemapInput } from './holdings'
+import { stockDisplay } from './tmlayout'
+import { companyWeight, parseFrom, type CompanyFrom } from './companyWeight'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
@@ -98,6 +101,11 @@ export default function App() {
   const [saveOk, setSaveOk] = useState(true) // 마지막 저장이 됐는지(L07에서 상태 줄로)
   const shownRows = rows.length > 0 ? rows : saved
   const mine = checkRows(shownRows)
+  // 내 포트폴리오 오버뷰 자료(#/mine)와 표시 숫자 — 트리맵 · 판 · 회사 화면 「내 비중」이 같은 값(P07)
+  const mineData = mine.ok ? buildMine(mine.holdings, choices, demo, hasCompany) : null
+  const mineShown = mineData ? stockDisplay(treemapInput(groupTotals(mineData))) : null
+  // 회사 화면에 어디서 왔는지(P07, F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(바로 연 주소 — 「내 비중」 숨김)
+  const [from, setFrom] = useState<CompanyFrom | null>(() => parseFrom(read(KEYS.companyFrom)))
 
   const offer = offerState(script, step, offerRaw)
   const redirect = redirectOf(route, mine.ok)
@@ -114,6 +122,7 @@ export default function App() {
   useEffect(() => write(KEYS.ratios, ratios ? '1' : null), [ratios])
   useEffect(() => write(KEYS.quiz, quiz !== '' ? quiz : null), [quiz])
   useEffect(() => write(KEYS.input, rows.some((r) => r.ticker !== '' || r.value.trim() !== '') ? encodeRows(rows) : null), [rows])
+  useEffect(() => write(KEYS.companyFrom, from), [from])
 
   // S1(#/start)을 열면 guide를 뺀 세션을 지운다(시연 되돌리기, 마스터 2장)
   const resetSession = () => {
@@ -123,6 +132,7 @@ export default function App() {
     setRatios(false)
     setQuiz('')
     setRows([])
+    setFrom(null)
   }
   useLayoutEffect(() => {
     if (view.name === 'start') resetSession()
@@ -226,6 +236,7 @@ export default function App() {
     setOfferRaw(null)
     setRatios(false)
     setQuiz('')
+    setFrom(null)
     return r.ok
   }
 
@@ -262,7 +273,10 @@ export default function App() {
           <Overview
             onBack={back}
             onEdit={() => go({ name: 'holdings' })}
-            onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
+            onCompany={(ticker) => {
+              setFrom('demo')
+              go({ name: 'company', ticker, seg: null })
+            }}
           />
         )
       case 'notfound':
@@ -292,15 +306,18 @@ export default function App() {
           />
         )
       case 'mine':
-        if (!mine.ok) return null // 입력 화면으로 바꾸는 중(redirectOf)
+        if (!mineData) return null // 입력 화면으로 바꾸는 중(redirectOf)
         return (
           <Overview
-            data={buildMine(mine.holdings, choices, demo, hasCompany)}
+            data={mineData}
             mode="mine"
             notice={saveOk ? undefined : copyService.mine.saveFailed}
             onBack={back}
             onEdit={() => go({ name: 'input' })}
-            onCompany={(ticker) => go({ name: 'company', ticker, seg: null })}
+            onCompany={(ticker) => {
+              setFrom('mine')
+              go({ name: 'company', ticker, seg: null })
+            }}
           />
         )
       case 'company':
@@ -308,6 +325,7 @@ export default function App() {
           <Company
             ticker={view.ticker}
             seg={view.seg}
+            weight={companyWeight(view.ticker, from, demo.holdings, mineShown) ?? undefined}
             onBack={back}
             onSegment={(id) =>
               view.seg ? swap({ name: 'company', ticker: view.ticker, seg: id }) : go({ name: 'company', ticker: view.ticker, seg: id })
