@@ -3,7 +3,7 @@ import { companyViewOf, type CompanyView } from './data'
 import { DEFAULT_TICKER, hasCompanyData } from './companies'
 import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
-import { canGoBack, entryFrom, historyIndex, isPendingRoute, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
+import { canGoBack, entryFrom, historyIndex, isAppEntry, isPendingRoute, openFirst, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
@@ -179,7 +179,12 @@ export default function App() {
 
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
-    replaceRoute(initialRoute())
+    // 서비스 줄 P12: 바로 연 주소(앱이 만들지 않은 항목)가 시작 화면이 아니면 아래에 부모 화면 항목을 넣는다 — 폰의 뒤로가 앱을 닫지 않게(G22)
+    const first = initialRoute()
+    // 「준비중」 화면(회사 자료 없는 종목)의 부모 = 오버뷰 — 같은 종목의 부모도 「준비중」이라(back()과 같은 규칙)
+    if (!isAppEntry() && first.name !== 'start')
+      openFirst(first, isPendingRoute(first, hasCompany, TICKER) ? { name: 'overview' } : parentOf(first, routeTicker(first, TICKER) ?? TICKER))
+    else replaceRoute(first)
     const onPop = () => {
       if (restarting.current) {
         // 「처음으로」: 기록 맨 앞까지 되감은 뒤 시작 화면으로 바꿔 넣는다
