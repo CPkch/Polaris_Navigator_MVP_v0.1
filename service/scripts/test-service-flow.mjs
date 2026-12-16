@@ -16,6 +16,8 @@ import { byWeight, groupTotals, treemapInput } from '../src/holdings.ts'
 import { randomCases, TREEMAP_CASES } from '../src/dev/treemapFixtures.ts'
 import { AMOUNT_MAX_CHARS, parseAmount, validateAmounts } from '../src/portfolio.ts'
 import { maskIdentifiers } from '../src/maskText.ts'
+import { wipeAll } from '../src/wipe.ts'
+import { fill } from '../src/text.ts'
 import { clampRect, fromPoints, isPainted, keepOnly, ocrLinesToMasks, paintRects, viewToImage } from '../src/photoMask.ts'
 import { buildMine, decodeRows, encodeRows, MAX_ROWS } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
@@ -551,4 +553,22 @@ test('P04 사진 가리기(순수): 상자 바꾸기 · 자르기 · 표만 남�
     { text: '삼성전자 12주 2,800,000원', box: { x: 10, y: 40, w: 100, h: 20 } },
   ], (text) => maskIdentifiers(text) !== text)
   assert.deepEqual(masks, [{ x: 6, y: 6, w: 108, h: 28 }])
+})
+
+test('P05 이 기기의 내 자료 모두 지우기: 기기 저장(polaris-service-*)과 이 탭 세션(polaris-v6-*, 안내 설정까지)만 지우고, 막힌 저장소도 멈추지 않음', () => {
+  const fake = (init) => {
+    const m = new Map(Object.entries(init))
+    return { get length() { return m.size }, key: (i) => [...m.keys()][i] ?? null, removeItem: (k) => m.delete(k), has: (k) => m.has(k) }
+  }
+  const local = fake({ 'polaris-service-mine-v1': '{"v":1}', 'polaris-service-x': '1', 'other-app': 'keep' })
+  const session = fake({ 'polaris-v6-quiz': '문장', 'polaris-v6-guide': 'off', 'polaris-v6-input': '[]', 'other': 'keep' })
+  assert.deepEqual(wipeAll(local, session), { removed: 5, ok: true })
+  assert.equal(local.has('other-app'), true)
+  assert.equal(session.has('other'), true)
+  assert.equal(local.length + session.length, 2)
+  assert.deepEqual(wipeAll(null, null), { removed: 0, ok: true }) // 저장소가 막혀 있으면 지울 것도 없음
+  const broken = { get length() { throw new Error('blocked') }, key: () => null, removeItem: () => {} }
+  assert.deepEqual(wipeAll(broken, fake({ 'polaris-v6-quiz': 'a' })), { removed: 1, ok: false })
+  for (const k of ['wipe', 'wipeConfirm', 'wipeDone', 'wipeFailed', 'versionLine']) assert.ok(oneLine(copyService.info[k]), k)
+  assert.equal(fill(copyService.info.versionLine, { version: '0.1.0', commit: 'abc1234', date: '2026-12-16' }), '버전 0.1.0 · abc1234 · 2026-12-16')
 })

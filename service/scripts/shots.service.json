@@ -1093,5 +1093,66 @@
         }
       ]
     }
+  ],
+  "P05": [
+    {
+      "name": "info-privacy",
+      "base": "preview",
+      "path": "#/info/privacy?guide=off"
+    },
+    {
+      "name": "info-privacy-armed",
+      "base": "preview",
+      "path": "#/info/privacy?guide=off",
+      "steps": [
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        }
+      ]
+    },
+    {
+      "name": "info-privacy-wiped",
+      "base": "preview",
+      "path": "#/info/privacy?guide=off",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": "{\"v\":1,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"rows\":[{\"ticker\":\"005930\",\"value\":\"2800000\"}]}"
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        }
+      ]
+    },
+    {
+      "name": "input-after-wipe",
+      "base": "preview",
+      "path": "#/info/privacy?guide=off",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": "{\"v\":1,\"savedAt\":\"2026-12-16T00:00:00.000Z\",\"rows\":[{\"ticker\":\"005930\",\"value\":\"2800000\"}]}"
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "goto": "#/input?guide=off"
+        }
+      ]
+    },
+    {
+      "name": "info-version",
+      "base": "preview",
+      "path": "#/info/version?guide=off"
+    }
   ]
 }

@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { withBootLine, withNoScript } from './src/boot'
 import { APP_CSP, REFERRER_POLICY } from './src/csp'
 
@@ -9,9 +10,25 @@ import { APP_CSP, REFERRER_POLICY } from './src/csp'
 const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
 // 서비스 줄 L07: 앱 글이 오기 전 「읽는 중」 한 줄(글자는 copy_service.json)
 const copyService = JSON.parse(readFileSync(resolve('src/data/copy_service.json'), 'utf8'))
+// 서비스 줄 P05: 빌드 정보(버전 정보 화면) — package.json 판 번호 · 커밋 앞 7자리(service/에 커밋 안 한 변경이 있으면 끝에 +) · 빌드 날짜
+const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
+function buildCommit(): string {
+  try {
+    const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
+    const dirty = execFileSync('git', ['status', '--porcelain', '--', '.'], { encoding: 'utf8' }).trim() !== ''
+    return dirty ? `${head}+` : head
+  } catch {
+    return 'unknown'
+  }
+}
 
 export default defineConfig({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     react(),
     // 「읽는 중」 한 줄(L07) + 자바스크립트가 꺼졌을 때 한 줄(P01)

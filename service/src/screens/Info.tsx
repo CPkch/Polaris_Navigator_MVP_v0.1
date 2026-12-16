@@ -1,16 +1,25 @@
+import { useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
 import { copyService } from '../copy'
+import { fill } from '../text'
 import type { InfoPage } from '../router'
 
 // 안내 화면 자리(서비스 줄 L08, 스케치): 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보.
-// 제목과 「준비중」 한 줄만 — 본문(법률 판단이 필요한 글)은 쓰지 않는다(LOOP_PLAN 「멈출 것」). 사람이 나중에 채운다.
+// 본문(법률 판단이 필요한 글)은 쓰지 않는다(LOOP_PLAN 「멈출 것」) — 제목과 「준비중」 한 줄. 사람이 나중에 채운다.
+// 서비스 줄 P05: 개인정보 처리방침에 「이 기기의 내 자료 모두 지우기」(한 번 더 눌러야 지움), 버전 정보에 「버전 · 커밋 · 빌드 날짜」 한 줄.
 export interface InfoProps {
   page: InfoPage
   onBack: () => void
+  onWipe: () => boolean // 이 기기의 내 자료를 모두 지운다(지웠으면 true)
 }
 
-export default function Info({ page, onBack }: InfoProps) {
+const BUILD = { version: __APP_VERSION__, commit: __BUILD_COMMIT__, date: __BUILD_DATE__ }
+
+export default function Info({ page, onBack, onWipe }: InfoProps) {
+  const t = copyService.info
+  const [armed, setArmed] = useState(false)
+  const [result, setResult] = useState<boolean | null>(null)
   return (
     <Screen
       className="sk-screen"
@@ -19,14 +28,45 @@ export default function Info({ page, onBack }: InfoProps) {
         <>
           <NavBack onBack={onBack} />
           <h1 className="sk-title" data-slot={`info.${page}.title`}>
-            {copyService.info[page]}
+            {t[page]}
           </h1>
         </>
       }
     >
-      <p className="sk-status" data-slot={`info.${page}.status`}>
-        {copyService.pending.status}
-      </p>
+      {page === 'version' ? (
+        <p className="sk-status" data-slot="info.version.line">
+          {fill(t.versionLine, BUILD)}
+        </p>
+      ) : (
+        <p className="sk-status" data-slot={`info.${page}.status`}>
+          {copyService.pending.status}
+        </p>
+      )}
+      {page === 'privacy' && (
+        <>
+          <button
+            type="button"
+            className="sk-btn sk-btn--wide"
+            data-slot="info.privacy.wipe"
+            onClick={() => {
+              if (!armed) {
+                setArmed(true)
+                setResult(null)
+                return
+              }
+              setResult(onWipe())
+              setArmed(false)
+            }}
+          >
+            {armed ? t.wipeConfirm : t.wipe}
+          </button>
+          {result !== null && (
+            <p className="sk-status" role="status" data-slot="info.privacy.wipeResult">
+              {result ? t.wipeDone : t.wipeFailed}
+            </p>
+          )}
+        </>
+      )}
     </Screen>
   )
 }
