@@ -9,7 +9,6 @@ import { SourceLine } from '../components/Links'
 import { copy, fill, firstSentence } from '../copy'
 import { segTone } from '../data'
 import { useCompany } from '../companyContext'
-import { holdingOf } from '../demo'
 import type { SourceTarget } from './types'
 
 // S6 회사 요약 · 디오라마(#/company/:ticker) · S7 갈래 펼침(#/company/:ticker/seg/:id).
@@ -19,6 +18,9 @@ import type { SourceTarget } from './types'
 export interface CompanyProps {
   ticker: string
   seg: string | null // 고른 갈래(S7). null이면 S6
+  // 서비스 줄 P07(F01): 부제 「내 비중 {weight}%」의 숫자. App이 어디서 왔는지로 고른다(companyWeight.ts —
+  // 예시 = 시연 값, 내 포트폴리오 = 트리맵과 같은 숫자). 없으면(바로 연 주소) 부제를 숨긴다.
+  weight?: string
   onBack: () => void
   onSegment: (id: string) => void // 알약 · 핀 → S7(S6에서는 push, S7에서는 replace — App이 고른다)
   onCloseSegment: () => void // 고른 알약 · 핀 다시 · 손잡이 → S6 (back)
@@ -67,10 +69,9 @@ function Handle({ onClose }: { onClose: () => void }) {
   )
 }
 
-export default function Company({ ticker, seg, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
+export default function Company({ seg, weight, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
   const { data, v08, segmentOf } = useCompany()
   const segment = segmentOf(seg)
-  const holding = holdingOf(ticker)
 
   const hero = (
     <Diorama
@@ -116,7 +117,7 @@ export default function Company({ ticker, seg, onBack, onSegment, onCloseSegment
       top={
         <>
           <Headline text={fill(copy.S6.title, { name: data.company.name })} />
-          {holding && <Subtitle text={fill(copy.S6.subtitle, { weight: holding.weight, basisShort: v08.basisShort })} />}
+          {weight !== undefined && <Subtitle text={fill(copy.S6.subtitle, { weight, basisShort: v08.basisShort })} />}
         </>
       }
     >

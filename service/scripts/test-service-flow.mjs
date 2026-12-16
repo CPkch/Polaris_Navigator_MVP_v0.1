@@ -25,6 +25,7 @@ import { industryColors, IND_PALETTE } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
+import { companyWeight, parseFrom } from '../src/companyWeight.ts'
 
 const hasSamsung = (t) => t === '005930'
 
@@ -577,4 +578,30 @@ test('P06 문서 제목: 화면의 큰 제목 · 앱 이름(줄바꿈 · 겹 빈
   assert.equal(screenTitle('보유 종목으로\n산업 쏠림 보기'), '보유 종목으로 산업 쏠림 보기 · Polaris Navigator')
   assert.equal(screenTitle('  '), 'Polaris Navigator')
   assert.equal(screenTitle(''), APP_NAME)
+})
+
+// ── P07: 회사 화면 「내 비중」(F01) ──
+test('P07 F01: 회사 화면 「내 비중」 — 내 포트폴리오에서 오면 트리맵과 같은 숫자, 예시에서 오면 시연 값, 바로 연 주소면 없음', () => {
+  // 삼성전자가 70%가 되게(700만 · 300만): 전에는 S6이 늘 시연 값 「내 비중 40%」였다
+  const check = validateAmounts(entries([{ ticker: '005930', value: '7,000,000' }, { ticker: '000660', value: '3000000' }]), E)
+  assert.equal(check.ok, true)
+  const shown = stockDisplay(treemapInput(groupTotals(buildMine(check.holdings, choices, demo, hasSamsung))))
+  assert.equal(shown.get('005930').text, '70')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, shown), '70')
+  assert.equal(companyWeight('005930', 'demo', demo.holdings, shown), '40', '예시 흐름은 마스터 S6 「내 비중 40%」 그대로')
+  assert.equal(companyWeight('005930', null, demo.holdings, shown), null, '어디서 왔는지 모르면 숨김')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, null), null, '내 포트폴리오가 검사를 통과하지 않았으면 숨김')
+  // 소수 비중도 트리맵 숫자 그대로(L03 시험과 같은 53.3)
+  const three = validateAmounts(entries([{ ticker: '005930', value: '2,800,000' }, { ticker: '035720', value: '2100000' }, { ticker: '373220', value: '350000' }]), E)
+  const shown3 = stockDisplay(treemapInput(groupTotals(buildMine(three.holdings, choices, demo, hasSamsung))))
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, shown3), '53.3')
+  // 내 포트폴리오에 없는 회사 · 시연에 없는 회사
+  const noSamsung = validateAmounts(entries([{ ticker: '000660', value: '1000' }]), E)
+  const shownNo = stockDisplay(treemapInput(groupTotals(buildMine(noSamsung.holdings, choices, demo, hasSamsung))))
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, shownNo), null)
+  assert.equal(companyWeight('105560', 'demo', demo.holdings, shown), null)
+  // 세션 글자 읽기
+  assert.equal(parseFrom('demo'), 'demo')
+  assert.equal(parseFrom('mine'), 'mine')
+  for (const bad of [null, '', 'x', 'Mine', ' demo']) assert.equal(parseFrom(bad), null, String(bad))
 })

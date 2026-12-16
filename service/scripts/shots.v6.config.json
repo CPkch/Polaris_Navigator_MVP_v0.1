@@ -1,5 +1,5 @@
 {
-  "$comment": "v6 화면 점검(scripts/shots-v6.mjs)용. 마스터 첨부 그대로(outDir만 v6 기준 shots). 화면별 seed는 sessionStorage에 글자 그대로 넣는 값. S3는 ?freeze=3으로 셋째 행에서 멈춘 모습을 찍는다.",
+  "$comment": "v6 화면 점검(scripts/shots-v6.mjs)용. 마스터 첨부 그대로(outDir만 v6 기준 shots). 화면별 seed는 sessionStorage에 글자 그대로 넣는 값. S3는 ?freeze=3으로 셋째 행에서 멈춘 모습을 찍는다. 서비스 줄 P07: S06은 예시 오버뷰에서 온 것처럼(seed polaris-v6-company-from=demo) 연다 — 바로 연 회사 주소는 「내 비중」 부제를 숨기므로(F01), 마스터 S6 글자 「내 비중 40%」를 그대로 맞춘다.",
   "baseUrl": "http://localhost:4173/",
   "outDir": "shots",
   "disclaimerSelector": ".disclaimer",
@@ -35,7 +35,10 @@
     },
     {
       "name": "S06_company",
-      "hash": "#/company/005930"
+      "hash": "#/company/005930",
+      "seed": {
+        "polaris-v6-company-from": "demo"
+      }
     },
     {
       "name": "S07_segment_ds",
