@@ -361,12 +361,12 @@
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  padding: 72px 24px 16px;
+  padding: 116px 24px 16px; /* 뒤로 버튼(60 + 40) 아래부터 */
   background: var(--sk-bg);
 }
 .sk-hero > .back-btn {
   position: absolute;
-  top: 16px;
+  top: 60px; /* 디오라마의 뒤로 버튼과 같은 높이(상태줄 아래) */
   left: 24px;
 }
 .sk-hero__slot {
