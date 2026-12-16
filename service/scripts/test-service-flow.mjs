@@ -783,3 +783,11 @@ test('P07d F01: 회사 화면 「내 비중」 숫자(stockDisplay) = 트리맵�
   }
   assert.ok(n > 1000, `비교한 숫자 ${n}개`)
 })
+
+test('P08 강제 다크 끔: index.html meta color-scheme "only light" · sketch.css :root color-scheme(기기 다크 모드에서 색을 저절로 뒤집지 않게)', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.match(html, /<meta name="color-scheme" content="only light" \/>/)
+  assert.ok(html.indexOf('name="color-scheme"') < html.indexOf('<title>'), 'head 앞쪽(제목 전)에')
+  const css = readFileSync(new URL('../src/sketch.css', import.meta.url), 'utf8')
+  assert.match(css, /:root \{[^}]*color-scheme: only light;/)
+})

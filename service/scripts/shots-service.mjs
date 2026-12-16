@@ -14,6 +14,8 @@
 // - expectSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 함(P07c — 버전 화면의 버전 한 줄)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // - blockJs: true면 앱 글(.js)을 받지 않는다(「읽는 중」 상태, L07). 그때 생기는 불러오기 오류는 세지 않는다.
+// - forceDark: true면 기기 다크 모드 + 강제 다크(Chromium --blink-settings=forceDarkModeEnabled=true — WebView의 자동 어둡게 하기와 같은 장치)로
+//   열고, 보이는 화면의 평균 밝기가 128 이상(밝은 화면 그대로)인지 본다(P08 — index.html meta color-scheme "only light").
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -153,11 +155,34 @@ async function inspect(page, t) {
 }
 
 const browser = await chromium.launch()
+const darkBrowser = targets.some((t) => t.forceDark) ? await chromium.launch({ args: ['--blink-settings=forceDarkModeEnabled=true'] }) : null
+// 보이는 화면(뷰포트)의 평균 밝기 0~255 — 화면 글을 바꾸지 않고 캡처 그림만 읽는다
+async function meanBrightness(page) {
+  const b64 = (await page.screenshot()).toString('base64')
+  return page.evaluate(async (data) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + data
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')
+    g.drawImage(img, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height).data
+    let sum = 0
+    let n = 0
+    for (let i = 0; i < d.length; i += 4 * 61) {
+      sum += (d[i] + d[i + 1] + d[i + 2]) / 3
+      n++
+    }
+    return Math.round(sum / n)
+  }, b64)
+}
 const report = []
 let bad = 0
 for (const t of targets) {
   for (const width of t.widths ?? [390, 320]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: 'reduce' })
+    const ctx = await (t.forceDark ? darkBrowser : browser).newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: 'reduce', ...(t.forceDark ? { colorScheme: 'dark' } : {}) })
     if (t.blockStorage) {
       await ctx.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } })
@@ -188,6 +213,10 @@ for (const t of targets) {
     await page.screenshot({ path: file, fullPage: t.full !== false })
     const wantDisclaimer = t.disclaimer === false ? 0 : 1
     const problems = [...seen.problems]
+    if (t.forceDark) {
+      const mean = await meanBrightness(page)
+      if (mean < 128) problems.push(`강제 다크에서 어두워짐: 평균 밝기 ${mean}`)
+    }
     if (seen.hscroll) problems.push(`가로 스크롤 ${seen.hscroll}px`)
     if (seen.disclaimers !== wantDisclaimer) problems.push(`고지 ${seen.disclaimers}개(기대 ${wantDisclaimer})`)
     const errs = t.allowErrors ? errors.filter((e) => !t.allowErrors.some((x) => e.includes(x))) : errors // P01: 일부러 낸 오류만 뺌
@@ -219,6 +248,7 @@ for (const t of targets) {
   }
 }
 await browser.close()
+if (darkBrowser) await darkBrowser.close()
 writeFileSync(join(out, `${lap}-report.json`), JSON.stringify({ lap, at: new Date().toISOString(), report }, null, 2))
 console.log(`${lap}: ${report.length}장, 문제 ${bad}장`)
 process.exit(bad ? 1 : 0)
