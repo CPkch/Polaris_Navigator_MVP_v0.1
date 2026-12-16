@@ -405,3 +405,63 @@
 .sk-seg__share {
   font-weight: 700;
 }
+
+/* ── 서비스 줄 P19: 종목 찾기 입력(고르기 상자 대신) ── */
+.sk-chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--sk-tap);
+  padding: 0 0 0 12px;
+  border: 1px solid var(--sk-line);
+  font: var(--t-body);
+  color: var(--sk-text);
+}
+.sk-chosen__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-chosen__change {
+  flex: 0 0 auto;
+  border: 0;
+  border-left: 1px solid var(--sk-line);
+  font: var(--t-caption);
+}
+.sk-results {
+  grid-column: 1 / -1;
+}
+.sk-results__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sk-line);
+}
+.sk-results__list > li + li {
+  border-top: 1px solid var(--sk-line);
+}
+.sk-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 0;
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-body);
+  text-align: left;
+}
+.sk-result__code {
+  flex: 0 0 auto;
+  font: var(--t-caption);
+  color: var(--sk-text-2);
+}
+.sk-results__none {
+  padding: 12px 0 0;
+}

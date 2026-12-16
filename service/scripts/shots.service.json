@@ -168,10 +168,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -183,10 +186,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "035720"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"035720\"]"
         },
         {
           "fill": [
@@ -198,10 +204,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-2",
             "373220"
           ]
+        },
+        {
+          "click": "#in-results-2 [data-pick=\"373220\"]"
         },
         {
           "fill": [
@@ -343,10 +352,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "035420"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"035420\"]"
         },
         {
           "fill": [
@@ -358,10 +370,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "105560"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"105560\"]"
         },
         {
           "fill": [
@@ -373,10 +388,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-2",
             "068270"
           ]
+        },
+        {
+          "click": "#in-results-2 [data-pick=\"068270\"]"
         },
         {
           "fill": [
@@ -388,10 +406,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-3",
             "055550"
           ]
+        },
+        {
+          "click": "#in-results-3 [data-pick=\"055550\"]"
         },
         {
           "fill": [
@@ -425,10 +446,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "910001"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"910001\"]"
         },
         {
           "fill": [
@@ -440,10 +464,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "910004"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"910004\"]"
         },
         {
           "fill": [
@@ -455,10 +482,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-2",
             "910006"
           ]
+        },
+        {
+          "click": "#in-results-2 [data-pick=\"910006\"]"
         },
         {
           "fill": [
@@ -470,10 +500,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-3",
             "910002"
           ]
+        },
+        {
+          "click": "#in-results-3 [data-pick=\"910002\"]"
         },
         {
           "fill": [
@@ -634,10 +667,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -649,10 +685,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "105560"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"105560\"]"
         },
         {
           "fill": [
@@ -691,10 +730,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -706,10 +748,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "105560"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"105560\"]"
         },
         {
           "fill": [
@@ -744,10 +789,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -759,10 +807,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "105560"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"105560\"]"
         },
         {
           "fill": [
@@ -797,10 +848,13 @@
           "click": "[data-slot=\"start.manual\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -812,10 +866,13 @@
           "click": "[data-slot=\"input.add\"]"
         },
         {
-          "select": [
+          "fill": [
             "#in-stock-1",
             "105560"
           ]
+        },
+        {
+          "click": "#in-results-1 [data-pick=\"105560\"]"
         },
         {
           "fill": [
@@ -854,10 +911,13 @@
       "path": "#/input",
       "steps": [
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -891,10 +951,13 @@
       "blockStorage": true,
       "steps": [
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -1079,10 +1142,13 @@
       "path": "#/input?guide=off",
       "steps": [
         {
-          "select": [
+          "fill": [
             "#in-stock-0",
             "005930"
           ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
         },
         {
           "fill": [
@@ -2564,6 +2630,202 @@
       ],
       "expectHash": "#/done/910001",
       "expectNoSelector": ".done-mine__text",
+      "full": false
+    }
+  ],
+  "P19": [
+    {
+      "name": "search-list",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "삼성"
+          ]
+        }
+      ],
+      "expectSelector": [
+        "#in-results-0 [data-pick=\"005930\"]",
+        "#in-results-0 [data-pick=\"009150\"]"
+      ],
+      "expectNoSelector": ".sk-select",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "search-none",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "없는회사"
+          ]
+        }
+      ],
+      "expectText": "찾는 종목이 없어요",
+      "expectNoSelector": "#in-results-0 [data-pick]",
+      "full": false
+    },
+    {
+      "name": "search-chosung",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "ㅅㅅㅈㅈ"
+          ]
+        }
+      ],
+      "expectSelector": "#in-results-0 [data-pick=\"005930\"]",
+      "full": false
+    },
+    {
+      "name": "search-code-enter",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "000660"
+          ]
+        },
+        {
+          "press": "Enter"
+        }
+      ],
+      "expectSelector": "[data-slot=\"input.chosen\"][data-ticker=\"000660\"]",
+      "expectText": "SK하이닉스",
+      "expectFocus": "#in-amount-0",
+      "full": false
+    },
+    {
+      "name": "chosen-change",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "카카오"
+          ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"035720\"]"
+        },
+        {
+          "click": "[data-slot=\"input.change\"]"
+        }
+      ],
+      "expectNoSelector": "[data-slot=\"input.chosen\"]",
+      "expectFocus": "#in-stock-0",
+      "full": false
+    },
+    {
+      "name": "search-limit-8",
+      "base": "alt",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "표본"
+          ]
+        }
+      ],
+      "expectSelector": "#in-results-0 li:nth-child(8)",
+      "expectNoSelector": "#in-results-0 li:nth-child(9)",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "unlisted-chosen",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "999999",
+                "value": "3000000",
+                "name": "옛 종목"
+              }
+            ]
+          }
+        }
+      },
+      "expectText": "옛 종목 (목록에 없음)",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "flow-three",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "삼성전자"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2800000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "fill": [
+            "#in-stock-1",
+            "카카오"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "2100000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "삼성전자",
+        "카카오"
+      ],
       "full": false
     }
   ]
