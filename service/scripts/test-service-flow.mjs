@@ -822,3 +822,9 @@ test('P09 번들 검사: 네트워크 API · 허용 목록 밖 주소 · 바깥 
   assert.match(bad({ js: [{ name: 'b.js', text: 'localStorage.setItem("polaris-tracking-id","1")' }] }).join(), /허용 접두어/)
   assert.deepEqual(KEY_PREFIXES, ['polaris-service-', 'polaris-v6-'])
 })
+
+test('P10 숨은 제목: 큰 제목이 없던 화면(S3 · S5 · #/mine · S8)의 제목 글자 — 한 줄, 분석은 회사 이름을 채움', () => {
+  for (const k of ['reading', 'overview', 'mine', 'analysis']) assert.ok(oneLine(copyService.titles[k]), k)
+  assert.equal(fill(copyService.titles.analysis, { name: '삼성전자' }), '삼성전자 기업 분석')
+  assert.equal(screenTitle(copyService.titles.mine), '내 포트폴리오 · Polaris Navigator')
+})

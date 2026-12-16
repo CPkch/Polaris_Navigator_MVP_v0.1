@@ -88,6 +88,8 @@ export default function Company({ seg, weight, onBack, onSegment, onCloseSegment
   if (segment) {
     return (
       <Screen className="company company--seg" hero={hero} sheetClassName="seg-sheet">
+        {/* 서비스 줄 P10: 숨은 제목 — S6 큰 제목과 같은 글자(S7은 그 위에 갈래 시트를 연 모습) */}
+        <h1 className="sk-sr-only">{fill(copy.S6.title, { name: data.company.name })}</h1>
         <Handle onClose={onCloseSegment} />
         <div className="seg-sheet__head" style={segTone(segment.id)}>
           <span className="seg-sheet__dot" aria-hidden="true" />
