@@ -183,6 +183,7 @@ export interface AmountErrorCopy {
   notNumber: string // {name} 금액이 숫자가 아님
   negative: string // {name} 금액이 0보다 작음
   zero: string // {name} 금액이 0
+  tooBig: string // {name} 금액이 15자리를 넘음(서비스 줄 P03)
   duplicate: string // {name}이 두 줄
 }
 
@@ -195,9 +196,19 @@ export type AmountCheck = { ok: true; holdings: AmountHolding[] } | { ok: false;
 
 const AMOUNT = /^-?\d+(\.\d+)?$/
 
+// 서비스 줄 P03: 금액 칸 글자 수(999,999,999,999,999원 = 20자)와 정수 자리 한도(15자리 — Number가 정확한 범위 안, 309자리 Infinity 막음)
+export const AMOUNT_MAX_CHARS = 20
+const AMOUNT_MAX_DIGITS = 15
+const cleanAmount = (value: string) => value.trim().replace(/원$/, '').replace(/[\s,]/g, '')
+// 숫자 꼴인데 정수 자리가 한도를 넘는지(넘으면 「숫자로 넣어 주세요」가 아니라 「너무 커요」)
+function tooBig(value: string): boolean {
+  const v = cleanAmount(value)
+  return AMOUNT.test(v) && v.replace(/^-/, '').split('.')[0].length > AMOUNT_MAX_DIGITS
+}
+
 // 금액 글자를 숫자로: 앞뒤 공백, 끝의 「원」, 천 단위 쉼표 · 띄어쓰기를 지운다. 읽을 수 없으면 null.
 export function parseAmount(value: string): number | null {
-  const v = value.trim().replace(/원$/, '').replace(/[\s,]/g, '')
+  const v = cleanAmount(value)
   if (!AMOUNT.test(v)) return null
   const n = Number(v)
   return Number.isFinite(n) ? n : null
@@ -211,6 +222,7 @@ export function validateAmounts(entries: AmountEntry[], errors: AmountErrorCopy)
   for (const e of rows) {
     if (e.ticker === '') return { ok: false, reason: fill(errors.pick, { n: String(e.row + 1) }), row: e.row }
     if (e.value.trim() === '') return { ok: false, reason: fill(errors.missing, { name: e.name }), row: e.row }
+    if (tooBig(e.value)) return { ok: false, reason: fill(errors.tooBig, { name: e.name }), row: e.row }
     const a = parseAmount(e.value)
     if (a === null) return { ok: false, reason: fill(errors.notNumber, { name: e.name }), row: e.row }
     if (a < 0) return { ok: false, reason: fill(errors.negative, { name: e.name }), row: e.row }

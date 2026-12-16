@@ -5,7 +5,7 @@
 ## 지금 상태
 
 - 루프 2(플레이스토어 준비, 12-16~): 사람 지시 「이제부터는 진짜 플레이스토어 등록한다 생각하고 보안( 계좌번호 가리기 ) 등 고려하여 완성도를 높이는 작업을 진행하고 중간 점검 프롬프트 보내줘」(아래 「받은 지시」). 스텝 이름은 P01~. 먼저 읽기 전용 점검(보안 · 계좌번호 가리기 · 스토어 준비 · 완성도, 에이전트 4)을 하고, 의존성 없이 지금 고칠 수 있는 것부터 한다.
-- 마지막 끝난 스텝: P02(12-16). 루프 1(L00~L08)은 12-15에 끝남(LOOP_REPORT_L08.md).
+- 마지막 끝난 스텝: P03(12-16). 루프 1(L00~L08)은 12-15에 끝남(LOOP_REPORT_L08.md).
 - 멈출 것은 LOOP_PLAN.md 그대로(새 의존성 · service/ 밖 · 법률 글 · 실제 자료 · 외부 접근). 포장 방식(TWA · Capacitor) · 도메인 · 처리방침 본문 · 저장 범위는 사람 결정이라 하지 않는다.
 - 작업 폴더 · 브랜치: `C:/Users/USER/Build_PN-service` · `feature/service-loop` (갈라진 곳 e3294b9)
 - 켜 둔 서버: 미리보기 4273 · 개발 5273(루프 2가 켬, 끝날 때 그 PID만 끔). 논문 쪽 4173 · 5173은 건드리지 않음
@@ -29,6 +29,7 @@
 | L08 | 12-15 | bc751dc 안내 화면 자리 넷 · 시작 화면 안내 줄 · 마무리 보고 | 93/93(+1) | 통과, 주의 4 | 통과, JS 318.69kB · CSS 294.46kB. 바꿔 낀 목록 빌드도 통과 | shots/loop/L08-info-terms · -privacy · -contact · -version(제목 + 준비중), -start-info(안내 줄, 누르는 자리 44), -start-to-version, -info-back — 14장 문제 0. 마지막 전체: 새 화면 L01fix~L08 94장 문제 0, 기존 18장 · 시연 16단계 · guide-off 통과 | D65~D67 | — |
 | P01 | 12-16 | (이 커밋) 주소 안전 · 오류 대체 화면 · noscript | 95/95(+2: test-service-flow) | 통과, 주의 4 | 통과, JS 319.49kB · CSS 294.67kB | shots/loop/P01-error-fallback(개발 ?crash=1) · -notfound-spoof(「지금 매수 추천 …」 링크) · -notfound-percent(#/%) · -S05-overview, 390 · 320 — 8장 문제 0 | D68~D71 | — |
 | P02 | 12-16 | (이 커밋) CSP · referrer meta(빌드만) · 한 장 파일은 해시 CSP · 서명 키 무시 | 96/96(+1) | 통과, 주의 4 | 통과, JS · CSS 이름 그대로(index.html만 바뀜). dist/index.html 맨 위 CSP · referrer meta. build:file 4.2MB, CSP = 넣은 JS · CSS의 sha256 | 기존 18장 · 16단계 · guide-off를 4273(CSP 빌드)에서: 문제 0 · 16단계 · 오류 0(CSP 위반 없음). 한 장 파일을 file://로 4화면: 고지 1 · 콘솔 오류 0 | D72~D74 | H23 |
+| P03 | 12-16 | (이 커밋) 계좌번호 가리기(글자) · S13 문장 · 금액 칸 한도 | 98/98(+2: 가리기 28경우 + 두 번 같음 + keep, 금액 한도) | 통과, 주의 4 | 통과, JS 321.36kB | shots/loop/P03-S13-masked(「내 계좌 123-45-678901 [위탁]…2,800,000원어치」 → 「***-**-****01」, 금액은 그대로) · -input-tooBig(16자리 → 「너무 커요」), 390 · 320 — 4장 문제 0 | D75~D77 | H24 · H25 |
 
 ## 기준선 (L00 끝, 커밋 7d85918, Node v24.13.0)
 
@@ -146,6 +147,9 @@
 - D72 (P02) CSP(src/csp.ts APP_CSP): default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'. 빌드 결과에만 meta로(vite 플러그인 security-meta, apply: 'build', head-prepend) — 개발 서버는 react-refresh 인라인 스크립트 때문에 넣지 않음. referrer meta no-referrer도 같이(점검 SEC-05 · PRIV-6 · M-CSP · G21).
 - D73 (P02) 한 장 시연 파일(build-file.mjs)은 빌드 결과의 CSP meta를, 넣은 JS · CSS 글자의 sha256만 허용하는 정책(inlineCsp)으로 바꿔 씀(인라인 허용 'unsafe-inline' 없이 — 점검 SEC-11).
 - D74 (P02) service/.gitignore에 서명 키 · 포장 결과(*.jks · *.keystore · *.p12 · *.pem · key.properties · keystore.properties · android/app/release/ · *.aab · *.apk)를 더함(점검 M-GITIGNORE). 키는 저장소 밖에 둔다.
+- D75 (P03) 가리기 함수 src/maskText.ts maskIdentifiers(text, keep = 2)(순수): 하이픈 덩어리 숫자 8개 이상(날짜 · 연도 범위 뺌) · 붙은 숫자 10개 이상 · 앞뒤에 계좌/위탁/CMA/ISA/IRP/연금/종합매매가 있으면 6개 이상 · 빈칸 전화 · 카드 꼴을 가림. 금액(쉼표 · 원 · %) · 종목 코드 · ISIN · 날짜 · 시각은 남김. 숫자 글자만 *(전각은 ＊)로, 끝 2자리 남김. 쉼표 없는 10자리 이상 큰 금액도 가려짐(알고 둠). 점검 PRIV-2.
+- D76 (P03) 지금 쓰는 곳은 S13 「내가 쓴 한 문장」 보이기 하나(Done.tsx). 세션에는 쓴 그대로 둔다(S11에서 고쳐 쓸 때 원문이 필요). 사진 읽기 · 문의 · 공유가 생기면 그 경계에서 같은 함수를 쓴다.
+- D77 (P03) 금액 칸: 정수 15자리까지(넘으면 새 오류 「{name} 평가금액이 너무 커요」, 309자리 Infinity가 「숫자로」로 잘못 나오던 것 — 점검 SEC-10), 칸 글자 수 20(999,999,999,999,999원), autoCorrect · spellCheck 끔. 소수 금액을 막을지는 H12(금액 단위)와 함께 사람 결정이라 그대로.
 
 ## 받은 지시 (LOOP_PLAN.md 뒤에 사람이 더한 것, 12-15)
 
@@ -176,6 +180,8 @@
 - H21 (L06) 「저장한 포트폴리오 지우기」에 확인 단계(한 번 더 누르기 등)를 둘지 디자인 결정.
 - H22 (L07) 「읽는 중」은 CSS가 오기 전이면 꾸밈 없는 글자로 보임(캡처는 CSS가 온 뒤). 첫 화면 모양(빈 화면 · 글자 · 그림)은 디자인 때.
 - H23 (P02) 응답 헤더로만 되는 것(frame-ancestors · X-Frame-Options · HSTS · X-Content-Type-Options · Permissions-Policy)은 호스팅을 정할 때 붙임 — GitHub Pages는 헤더를 못 붙임(점검 SEC-08, 확인 필요). TWA라면 전용 도메인이 같이 필요.
+- H24 (P03) S11 입력칸에는 쓰는 동안 원문이 그대로 보이고, 가림은 S13에서만 한다(고쳐 쓰기 위해). 쓰는 동안에도 가릴지 사람 결정.
+- H25 (P03) 가리기 규칙의 증권사 계좌번호 꼴(3-2-6 · 8-2 · 4-4-2, [위탁] 등)은 짐작이다. 사람이 주요 증권 앱 화면에서 번호 · 이름 · 총액 자리와 꼴을 확인하면 규칙과 시험을 고친다(점검 PRIV-7).
 - H14 (L04) 목록 33종목은 손으로 넣은 임시 표본 — 코드 · 이름 · 산업은 대조 전. 실제 목록의 출처 · 이용 조건 · 갱신 방법(빌드 때 파일을 바꿔 끼우는 구조는 준비됨)은 사람 결정. 외부 자료는 받지 않았음.
 - H15 (L04) 산업 분류 체계(지금 임시 18개)를 무엇으로 할지 사람 결정.
 - H16 (L04) 종목이 많아지면 고르기 상자 대신 찾기 입력이 필요 — 디자인 때.

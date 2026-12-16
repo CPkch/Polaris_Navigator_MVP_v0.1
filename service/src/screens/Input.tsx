@@ -1,3 +1,4 @@
+import { AMOUNT_MAX_CHARS } from '../portfolio'
 import { useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
@@ -105,6 +106,9 @@ export default function Input({ rows, choices, saved, onChange, onSubmit, onClea
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={AMOUNT_MAX_CHARS}
                 value={r.value}
                 aria-invalid={bad && r.ticker !== '' ? true : undefined}
                 onChange={(e) => set(i, { value: e.target.value })}

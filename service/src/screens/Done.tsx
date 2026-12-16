@@ -1,3 +1,4 @@
+import { maskIdentifiers } from '../maskText'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
 import { Headline } from '../components/Headline'
@@ -32,7 +33,7 @@ export default function Done({ sentence, onSource, onRestart, onBack }: DoneProp
       {sentence.trim() !== '' && (
         <section className="done-mine">
           <p className="done-mine__label">{copy.S13.mySentence}</p>
-          <p className="done-mine__text">{sentence}</p>
+          <p className="done-mine__text">{maskIdentifiers(sentence)}</p>
         </section>
       )}
       <section className="done-verdict">
