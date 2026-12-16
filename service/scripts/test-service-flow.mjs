@@ -28,6 +28,7 @@ import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { stockDisplay } from '../src/tmlayout.ts'
 import { companyWeight, parseFrom } from '../src/companyWeight.ts'
 import { checkBundle, KEY_PREFIXES, NETWORK_APIS, sourceUrlsOf } from './check-bundle.mjs'
+import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
 
 const hasSamsung = (t) => t === '005930'
 
@@ -827,4 +828,39 @@ test('P10 숨은 제목: 큰 제목이 없던 화면(S3 · S5 · #/mine · S8)�
   for (const k of ['reading', 'overview', 'mine', 'analysis']) assert.ok(oneLine(copyService.titles[k]), k)
   assert.equal(fill(copyService.titles.analysis, { name: '삼성전자' }), '삼성전자 기업 분석')
   assert.equal(screenTitle(copyService.titles.mine), '내 포트폴리오 · Polaris Navigator')
+})
+
+// ── P11: 종목 찾기(순수, 화면은 디자인 뒤) ──
+test('P11 종목 찾기: 코드 · 이름 · 초성(쓰는 중인 「삼ㅅ」도) — 띄어쓰기 · 대소문자 · 전각은 가리지 않고, 순서는 맞은 정도 → 가나다(인기 순 없음)', () => {
+  const names = (hits) => hits.map((h) => h.choice.name)
+  // 코드
+  assert.deepEqual(searchStocks('005930', choices).map((h) => [h.choice.name, h.rank, h.how]), [['삼성전자', 0, 'code']])
+  assert.deepEqual(names(searchStocks('0059', choices)), ['삼성전자'])
+  // 이름 처음부터 · 가운데
+  const sam = searchStocks('삼성', choices)
+  assert.ok(sam.length >= 6 && sam.every((h) => h.choice.name.includes('삼성') && h.rank === 1), names(sam).join(','))
+  assert.deepEqual(names(sam), [...names(sam)].sort((a, b) => a.localeCompare(b, 'ko')), '같은 맞음 정도는 가나다')
+  assert.deepEqual(searchStocks('하이닉스', choices).map((h) => [h.choice.name, h.rank]), [['SK하이닉스', 2]])
+  assert.equal(searchStocks('삼성전자', choices)[0].rank, 0, '이름이 같으면 맨 앞')
+  // 초성 · 쓰는 중
+  assert.deepEqual(names(searchStocks('ㅅㅅㅈㅈ', choices)), ['삼성전자'])
+  assert.deepEqual(names(searchStocks('ㅎㅇㄴㅅ', choices)), ['SK하이닉스'])
+  assert.ok(names(searchStocks('삼ㅅ', choices)).every((n) => n.startsWith('삼성')))
+  assert.deepEqual(names(searchStocks('카카ㅇ', choices)), ['카카오', '카카오뱅크'], '둘 다 처음부터 맞음 → 가나다 순')
+  // 띄어쓰기 · 대소문자 · 전각
+  assert.deepEqual(names(searchStocks(' 삼 성 전 자 ', choices)), ['삼성전자'])
+  const sk = names(searchStocks('sk', choices))
+  assert.ok(sk.includes('SK하이닉스') && sk.every((n) => n.toLowerCase().includes('sk')), sk.join(','))
+  assert.deepEqual(names(searchStocks('ＳＫ하이', choices)), ['SK하이닉스'])
+  assert.deepEqual(names(searchStocks('naver', choices)), ['NAVER'])
+  // 빈 글자 · 없음 · 한도 · 다른 목록
+  for (const q of ['', '   ', '\t']) assert.deepEqual(searchStocks(q, choices), [], JSON.stringify(q))
+  assert.deepEqual(searchStocks('없는회사이름', choices), [])
+  assert.equal(searchStocks('ㅅ', choices, 3).length, 3)
+  assert.ok(searchStocks('ㅅ'.repeat(500), choices).length === 0, '아주 긴 글자도 멈추지 않음')
+  const alt = choicesFromList(listOf(stocksAlt))
+  assert.ok(searchStocks('표본', alt).length === alt.length && searchStocks('9100', alt).every((h) => h.how === 'code'))
+  // 초성 · 정리 도우미
+  assert.equal(choseong('SK하이닉스'), 'SKㅎㅇㄴㅅ')
+  assert.equal(normalize(' ＡＢ c '), 'abc')
 })
