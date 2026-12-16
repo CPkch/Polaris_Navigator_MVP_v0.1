@@ -1,7 +1,7 @@
 // 서비스 줄 흐름 규칙 시험(L02~). 가져오는 것이 없는 순수 모듈만 node --test로 직접 불러온다.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { isPendingCompany, isPendingRoute, parseHash, parentOf, routeTicker, toHash } from '../src/router.ts'
+import { entryFrom, historyIndex, isPendingCompany, isPendingRoute, parseHash, parentOf, pushRoute, replaceRoute, routeTicker, START, toHash } from '../src/router.ts'
 import { COMPANY_FILES, companyTickers, DEFAULT_TICKER, hasCompanyData } from '../src/companies.ts'
 import { readFileSync } from 'node:fs'
 import { clearMine, decodeSaved, encodeSaved, loadMine, MINE_KEY, MINE_VERSION, saveMine, STORE_NAME_MAX, STORE_TICKER_CODE } from '../src/mineStore.ts'
@@ -725,4 +725,61 @@ test('P07b 리뷰: 종목 이름은 어디서나 같은 순서(목록 → 보여
   assert.equal(safeCopy('상담 010-1234-5678', forbidden, hasId), undefined)
   assert.equal(safeCopy('계좌 123-45-678901', forbidden, hasId), undefined)
   for (const bad of ['', '   ', 'x'.repeat(NAME_MAX + 1), 3, null, undefined]) assert.equal(safeCopy(bad, forbidden, hasId), undefined, String(bad))
+})
+
+// ── P07d: F01 리뷰 고침 ──
+test('P07d F01: 회사 화면에 어디서 왔는지는 기록 항목마다(뒤로 · 앞으로 · 새로 고침에도 그 항목 값, 바로 연 주소는 없음)', () => {
+  // 가짜 history(브라우저 없이 router.ts의 기록 함수만 본다)
+  const entries = [{ state: null, url: '#/overview' }]
+  let at = 0
+  const history = {
+    get state() { return entries[at].state },
+    pushState(state, _t, url) { entries.splice(at + 1); entries.push({ state, url }); at++ },
+    replaceState(state, _t, url) { entries[at] = { state, url } },
+  }
+  const saved = globalThis.window
+  globalThis.window = { history }
+  try {
+    assert.equal(entryFrom(), null, '바로 연 주소(앱이 만들지 않은 항목)')
+    pushRoute(parseHash('#/company/005930'), 'demo')
+    assert.deepEqual(history.state, { polaris: 1, from: 'demo' })
+    assert.equal(entryFrom(), 'demo')
+    replaceRoute(parseHash('#/company/005930/seg/ds')) // 같은 항목 고쳐 쓰기(갈래 바꾸기 · 주소 고침)는 from을 그대로
+    assert.equal(entryFrom(), 'demo')
+    pushRoute(parseHash('#/mine'))
+    assert.equal(entryFrom(), null, '회사가 아닌 화면은 from 없음')
+    pushRoute(parseHash('#/company/005930'), 'mine')
+    assert.equal(entryFrom(), 'mine')
+    at = 1 // 뒤로 두 번 = 예시에서 연 그 항목
+    assert.equal(entryFrom(), 'demo')
+    assert.equal(historyIndex(), 1)
+    replaceRoute(START, null) // 「처음으로」는 다른 화면으로 바꾸므로 from 없음
+    assert.equal(entryFrom(), null)
+    for (const bad of [{ polaris: 1, from: 'Mine' }, { polaris: 1, from: 3 }, { from: 'x' }, 'x', null]) {
+      entries[at] = { state: bad, url: '#/x' }
+      assert.equal(entryFrom(), null, JSON.stringify(bad))
+    }
+  } finally {
+    globalThis.window = saved
+  }
+})
+
+test('P07d F01: 회사 화면 「내 비중」 숫자(stockDisplay) = 트리맵에 그린 숫자 — 종목 칸 · 작은 종목 칩, 여러 폭 · 가짜 포트폴리오 220개', () => {
+  let n = 0
+  for (const c of [...TREEMAP_CASES, ...randomCases(200)]) {
+    const shown = stockDisplay(c.industries)
+    for (const W of [248, 318]) {
+      const L = layoutTreemap2(c.industries, { width: W, height: 220, otherLabel })
+      for (const cell of L.cells) {
+        if (cell.kind !== 'stock') continue
+        assert.equal(cell.pctText, shown.get(cell.members[0].id).text, `${c.id} @${W} ${cell.key}`)
+        n++
+      }
+      for (const s of L.small) {
+        assert.equal(s.text, shown.get(s.stock.id).text, `${c.id} @${W} 작은 종목 ${s.stock.id}`)
+        n++
+      }
+    }
+  }
+  assert.ok(n > 1000, `비교한 숫자 ${n}개`)
 })

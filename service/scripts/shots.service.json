@@ -1210,7 +1210,8 @@
       "path": "#/company/005930",
       "expectHash": "#/company/005930",
       "expectNoText": "내 비중",
-      "full": false
+      "full": false,
+      "expectText": "2025 사업보고서 기준"
     },
     {
       "name": "restart-clears-from",
@@ -1249,7 +1250,8 @@
       ],
       "expectHash": "#/company/005930",
       "expectNoText": "내 비중",
-      "full": false
+      "full": false,
+      "expectText": "2025 사업보고서 기준"
     },
     {
       "name": "unlisted-mine",
@@ -1350,6 +1352,257 @@
         "옛 종목",
         "준비중"
       ],
+      "full": false
+    },
+    {
+      "name": "history-back",
+      "base": "preview",
+      "path": "#/overview",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "goto": "#/mine"
+        },
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "back": true
+        },
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 40%",
+      "full": false
+    },
+    {
+      "name": "history-forward",
+      "base": "preview",
+      "path": "#/overview",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "goto": "#/mine"
+        },
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "back": true
+        },
+        {
+          "back": true
+        },
+        {
+          "forward": true
+        },
+        {
+          "forward": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 70%",
+      "full": false
+    },
+    {
+      "name": "reload-keeps",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "reload": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 70%",
+      "full": false
+    },
+    {
+      "name": "wipe-then-back",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "goto": "#/info/privacy"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "2025 사업보고서 기준",
+      "expectNoText": "내 비중",
+      "full": false
+    },
+    {
+      "name": "restart-then-back",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "goto": "#/done/005930"
+        },
+        {
+          "click": ".done-restart"
+        },
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 70%",
+      "full": false
+    },
+    {
+      "name": "small-chip",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "1"
+              },
+              {
+                "ticker": "005380",
+                "value": "100000000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".sk-small [data-stock=\"005930\"]"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectText": "내 비중 <0.1%",
       "full": false
     }
   ]

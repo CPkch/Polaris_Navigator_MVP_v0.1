@@ -3,7 +3,7 @@ import { companyViewOf, type CompanyView } from './data'
 import { DEFAULT_TICKER, hasCompanyData } from './companies'
 import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, parseOffer, parseStep, press, type OfferState } from './chatScript'
-import { canGoBack, historyIndex, isPendingRoute, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
+import { canGoBack, entryFrom, historyIndex, isPendingRoute, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
@@ -26,7 +26,7 @@ import Info from './screens/Info'
 import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
-import { companyWeight, parseFrom, type CompanyFrom } from './companyWeight'
+import { companyWeight, type CompanyFrom } from './companyWeight'
 import { buildMine, decodeRows, encodeRows, nameFor, safeCopy, withNames, type MineRow } from './mine'
 import { maskIdentifiers } from './maskText'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
@@ -115,8 +115,9 @@ export default function App() {
   // 종목 목록에 없는 저장 종목은 빼지 않고 회색 「목록에 없는 종목」 묶음으로(P07b)
   const mineData = mine.ok ? buildMine(mine.holdings, choices, demo, hasCompany, { label: copyService.mine.unlisted, names: rowNames }) : null
   const mineShown = mineData ? stockDisplay(treemapInput(groupTotals(mineData))) : null
-  // 회사 화면에 어디서 왔는지(P07, F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(바로 연 주소 — 「내 비중」 숨김)
-  const [from, setFrom] = useState<CompanyFrom | null>(() => parseFrom(read(KEYS.companyFrom)))
+  // 회사 화면에 어디서 왔는지(F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(바로 연 주소 — 「내 비중」 대신 기준 줄만).
+  // P07d: 탭 하나의 세션 값이 아니라 지금 기록 항목의 값(router.entryFrom) — 뒤로 · 앞으로 · 새로 고침에도 그 화면이 처음 열린 길을 따른다
+  const [from, setFrom] = useState<CompanyFrom | null>(() => entryFrom())
 
   const offer = offerState(script, step, offerRaw)
   const redirect = redirectOf(route, mine.ok)
@@ -133,7 +134,6 @@ export default function App() {
   useEffect(() => write(KEYS.ratios, ratios ? '1' : null), [ratios])
   useEffect(() => write(KEYS.quiz, quiz !== '' ? quiz : null), [quiz])
   useEffect(() => write(KEYS.input, rows.some((r) => r.ticker !== '' || r.value.trim() !== '') ? encodeRows(rows) : null), [rows])
-  useEffect(() => write(KEYS.companyFrom, from), [from])
 
   // S1(#/start)을 열면 guide를 뺀 세션을 지운다(시연 되돌리기, 마스터 2장)
   const resetSession = () => {
@@ -143,7 +143,6 @@ export default function App() {
     setRatios(false)
     setQuiz('')
     setRows([])
-    setFrom(null)
   }
   useLayoutEffect(() => {
     if (view.name === 'start') resetSession()
@@ -166,12 +165,14 @@ export default function App() {
       if (restarting.current) {
         // 「처음으로」: 기록 맨 앞까지 되감은 뒤 시작 화면으로 바꿔 넣는다
         restarting.current = false
-        replaceRoute(START)
+        replaceRoute(START, null)
         setRoute(START)
+        setFrom(null)
         return
       }
       scrolls.current[currentKey.current] = window.scrollY
       setRoute(parseHash(window.location.hash, TICKER))
+      setFrom(entryFrom())
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -207,11 +208,13 @@ export default function App() {
     window.scrollTo(0, scrolls.current[key] ?? 0)
   }, [key])
 
-  const go = (next: Route) => {
+  // 새 기록 항목. 회사 화면으로 갈 때는 어디서 왔는지(from)를 그 항목에 함께 적는다(P07d)
+  const go = (next: Route, nextFrom: CompanyFrom | null = null) => {
     scrolls.current[currentKey.current] = window.scrollY
     delete scrolls.current[toHash(next)]
-    pushRoute(next)
+    pushRoute(next, nextFrom)
     setRoute(next)
+    setFrom(nextFrom)
   }
 
   const swap = (next: Route) => {
@@ -233,7 +236,10 @@ export default function App() {
       restarting.current = true
       window.history.go(-steps)
     } else {
-      swap(START)
+      delete scrolls.current[toHash(START)]
+      replaceRoute(START, null)
+      setRoute(START)
+      setFrom(null)
     }
   }
 
@@ -247,7 +253,6 @@ export default function App() {
     setOfferRaw(null)
     setRatios(false)
     setQuiz('')
-    setFrom(null)
     return r.ok
   }
 
@@ -284,10 +289,7 @@ export default function App() {
           <Overview
             onBack={back}
             onEdit={() => go({ name: 'holdings' })}
-            onCompany={(ticker) => {
-              setFrom('demo')
-              go({ name: 'company', ticker, seg: null })
-            }}
+            onCompany={(ticker) => go({ name: 'company', ticker, seg: null }, 'demo')}
           />
         )
       case 'notfound':
@@ -323,14 +325,12 @@ export default function App() {
         return (
           <Overview
             data={mineData}
+            shares={mineShown ?? undefined}
             mode="mine"
             notice={saveOk ? undefined : copyService.mine.saveFailed}
             onBack={back}
             onEdit={() => go({ name: 'input' })}
-            onCompany={(ticker) => {
-              setFrom('mine')
-              go({ name: 'company', ticker, seg: null })
-            }}
+            onCompany={(ticker) => go({ name: 'company', ticker, seg: null }, 'mine')}
           />
         )
       case 'company':

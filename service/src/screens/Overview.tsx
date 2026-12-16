@@ -8,7 +8,7 @@ import { asset, tone } from '../data'
 import { byWeight, demo, groupTotals, type DemoHolding } from '../demo'
 import type { OverviewData } from '../mine'
 import { treemapInput } from '../holdings'
-import { industryDisplay, stockDisplay } from '../tmlayout'
+import { industryDisplay, stockDisplay, type ShownShare } from '../tmlayout'
 import { industryColors } from '../industryColor'
 import iconSelected from '../assets/figma/icon-selected.svg'
 
@@ -22,6 +22,8 @@ export interface OverviewProps {
   data?: OverviewData // 서비스 줄 L03: 내 포트폴리오(#/mine). 없으면 시연 포트폴리오
   mode?: 'demo' | 'mine' // mine: 부제(사진 기준일) · 안내 없음, 그림이 없는 종목은 스케치 칸
   notice?: string // 서비스 줄 L06: 상태 한 줄(이 기기에 저장하지 못함 등). 없으면 숨김
+  // 서비스 줄 P07d: 종목 표시 숫자(stockDisplay). #/mine에서는 App이 계산한 것을 받아 회사 화면 「내 비중」과 같은 값 하나를 쓴다. 없으면 여기서 계산
+  shares?: ReadonlyMap<string, ShownShare>
   onBack: () => void
   onEdit: () => void // 수정 → S4 (push)
   onCompany: (ticker: string) => void // 종목 칸 · 트리맵 칸 · 작은 종목 줄 → 그 회사 주소(삼성전자 = S6, 그 밖 = 「준비중」) (push)
@@ -82,12 +84,12 @@ function Tile({
   )
 }
 
-export default function Overview({ data, mode = 'demo', notice, onBack, onEdit, onCompany }: OverviewProps) {
+export default function Overview({ data, mode = 'demo', notice, shares: given, onBack, onEdit, onCompany }: OverviewProps) {
   const d = data ?? demo
   const groups = groupTotals(d)
   const tiles = byWeight(d)
   const input = treemapInput(groups)
-  const shares = stockDisplay(input)
+  const shares = given ?? stockDisplay(input)
   const industryShown = industryDisplay(input)
   const colors = industryColors(input)
   const pctOf = (ticker: string) => shares.get(ticker)?.text ?? '0'

@@ -1,5 +1,6 @@
 // 주소 해시로 화면을 정한다(마스터 3장). 라이브러리 없음. 폰의 뒤로 가기가 앱 안에서 그대로 동작한다.
 // 상태 화면(S9b · S9c · S12)은 앞 화면과 주소가 같고 세션 값으로 모습만 바뀐다.
+import type { CompanyFrom } from './companyWeight'
 
 export type SourceKind = 'verdict' | 'segment' | 'segments'
 
@@ -164,8 +165,15 @@ export function parentOf(route: Route, ticker = '005930'): Route {
 }
 
 // 기록마다 앱 안 순번을 붙인다. 0보다 크면 앱 안에서 뒤로 갈 곳이 있다.
+// 서비스 줄 P07d: 회사 화면에 어디서 왔는지(from — 예시 오버뷰 "demo" · 내 포트폴리오 "mine")도 그 기록 항목에 둔다.
+// 뒤로 · 앞으로 · 새로 고침에도 그 항목의 값이고, 바로 연 주소(앱이 만들지 않은 항목)는 없음(F01, 리뷰가 찾은 탭 하나 값의 문제를 고침).
+interface EntryState {
+  polaris?: number
+  from?: CompanyFrom
+}
+
 export function historyIndex(): number {
-  const s = window.history.state as { polaris?: number } | null
+  const s = window.history.state as EntryState | null
   return typeof s?.polaris === 'number' ? s.polaris : 0
 }
 
@@ -173,12 +181,23 @@ export function canGoBack(): boolean {
   return historyIndex() > 0
 }
 
-export function pushRoute(route: Route): void {
-  window.history.pushState({ polaris: historyIndex() + 1 }, '', toHash(route))
+// 지금 기록 항목의 from(모양이 틀리면 없음). 가져오는 값 없이 여기서 바로 본다(시험이 이 파일을 직접 부름)
+export function entryFrom(): CompanyFrom | null {
+  const f = (window.history.state as EntryState | null)?.from
+  return f === 'demo' || f === 'mine' ? f : null
 }
 
-export function replaceRoute(route: Route): void {
-  window.history.replaceState({ polaris: historyIndex() }, '', toHash(route))
+function entryState(index: number, from: CompanyFrom | null): EntryState {
+  return from ? { polaris: index, from } : { polaris: index }
+}
+
+export function pushRoute(route: Route, from: CompanyFrom | null = null): void {
+  window.history.pushState(entryState(historyIndex() + 1, from), '', toHash(route))
+}
+
+// 같은 항목을 고쳐 쓸 때(첫 열기 · 주소 고침 · 갈래 바꾸기)는 그 항목의 from을 그대로 둔다. 「처음으로」처럼 다른 화면이 되면 null을 넘긴다.
+export function replaceRoute(route: Route, from: CompanyFrom | null = entryFrom()): void {
+  window.history.replaceState(entryState(historyIndex(), from), '', toHash(route))
 }
 
 // 서비스 줄 L05: 회사 주소(회사 · 분석 · 대화 · 퀴즈 · 끝 · 출처)의 종목. 출처 주소에 종목이 없으면 기본 회사. 회사 주소가 아니면 null.

@@ -34,6 +34,12 @@ async function open(seed = {}, opts = {}) {
   await context.addInitScript((s) => {
     for (const [k, v] of Object.entries(s)) sessionStorage.setItem(k, v)
   }, seed)
+  // 서비스 줄 P07d: 기록 항목 값(예: {"from": "demo"} — 예시 오버뷰에서 온 회사 화면). 앱이 읽기 전에 지금 항목에 넣는다
+  if (opts.history) {
+    await context.addInitScript((h) => {
+      window.history.replaceState({ ...(window.history.state ?? {}), ...h }, '')
+    }, opts.history)
+  }
   const page = await context.newPage()
   const errors = []
   page.on('console', (m) => {
@@ -63,7 +69,7 @@ const look = (page) =>
 if (mode === 'screens' || mode === 'all') {
   for (const s of cfg.screens) {
     // 캡처는 움직임이 끝난 모습으로(시트 · 읽는 줄). S3는 ?freeze=3으로 셋째 행에서 멈춘다
-    const { context, page, errors } = await open({ ...(cfg.seed ?? {}), ...(s.seed ?? {}) }, { reducedMotion: 'reduce' })
+    const { context, page, errors } = await open({ ...(cfg.seed ?? {}), ...(s.seed ?? {}) }, { reducedMotion: 'reduce', history: s.history })
     await page.goto(base + s.hash, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(s.wait ?? 600)
