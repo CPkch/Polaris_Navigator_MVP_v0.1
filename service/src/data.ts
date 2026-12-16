@@ -8,6 +8,7 @@ import type { ChatData } from './chat'
 import type { ChatScript } from './chatScript'
 import type { QuizChip } from './quizChips'
 import { businessModelEvidence, howDetailEvidence, type Evidence } from './evidence'
+import { segToneOf } from './segTone'
 
 export interface Segment {
   id: string
@@ -55,7 +56,8 @@ export interface V08 {
   basisShort: string
   segmentCodes: Record<string, string>
   sourcePaths: Record<string, string>
-  diorama: {
+  // 서비스 줄 P14: 그림이 없는 회사는 diorama가 없다 → 회사 화면은 갈래 줄 머리(SegmentList). images.diorama도 함께 없다(check-data가 봄)
+  diorama?: {
     image: string
     imageSize: [number, number]
     hero: { width: number; height: number; fit: string }
@@ -80,7 +82,7 @@ export interface Data extends ChatData {
   company: { name: string; ticker: string; market: string; basis: string }
   verdict: { question: string; answer: string; sourceId: string }
   segments: Segment[]
-  images: { diorama: string }
+  images?: { diorama: string }
   sources: Record<string, Source>
   evidence?: { businessModel?: { sourceId?: string | null } } // 「근거 확인 중」 출처 자리(v08 밖, 12/15)
   disclaimer: string
@@ -97,6 +99,8 @@ export interface CompanyView {
   // S8a 갈래 설명: 설명의 「n조」가 그 갈래 출처 원문에 값으로 있는지 · 비즈니스 모델: evidence.businessModel.sourceId의 원문이 있는지
   howEvidence: (id: string) => Evidence
   bmCardEvidence: () => Evidence
+  // 서비스 줄 P14(제안 C07 ②): 갈래 색 — 자료의 color 변수 이름(삼성전자 seg-dx … · 다른 회사 ind-1 …)을 --seg로. 없으면 갈래 순서로 산업 6색
+  segTone: (id: string) => CSSProperties
 }
 
 export function companyView(ticker: string, d: Data): CompanyView {
@@ -111,6 +115,7 @@ export function companyView(ticker: string, d: Data): CompanyView {
       return howDetailEvidence(d.v08.how.items[id]?.detail, segment ? d.sources[segment.sourceId] : undefined)
     },
     bmCardEvidence: () => businessModelEvidence(d.evidence?.businessModel?.sourceId, d.sources),
+    segTone: (id) => segToneOf(d.segments, id),
   }
 }
 
@@ -127,10 +132,7 @@ export function companyViewOf(ticker: string): CompanyView | null {
   return view
 }
 
-// 갈래 색을 CSS 변수 --seg 로 넘긴다(화면 파일에 색 코드를 쓰지 않으려고)
-export function segTone(id: string): CSSProperties {
-  return { '--seg': `var(--seg-${id})` } as CSSProperties
-}
+// 갈래 색은 CompanyView.segTone(회사 자료의 color 변수)로 — 예전의 전역 segTone(id → --seg-id)은 P14에서 뺐다(다른 회사의 갈래 id에는 변수가 없음)
 
 // 종목 칸 · 산업 점 색(demo_portfolio.json의 값)을 CSS 변수 --tone 으로 넘긴다
 export function tone(color: string): CSSProperties {

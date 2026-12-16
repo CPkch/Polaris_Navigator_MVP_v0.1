@@ -355,3 +355,53 @@
   overflow-wrap: anywhere;
   background: var(--sk-bg);
 }
+
+/* ── 서비스 줄 P14: 그림 없는 회사의 S6 · S7 머리(갈래 줄) ── */
+.sk-hero {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 72px 24px 16px;
+  background: var(--sk-bg);
+}
+.sk-hero > .back-btn {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+}
+.sk-hero__slot {
+  height: 120px;
+  margin-bottom: 12px;
+}
+.sk-seglist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-label);
+}
+.sk-seg--on {
+  border-color: var(--sk-text);
+  border-width: 2px;
+}
+.sk-seg__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seg);
+}
+.sk-seg__share {
+  font-weight: 700;
+}

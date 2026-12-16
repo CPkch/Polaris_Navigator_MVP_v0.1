@@ -2171,5 +2171,204 @@
       "expectNoSelector": "[data-slot=\"start.info\"] [data-info=\"sources\"]",
       "full": false
     }
+  ],
+  "P14": [
+    {
+      "name": "alt-company",
+      "base": "alt",
+      "path": "#/company/910001",
+      "expectText": [
+        "표본 가 전자는",
+        "가짜 표본 문서 기준",
+        "표본 제품 가",
+        "60%"
+      ],
+      "expectSelector": [
+        "[data-slot=\"company.segments\"] [data-pill=\"ga\"]",
+        "[data-slot=\"company.segments\"] [data-pill=\"da\"]"
+      ],
+      "expectNoText": "내 비중",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "alt-company-seg",
+      "base": "alt",
+      "path": "#/company/910001",
+      "steps": [
+        {
+          "click": "[data-pill=\"na\"]"
+        }
+      ],
+      "expectHash": "#/company/910001/seg/na",
+      "expectText": [
+        "표본 제품 나",
+        "가짜 자료: 표본 제품 나를 만들어 표본 기업에 팝니다."
+      ],
+      "expectFocus": "[data-pill=\"na\"]",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-seg-close",
+      "base": "alt",
+      "path": "#/company/910001",
+      "steps": [
+        {
+          "click": "[data-pill=\"na\"]"
+        },
+        {
+          "click": "[data-pill=\"na\"]"
+        }
+      ],
+      "expectHash": "#/company/910001",
+      "full": false
+    },
+    {
+      "name": "alt-analysis",
+      "base": "alt",
+      "path": "#/analysis/910001",
+      "expectText": [
+        "표본 제품 가",
+        "표본 제품 나",
+        "표본 서비스 다",
+        "비즈니스 모델"
+      ],
+      "expectNoText": "근거 확인 중",
+      "expectTitle": "표본 가 전자 기업 분석 · Polaris Navigator",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "alt-how",
+      "base": "alt",
+      "path": "#/analysis/910001/how/ga",
+      "expectText": [
+        "표본 제품 가 (가)",
+        "가짜 자료 · 표본 제품 가"
+      ],
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-source",
+      "base": "alt",
+      "path": "#/source/910001/verdict",
+      "expectText": [
+        "가짜 표본 문서 › 가짜 절",
+        "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)"
+      ],
+      "expectSelector": "a[href^=\"https://example.invalid/\"]",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-source-segments",
+      "base": "alt",
+      "path": "#/source/910001/segments",
+      "expectText": "가짜 표본 문서 › 가짜 절",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-mine-company",
+      "base": "alt",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "910001",
+                "value": "7000000",
+                "name": "표본 가 전자"
+              },
+              {
+                "ticker": "910004",
+                "value": "3000000",
+                "name": "표본 나 은행"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"910001\"]"
+        }
+      ],
+      "expectHash": "#/company/910001",
+      "expectText": "내 비중 70%",
+      "full": false
+    },
+    {
+      "name": "alt-mine-pending",
+      "base": "alt",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "910001",
+                "value": "7000000",
+                "name": "표본 가 전자"
+              },
+              {
+                "ticker": "910004",
+                "value": "3000000",
+                "name": "표본 나 은행"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"910004\"]"
+        }
+      ],
+      "expectHash": "#/company/910004",
+      "expectText": [
+        "표본 나 은행",
+        "준비중"
+      ],
+      "full": false
+    },
+    {
+      "name": "samsung-unchanged",
+      "base": "alt",
+      "path": "#/company/005930",
+      "expectText": [
+        "삼성전자는",
+        "2025 사업보고서 기준"
+      ],
+      "expectSelector": ".diorama",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    }
   ]
 }

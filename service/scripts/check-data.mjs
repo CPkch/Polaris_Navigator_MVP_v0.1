@@ -12,12 +12,14 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { badgeProblems, unverifiedSpots } from '../src/evidence.ts' // 「근거 확인 중」 규칙(화면과 같은 함수) — node --experimental-strip-types
 import { parseStockList } from '../src/stocks.ts' // 종목 목록 검사(앱과 같은 함수)
-import { COMPANY_FILES, DEFAULT_TICKER } from '../src/companies.ts' // 회사 자료 목록(앱과 같은 목록)
+import { COMPANY_FILES, COMPANY_FILES_EXTRA, DEFAULT_TICKER } from '../src/companies.ts' // 회사 자료 목록(앱과 같은 목록)
 import { resolve } from 'node:path'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (name) => JSON.parse(readFileSync(join(root, 'src/data', name), 'utf8'))
-const companyList = Object.entries(COMPANY_FILES).map(([ticker, file]) => ({ ticker, file, data: read(file) }))
+// 서비스 줄 P14: COMPANY_EXTRA=1 이면 시험용 두 번째 회사(가짜 자료)도 같은 검사를 돈다(개발 빌드와 같은 조건)
+const companyFiles = process.env.COMPANY_EXTRA === '1' ? { ...COMPANY_FILES, ...COMPANY_FILES_EXTRA } : COMPANY_FILES
+const companyList = Object.entries(companyFiles).map(([ticker, file]) => ({ ticker, file, data: read(file) }))
 const samsung = companyList.find((x) => x.ticker === DEFAULT_TICKER).data // 기본 회사: 금지어 목록 · 고지 · 시연 대본
 const portfolio = read('portfolio.json')
 const demo = read('demo_portfolio.json')
@@ -100,18 +102,23 @@ function checkCompany(samsung, ticker) {
   }
   if (!samsung.blockedPatterns?.length) problems.push('blockedPatterns가 비어 있음')
 
-  // 그림
+  // 그림. 서비스 줄 P14(제안 C07): 그림(v08.diorama · images.diorama)이 없는 회사는 갈래 줄 머리(SegmentList)로 보이므로 그림 · 핀 · 이름표 검사를 건너뛴다
   const pub = (p) => join(root, 'public', p.replace(/^\.?\//, ''))
-  for (const p of [samsung.images.diorama, samsung.v08.diorama.image, demo.photo.src, ...demo.holdings.map((h) => h.image)]) {
+  const pics = [samsung.images?.diorama, samsung.v08.diorama?.image, demo.photo.src, ...demo.holdings.map((h) => h.image)].filter(Boolean)
+  for (const p of pics) {
     if (!existsSync(pub(p))) problems.push(`그림 없음 — public/${p}`)
   }
+  if (Boolean(samsung.images?.diorama) !== Boolean(samsung.v08.diorama)) problems.push('images.diorama와 v08.diorama는 둘 다 있거나 둘 다 없어야 함')
 
-  // 디오라마 핀 · 이름표는 갈래마다 하나씩
+  // 디오라마 핀 · 이름표는 갈래마다 하나씩(그림이 있을 때). 갈래 카드 · 코드는 늘
   for (const s of samsung.segments) {
-    if (!samsung.v08.diorama.pinsOnImage[s.id]) problems.push(`디오라마 핀 없음 — ${s.id}`)
-    if (!samsung.v08.diorama.pillsOnHero[s.id]) problems.push(`디오라마 이름표 자리 없음 — ${s.id}`)
+    if (samsung.v08.diorama) {
+      if (!samsung.v08.diorama.pinsOnImage[s.id]) problems.push(`디오라마 핀 없음 — ${s.id}`)
+      if (!samsung.v08.diorama.pillsOnHero[s.id]) problems.push(`디오라마 이름표 자리 없음 — ${s.id}`)
+    }
     if (!samsung.v08.how.items[s.id]) problems.push(`S8a 갈래 카드 없음 — ${s.id}`)
     if (!samsung.v08.segmentCodes[s.id]) problems.push(`갈래 코드 없음 — ${s.id}`)
+    if (!/^[a-z0-9-]+$/i.test(s.color ?? '')) problems.push(`갈래 색 변수 이름이 비었거나 틀림 — ${s.id}: "${s.color}"`)
   }
 
   // 마스터 12장 10 · 11: 출처가 약한 목업 문구(실패 아님). 12/15부터 화면은 그 자리에 「근거 확인 중」 표시를 단다.

@@ -6,7 +6,6 @@ import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
 import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, copyLocal, copyService, fill } from '../copy'
-import { segTone } from '../data'
 import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
@@ -112,7 +111,7 @@ function Ratios() {
 
 // 어디서 돈을 벌까: 「출처」 → S10 segments. 카드 = 비중 막대(넓이 ∝ 비중, 사이 2px) + 갈래 4줄(누르면 S8a 그 갈래 펼침)
 function Segments({ onHow, onSources }: { onHow: (id: string) => void; onSources: () => void }) {
-  const { data, v08 } = useCompany()
+  const { data, v08, segTone } = useCompany()
   return (
     <section className="analysis__section">
       <div className="section-head">

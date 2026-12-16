@@ -4,7 +4,7 @@ import NavBack from '../components/NavBack'
 import Button from '../components/Button'
 import EvidenceBadge from '../components/EvidenceBadge'
 import { copy, firstSentence } from '../copy'
-import { segTone, type Segment } from '../data'
+import type { Segment } from '../data'
 import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
 import type { SourceTarget } from './types'
@@ -84,7 +84,7 @@ function HowCard({
   onToggle: () => void
   onSource: () => void
 }) {
-  const { v08, howEvidence } = useCompany()
+  const { v08, howEvidence, segTone } = useCompany()
   const item = v08.how.items[segment.id]
   const evidence = howEvidence(segment.id)
   const bodyId = `how-body-${segment.id}`

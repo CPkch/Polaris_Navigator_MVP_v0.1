@@ -54,7 +54,8 @@ function viewOf(c: CompanyView, kind: SourceKind, id: string | null, from: strin
     }
   }
   // segments(갈래 넷의 비중) — 9.7 표: how.caption · F1
-  return { sentence: v08.how.caption, sourceId: 'F1', openLabel: copy.S10.openGeneric, verified: true }
+  // 갈래 비중의 출처 = 첫 갈래의 출처(삼성전자 F1). 회사마다 다를 수 있어 자료에서 읽는다(P14 — 예전엔 'F1' 고정)
+  return { sentence: v08.how.caption, sourceId: data.segments[0]?.sourceId ?? 'F1', openLabel: copy.S10.openGeneric, verified: true }
 }
 
 export default function Source({ kind, id, from, onBack }: SourceProps) {
