@@ -1,0 +1,54 @@
+# service 줄 전용 CI 초안(서비스 줄 P18, 제안 O-09 · B15). 루프는 service/ 밖(.github)을 고치지 않으므로 여기 두고,
+# 사람이 .github/workflows/service-ci.yml 로 옮긴다(옮길 때 이 머리글은 지워도 됨).
+# - 언제: service/ 가 바뀐 PR과 main · feature/service-* 푸시
+# - 권한: contents: read 만(비밀값 없음, 배포 없음 — service/ 는 아직 배포하지 않음)
+# - 순서: npm ci → check(자료 · 금지어 · 모양 · 근거 주의) → test → build(끝에 번들 「밖으로 안 보냄」 검사가 저절로)
+#   → dist 파일 sha256 목록을 artifact로(사람이 밖에서 같은 커밋을 빌드해 대조할 수 있게, 제안 O-09)
+# - 액션은 큰 판 번호로 적었다. 옮길 때 커밋 해시로 고정할지는 사람 결정(제안 O-22).
+name: service-ci
+
+on:
+  pull_request:
+    paths:
+      - 'service/**'
+      - '.github/workflows/service-ci.yml'
+  push:
+    branches: ['main', 'feature/service-*']
+    paths:
+      - 'service/**'
+      - '.github/workflows/service-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: service-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: service/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build # prebuild(check · test) → tsc · vite → postbuild(번들 검사)
+      - name: dist sha256 목록
+        run: |
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum > dist-sha256.txt
+          echo "커밋 ${GITHUB_SHA} · $(wc -l < dist-sha256.txt)개 파일" && head -5 dist-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: service-dist-sha256-${{ github.sha }}
+          path: service/dist-sha256.txt
+          retention-days: 30
