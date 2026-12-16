@@ -136,3 +136,61 @@ export function decodeRows(raw: string | null): MineRow[] {
     return []
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// 포트폴리오 파일(서비스 줄 P23, 제안 X12 — 사람 지시 12/17 「로그인은 없는데 업로드로 조회 가능하게」).
+// 계정 · 서버가 없으므로 내 포트폴리오를 파일 하나로 내보내고(기기 저장 창), 그 파일을 골라 다시 읽는다(브라우저 안에서만 — 어디로도 보내지 않음).
+// 모양: { format: "polaris-portfolio", version: 1, savedAt, rows: [{ ticker, value, name? }] } — 저장 줄(MineRow)과 같은 칸, 금액 글자 그대로.
+// 읽을 때는 크기 · 모양 · 줄 수 · 코드 꼴 · 금액 글자 길이를 보고, 하나라도 틀리면 파일 전체를 거절한다(일부만 조용히 들어오지 않게).
+export const PORTFOLIO_FILE_FORMAT = 'polaris-portfolio'
+export const PORTFOLIO_FILE_VERSION = 1
+export const PORTFOLIO_FILE_MAX_BYTES = 64 * 1024
+export const VALUE_MAX = 20 // portfolio.ts AMOUNT_MAX_CHARS와 같은 값(가져오는 값 없이 여기 따로 — 시험이 같은지 본다)
+
+export interface PortfolioFile {
+  format: typeof PORTFOLIO_FILE_FORMAT
+  version: number
+  savedAt: string
+  rows: MineRow[]
+}
+
+export type PortfolioFileReason = 'too-big' | 'not-json' | 'not-portfolio' | 'version' | 'no-rows' | 'too-many-rows' | 'bad-row'
+export type PortfolioFileDecode = { ok: true; rows: MineRow[]; savedAt: string } | { ok: false; reason: PortfolioFileReason }
+
+export function portfolioFileName(now: Date): string {
+  return `${PORTFOLIO_FILE_FORMAT}-${now.toISOString().slice(0, 10)}.json`
+}
+
+export function encodePortfolioFile(rows: MineRow[], now: Date): string {
+  const file: PortfolioFile = {
+    format: PORTFOLIO_FILE_FORMAT,
+    version: PORTFOLIO_FILE_VERSION,
+    savedAt: now.toISOString(),
+    rows: rows.filter((r) => r.ticker !== '' || r.value.trim() !== '').slice(0, MAX_ROWS).map(plainRow),
+  }
+  return JSON.stringify(file, null, 2) + '\n'
+}
+
+export function decodePortfolioFile(text: string): PortfolioFileDecode {
+  if (new TextEncoder().encode(text).length > PORTFOLIO_FILE_MAX_BYTES) return { ok: false, reason: 'too-big' }
+  let v: unknown
+  try {
+    v = JSON.parse(text.replace(/^\uFEFF/, ''))
+  } catch {
+    return { ok: false, reason: 'not-json' }
+  }
+  if (typeof v !== 'object' || v === null || Array.isArray(v) || (v as PortfolioFile).format !== PORTFOLIO_FILE_FORMAT) return { ok: false, reason: 'not-portfolio' }
+  const f = v as Partial<PortfolioFile>
+  if (f.version !== PORTFOLIO_FILE_VERSION) return { ok: false, reason: 'version' }
+  if (!Array.isArray(f.rows) || f.rows.length === 0) return { ok: false, reason: 'no-rows' }
+  if (f.rows.length > MAX_ROWS) return { ok: false, reason: 'too-many-rows' }
+  const rows: MineRow[] = []
+  for (const r of f.rows as unknown[]) {
+    if (typeof r !== 'object' || r === null) return { ok: false, reason: 'bad-row' }
+    const o = r as { ticker?: unknown; value?: unknown; name?: unknown }
+    const value = typeof o.value === 'number' && Number.isFinite(o.value) ? String(o.value) : o.value
+    if (typeof o.ticker !== 'string' || !TICKER_CODE.test(o.ticker) || typeof value !== 'string' || value.length > VALUE_MAX) return { ok: false, reason: 'bad-row' }
+    rows.push(plainRow({ ticker: o.ticker, value, name: typeof o.name === 'string' ? o.name : undefined }))
+  }
+  return { ok: true, rows, savedAt: typeof f.savedAt === 'string' ? f.savedAt : '' }
+}

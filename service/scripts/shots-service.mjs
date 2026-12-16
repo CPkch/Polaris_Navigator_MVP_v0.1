@@ -8,7 +8,9 @@
 //           "tap"(보이는 button · a · input · select 누르는 자리 44 이상),
 //           "paths"(트리맵이 받은 종목(.tm-block[data-stocks]) 모두에 누를 수 있는 data-stock 버튼이 하나 이상 있고 화면 읽기 이름이 있음)
 // - steps: [{click: 선택자}, {fill: [선택자, 값]}, {select: [선택자, 값]}, {press: 키}, {wait: ms}, {reload: true}, {goto: 경로},
-//          {clearSession: true}(탭 세션 비우기 — 새 탭처럼), {back: true} · {forward: true}(브라우저 뒤로 · 앞으로, P07d)]
+//          {clearSession: true}(탭 세션 비우기 — 새 탭처럼), {back: true} · {forward: true}(브라우저 뒤로 · 앞으로, P07d),
+//          {setFile: [선택자, 파일(service/ 기준)]}(파일 고르기, P23), {downloadClick: 선택자}(눌러서 내려받기 — 이름 · 내용을 expectDownload로 봄)]
+// - expectDownload: {name: 앞글자, contains: [글자…]} — downloadClick으로 받은 파일의 이름이 앞글자로 시작하고 내용에 글자가 있음(P23)
 // - expectLocal · expectNoLocal: 끝났을 때 localStorage에 그 키가 있어야 / 없어야 함(L06)
 // - expectText · expectNoText: 끝났을 때 그 글자가 화면에 있어야 / 없어야 함(expectNoText는 P07 — 바로 연 회사 주소에 「내 비중」 없음)
 // - expectSelector · expectNoSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 / 없어야 함(P07c · P13)
@@ -56,7 +58,12 @@ async function runSteps(page, steps = []) {
     else if (s.reload) await page.reload({ waitUntil: 'networkidle' })
     else if (s.goto) await page.goto(new URL(s.goto, page.url()).href, { waitUntil: 'networkidle' })
     else if (s.clearSession) await page.evaluate(() => sessionStorage.clear())
-    else if (s.back) await page.goBack({ waitUntil: 'networkidle' })
+    else if (s.setFile) await page.locator(s.setFile[0]).first().setInputFiles(join(root, s.setFile[1]))
+    else if (s.downloadClick) {
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.locator(s.downloadClick).first().click()])
+      const file = await dl.path()
+      page.__download = { name: dl.suggestedFilename(), text: file ? readFileSync(file, 'utf8') : '' }
+    } else if (s.back) await page.goBack({ waitUntil: 'networkidle' })
     else if (s.forward) await page.goForward({ waitUntil: 'networkidle' })
     await page.waitForTimeout(50)
   }
@@ -245,6 +252,14 @@ for (const t of targets) {
     for (const s of [].concat(t.expectNoText ?? [])) if (await page.locator(`text=${s}`).count()) problems.push(`글자가 있음: ${s}`)
     for (const sel of [].concat(t.expectSelector ?? [])) if (!(await page.locator(sel).count())) problems.push(`요소 없음: ${sel}`)
     for (const sel of [].concat(t.expectNoSelector ?? [])) if (await page.locator(sel).count()) problems.push(`요소가 있음: ${sel}`)
+    if (t.expectDownload) {
+      const d = page.__download
+      if (!d) problems.push('내려받은 파일 없음')
+      else {
+        if (t.expectDownload.name && !d.name.startsWith(t.expectDownload.name)) problems.push(`내려받은 이름 「${d.name}」(기대 ${t.expectDownload.name}…)`)
+        for (const s of [].concat(t.expectDownload.contains ?? [])) if (!d.text.includes(s)) problems.push(`내려받은 내용에 없음: ${s}`)
+      }
+    }
     for (const [sel, want] of t.expectValue ? (Array.isArray(t.expectValue[0]) ? t.expectValue : [t.expectValue]) : []) {
       const got = await page.locator(sel).first().inputValue().catch(() => null)
       if (got !== want) problems.push(`값 「${got}」(기대 「${want}」): ${sel}`)

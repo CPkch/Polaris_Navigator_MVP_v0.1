@@ -20,7 +20,7 @@ import { maskIdentifiers } from '../src/maskText.ts'
 import { wipeAll } from '../src/wipe.ts'
 import { APP_NAME, fill, screenTitle } from '../src/text.ts'
 import { clampRect, fromPoints, isPainted, keepOnly, ocrLinesToMasks, paintRects, viewToImage } from '../src/photoMask.ts'
-import { buildMine, decodeRows, encodeRows, MAX_ROWS, NAME_MAX, nameFor, safeCopy, TICKER_CODE, UNLISTED_GROUP, withNames } from '../src/mine.ts'
+import { buildMine, decodeRows, decodePortfolioFile, encodePortfolioFile, encodeRows, MAX_ROWS, NAME_MAX, nameFor, PORTFOLIO_FILE_MAX_BYTES, portfolioFileName, safeCopy, TICKER_CODE, UNLISTED_GROUP, VALUE_MAX, withNames } from '../src/mine.ts'
 import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks.ts'
 import { industryColors, IND_PALETTE, IND_REST } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
@@ -1101,4 +1101,42 @@ test('P18 O-09: service 전용 CI 초안 — 읽기 권한만 · 비밀값 없�
   assert.ok(order.every((i) => i >= 0) && order.every((v, i, a) => i === 0 || a[i - 1] < v), '순서 ' + order.join(','))
   assert.match(yml, /working-directory: service/)
   assert.match(yml, /node-version: 22/)
+})
+
+
+// ── P23: 포트폴리오 파일(내보내기 · 불러오기, 서버 없음) ──
+test('P23 X12: 파일 내보내기 → 불러오기 왕복, 이름은 날짜만, 크기 · 모양 · 줄 수 · 코드 · 금액 길이가 틀리면 파일 전체 거절', () => {
+  const now = new Date('2026-12-17T01:02:03Z')
+  assert.equal(portfolioFileName(now), 'polaris-portfolio-2026-12-17.json')
+  const rows = [{ ticker: '005930', value: '7,000,000', name: '삼성전자' }, { ticker: '999999', value: '3000000', name: '옛 종목' }, { ticker: '', value: '' }]
+  const text = encodePortfolioFile(rows, now)
+  const j = JSON.parse(text)
+  assert.deepEqual([j.format, j.version, j.savedAt, j.rows.length], ['polaris-portfolio', 1, '2026-12-17T01:02:03.000Z', 2], '빈 줄은 빼고')
+  assert.ok(!text.includes('@') && !/010-\d{4}/.test(text), '개인 식별 칸 없음')
+  const back = decodePortfolioFile(text)
+  assert.equal(back.ok, true)
+  assert.deepEqual(back.rows, rows.slice(0, 2))
+  assert.equal(back.savedAt, '2026-12-17T01:02:03.000Z')
+  // 숫자로 적힌 금액 · 긴 이름 사본은 다듬어 받음
+  const num = decodePortfolioFile(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: [{ ticker: '005930', value: 2800000, name: 'x'.repeat(NAME_MAX + 1) }] }))
+  assert.deepEqual(num.ok && num.rows, [{ ticker: '005930', value: '2800000' }])
+  // 거절
+  const bad = (t) => { const r = decodePortfolioFile(t); assert.equal(r.ok, false, t.slice(0, 60)); return r.reason }
+  assert.equal(bad('x'.repeat(PORTFOLIO_FILE_MAX_BYTES + 1)), 'too-big')
+  assert.equal(bad('{not json'), 'not-json')
+  assert.equal(bad('[]'), 'not-portfolio')
+  assert.equal(bad(JSON.stringify({ format: 'other', version: 1, rows: [] })), 'not-portfolio')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 2, rows: [{ ticker: '005930', value: '1' }] })), 'version')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: [] })), 'no-rows')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: Array.from({ length: MAX_ROWS + 1 }, () => ({ ticker: '005930', value: '1' })) })), 'too-many-rows')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: [{ ticker: 'abc', value: '1' }] })), 'bad-row')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: [{ ticker: '005930', value: '1'.repeat(VALUE_MAX + 1) }] })), 'bad-row')
+  assert.equal(bad(JSON.stringify({ format: 'polaris-portfolio', version: 1, rows: [{ ticker: '005930', value: '1' }, 'x'] })), 'bad-row', '한 줄이라도 틀리면 전체 거절')
+  assert.equal(VALUE_MAX, AMOUNT_MAX_CHARS, 'portfolio.ts 금액 글자 한도와 같음')
+  // BOM이 붙은 파일도 읽음(엑셀 · 메모장)
+  assert.equal(decodePortfolioFile('\uFEFF' + text).ok, true)
+  // 표본 파일 둘
+  const sample = readFileSync(new URL('../src/dev/portfolio_sample.json', import.meta.url), 'utf8')
+  assert.equal(decodePortfolioFile(sample).ok, true)
+  assert.equal(decodePortfolioFile(readFileSync(new URL('../src/dev/portfolio_bad.json', import.meta.url), 'utf8')).ok, false)
 })

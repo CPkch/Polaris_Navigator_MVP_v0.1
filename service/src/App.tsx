@@ -33,7 +33,7 @@ import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
 import { companyWeight, type CompanyFrom } from './companyWeight'
-import { buildMine, decodeRows, encodeRows, nameFor, safeCopy, withNames, type MineRow } from './mine'
+import { buildMine, decodePortfolioFile, decodeRows, encodePortfolioFile, encodeRows, nameFor, portfolioFileName, safeCopy, withNames, type MineRow } from './mine'
 import { maskIdentifiers } from './maskText'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
@@ -360,6 +360,32 @@ export default function App() {
               clearMine(safeLocalStorage())
               setSaved([])
               setRows([])
+            }}
+            // 서비스 줄 P23: 파일로 내보내기 — 브라우저의 저장 창으로(blob 주소, 어디로도 보내지 않음). 이름은 날짜만
+            onExport={() => {
+              const now = new Date()
+              const blob = new Blob([encodePortfolioFile(shownRows, now)], { type: 'application/json' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = portfolioFileName(now)
+              a.rel = 'noopener'
+              document.body.appendChild(a)
+              a.click()
+              a.remove()
+              window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+            }}
+            // 파일에서 불러오기 — 맞는 파일이면 줄을 바꿔 넣고(이름 사본은 지금 목록으로) 기기에 저장한 뒤 트리맵으로
+            onImport={(text) => {
+              const r = decodePortfolioFile(text)
+              if (!r.ok) return false
+              const named = withNames(r.rows, choices)
+              setRows(named)
+              const ok = saveMine(safeLocalStorage(), named)
+              setSaveOk(ok)
+              if (ok) setSaved(named)
+              go({ name: 'mine' })
+              return true
             }}
             onBack={back}
           />

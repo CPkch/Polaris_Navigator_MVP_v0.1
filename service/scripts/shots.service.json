@@ -3069,5 +3069,176 @@
       ],
       "full": false
     }
+  ],
+  "P23": [
+    {
+      "name": "import-sample",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "setFile": [
+            "[data-slot=\"input.file\"]",
+            "src/dev/portfolio_sample.json"
+          ]
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "삼성전자",
+        "카카오",
+        "LG에너지솔루션"
+      ],
+      "expectLocal": "polaris-service-mine-v1",
+      "checks": [
+        "treemap",
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "import-sample-shares",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "setFile": [
+            "[data-slot=\"input.file\"]",
+            "src/dev/portfolio_sample.json"
+          ]
+        },
+        {
+          "goto": "#/input"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectValue": [
+        [
+          "#in-amount-0",
+          "7,000,000"
+        ],
+        [
+          "#in-amount-1",
+          "2,000,000"
+        ],
+        [
+          "#in-amount-2",
+          "1,000,000"
+        ]
+      ],
+      "expectSelector": "[data-slot=\"input.chosen\"][data-ticker=\"373220\"]",
+      "full": false
+    },
+    {
+      "name": "import-bad",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "setFile": [
+            "[data-slot=\"input.file\"]",
+            "src/dev/portfolio_bad.json"
+          ]
+        }
+      ],
+      "expectHash": "#/input",
+      "expectText": "불러올 수 없는 파일이에요",
+      "expectNoLocal": "polaris-service-mine-v1",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": true
+    },
+    {
+      "name": "import-not-json",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "setFile": [
+            "[data-slot=\"input.file\"]",
+            "package.json"
+          ]
+        }
+      ],
+      "expectHash": "#/input",
+      "expectText": "불러올 수 없는 파일이에요",
+      "full": false
+    },
+    {
+      "name": "export",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7,000,000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3,000,000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "downloadClick": "[data-slot=\"input.export\"]"
+        }
+      ],
+      "expectDownload": {
+        "name": "polaris-portfolio-",
+        "contains": [
+          "\"format\": \"polaris-portfolio\"",
+          "\"005930\"",
+          "\"035720\"",
+          "\"7,000,000\""
+        ]
+      },
+      "expectHash": "#/input",
+      "full": false
+    },
+    {
+      "name": "export-hidden-when-empty",
+      "base": "preview",
+      "path": "#/input",
+      "expectNoSelector": "[data-slot=\"input.export\"]",
+      "expectSelector": "[data-slot=\"input.import\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "import-then-restart-keeps-saved",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "setFile": [
+            "[data-slot=\"input.file\"]",
+            "src/dev/portfolio_sample.json"
+          ]
+        },
+        {
+          "goto": "#/start"
+        },
+        {
+          "goto": "#/mine"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": "LG에너지솔루션",
+      "full": false
+    }
   ]
 }
