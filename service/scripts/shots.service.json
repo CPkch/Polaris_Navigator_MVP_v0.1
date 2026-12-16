@@ -979,11 +979,13 @@
       "base": "preview",
       "path": "#/info/version",
       "expectHash": "#/info/version",
-      "expectText": "준비중",
+      "expectText": "버전 정보",
       "checks": [
         "tap"
       ],
-      "full": false
+      "full": false,
+      "expectSelector": "[data-slot=\"info.version.line\"]",
+      "expectNoText": "준비중"
     },
     {
       "name": "start-info",
