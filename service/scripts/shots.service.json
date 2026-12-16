@@ -2828,5 +2828,246 @@
       ],
       "full": false
     }
+  ],
+  "P20": [
+    {
+      "name": "pending-from-mine",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"035720\"]"
+        }
+      ],
+      "expectHash": "#/company/035720",
+      "expectText": [
+        "카카오",
+        "종목 코드",
+        "035720",
+        "산업",
+        "인터넷",
+        "내 비중 30%",
+        "준비중"
+      ],
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-from-demo",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"000660\"]"
+        }
+      ],
+      "expectHash": "#/company/000660",
+      "expectText": [
+        "SK하이닉스",
+        "000660",
+        "반도체",
+        "내 비중 10%"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-direct",
+      "base": "preview",
+      "path": "#/company/000660",
+      "expectText": [
+        "SK하이닉스",
+        "000660",
+        "반도체"
+      ],
+      "expectNoText": "내 비중",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-unlisted",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "999999",
+                "value": "3000000",
+                "name": "옛 종목"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"999999\"]"
+        }
+      ],
+      "expectHash": "#/company/999999",
+      "expectText": [
+        "옛 종목",
+        "999999",
+        "내 비중 30%"
+      ],
+      "expectNoText": "산업",
+      "full": false
+    }
+  ],
+  "P21": [
+    {
+      "name": "comma-on-blur",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "2800000"
+          ]
+        },
+        {
+          "press": "Tab"
+        }
+      ],
+      "expectValue": [
+        "#in-amount-0",
+        "2,800,000"
+      ],
+      "full": false
+    },
+    {
+      "name": "comma-keeps-odd",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "1234.5"
+          ]
+        },
+        {
+          "press": "Tab"
+        }
+      ],
+      "expectValue": [
+        "#in-amount-0",
+        "1234.5"
+      ],
+      "full": false
+    },
+    {
+      "name": "comma-then-treemap",
+      "base": "preview",
+      "path": "#/input",
+      "steps": [
+        {
+          "fill": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "7000000"
+          ]
+        },
+        {
+          "press": "Tab"
+        },
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "fill": [
+            "#in-stock-1",
+            "000660"
+          ]
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "fill": [
+            "#in-amount-1",
+            "3,000,000"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        },
+        {
+          "goto": "#/input"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectValue": [
+        [
+          "#in-amount-0",
+          "7,000,000"
+        ],
+        [
+          "#in-amount-1",
+          "3,000,000"
+        ]
+      ],
+      "full": false
+    }
   ]
 }

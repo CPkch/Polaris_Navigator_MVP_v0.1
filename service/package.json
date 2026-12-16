@@ -16,7 +16,8 @@
     "shots:screens": "node scripts/shots-v6.mjs screens",
     "shots:demo": "node scripts/shots-v6.mjs demo",
     "build:file": "node scripts/build-file.mjs",
-    "shots:service": "node scripts/shots-service.mjs"
+    "shots:service": "node scripts/shots-service.mjs",
+    "sweep": "node scripts/sweep.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-kr": "5.3.1",

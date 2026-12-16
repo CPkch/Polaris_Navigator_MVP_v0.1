@@ -207,6 +207,15 @@ function tooBig(value: string): boolean {
 }
 
 // 금액 글자를 숫자로: 앞뒤 공백, 끝의 「원」, 천 단위 쉼표 · 띄어쓰기를 지운다. 읽을 수 없으면 null.
+// 서비스 줄 P21(제안 F18 「쉼표 보이기」): 금액 칸에서 나갈 때 보기 좋게 천 단위 쉼표를 넣은 글자. 값이 바뀔 수 있는 경우(소수 · 음수 · 너무 큼 ·
+// 숫자가 아님 · 빈칸)는 친 그대로 둔다 — 검사(validateAmounts)가 그 글자로 오류를 낸다. 읽기(parseAmount)는 쉼표를 지우므로 값은 같다.
+export function prettyAmount(value: string): string {
+  if (value.trim() === '' || tooBig(value)) return value
+  const n = parseAmount(value)
+  if (n === null || !Number.isInteger(n) || n < 0) return value
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+
 export function parseAmount(value: string): number | null {
   const v = cleanAmount(value)
   if (!AMOUNT.test(v)) return null
