@@ -186,7 +186,8 @@ for (const t of targets) {
     const problems = [...seen.problems]
     if (seen.hscroll) problems.push(`가로 스크롤 ${seen.hscroll}px`)
     if (seen.disclaimers !== wantDisclaimer) problems.push(`고지 ${seen.disclaimers}개(기대 ${wantDisclaimer})`)
-    if (errors.length && !t.blockJs) problems.push(...errors.map((e) => `오류: ${e.slice(0, 160)}`))
+    const errs = t.allowErrors ? errors.filter((e) => !t.allowErrors.some((x) => e.includes(x))) : errors // P01: 일부러 낸 오류만 뺌
+    if (errs.length && !t.blockJs) problems.push(...errs.map((e) => `오류: ${e.slice(0, 160)}`))
     if (t.expectHash) {
       const hash = new URL(page.url()).hash
       if (hash !== t.expectHash) problems.push(`주소 ${hash}(기대 ${t.expectHash})`)

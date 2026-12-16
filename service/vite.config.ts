@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { withBootLine } from './src/boot'
+import { withBootLine, withNoScript } from './src/boot'
 
 // 서비스 줄 L04: 종목 목록 파일을 빌드 때 넣는다. 기본은 src/data/stocks.json, STOCK_LIST=경로 로 다른 목록을 바꿔 끼운다.
 const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
@@ -11,6 +11,10 @@ const copyService = JSON.parse(readFileSync(resolve('src/data/copy_service.json'
 
 export default defineConfig({
   base: './',
-  plugins: [react(), { name: 'boot-line', transformIndexHtml: (html) => withBootLine(html, copyService.boot.loading) }],
+  plugins: [
+    react(),
+    // 「읽는 중」 한 줄(L07) + 자바스크립트가 꺼졌을 때 한 줄(P01)
+    { name: 'boot-line', transformIndexHtml: (html) => withNoScript(withBootLine(html, copyService.boot.loading), copyService.boot.noscript) },
+  ],
   resolve: { alias: { '@stock-list': stockList } },
 })
