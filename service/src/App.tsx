@@ -27,6 +27,7 @@ import { demo, holdingOf } from './demo'
 import { buildMine, decodeRows, encodeRows, type MineRow } from './mine'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
+import { screenTitle } from './text'
 import { stockChoices } from './stockList'
 import { validateAmounts } from './portfolio'
 import { copyService } from './copy'
@@ -128,6 +129,11 @@ export default function App() {
   }, [view.name])
 
   // 화면을 떠날 때 스크롤을 적어 두고, 뒤로 돌아오면 복원한다. 새로 연 화면은 맨 위부터.
+  // 서비스 줄 P06: 화면이 바뀌면 문서 제목을 「그 화면의 큰 제목 · 앱 이름」으로(최근 앱 목록 · 화면 읽기 프로그램용, 점검 G15)
+  useEffect(() => {
+    document.title = screenTitle(document.querySelector('h1')?.textContent ?? '')
+  }, [key])
+
   const scrolls = useRef<Record<string, number>>({})
   const currentKey = useRef(key)
   const restarting = useRef(false)
