@@ -5,7 +5,7 @@ import Button from '../components/Button'
 import ChatButton from '../components/ChatButton'
 import Guide from '../components/Guide'
 import EvidenceBadge from '../components/EvidenceBadge'
-import { copy, copyLocal } from '../copy'
+import { copy, copyLocal, copyService, fill } from '../copy'
 import { segTone } from '../data'
 import { useCompany } from '../companyContext'
 import { Icon } from '../icons'
@@ -38,6 +38,8 @@ export default function Analysis({ ratios, onBack, onHow, onSource, onQuiz, onCh
       className="analysis"
       top={
         <div className="analysis__nav">
+          {/* 서비스 줄 P10: 숨은 제목(보이는 큰 제목은 12/14 결정으로 뺐음) */}
+          <h1 className="sk-sr-only">{fill(copyService.titles.analysis, { name })}</h1>
           <NavBack onBack={onBack} />
           {/* 검색 알약: 모양만(마스터 22쪽 「누르지 않음」, 4장 「반응 없는 것」) */}
           <div className="analysis__search" aria-disabled="true">

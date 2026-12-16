@@ -154,6 +154,25 @@ export default function App() {
     document.title = screenTitle(document.querySelector('h1')?.textContent ?? '')
   }, [key])
 
+  // 서비스 줄 P10: 화면이 바뀌어 초점을 잃으면(앞 화면이 사라져 body로 떨어짐) 새 화면의 큰 제목(h1)으로 옮긴다 — 화면 읽기
+  // 프로그램이 새 화면을 읽게(점검 G15). 처음 열 때는 옮기지 않는다. 부품이 일부러 둔 초점(디오라마 알약 · 시트 제목 등)은 그대로.
+  // 스크롤은 건드리지 않는다(preventScroll — 뒤로 오면 앞의 스크롤 복원 그대로).
+  const firstScreen = useRef(true)
+  useEffect(() => {
+    if (firstScreen.current) {
+      firstScreen.current = false
+      return
+    }
+    const active = document.activeElement
+    if (active && active !== document.body && active.isConnected) return
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+    const h = document.querySelector('h1')
+    if (!(h instanceof HTMLElement)) return
+    h.setAttribute('tabindex', '-1')
+    h.setAttribute('data-route-focus', '')
+    h.focus({ preventScroll: true })
+  }, [key])
+
   const scrolls = useRef<Record<string, number>>({})
   const currentKey = useRef(key)
   const restarting = useRef(false)

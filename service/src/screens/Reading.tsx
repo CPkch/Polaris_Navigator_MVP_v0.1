@@ -4,6 +4,7 @@ import NavBack from '../components/NavBack'
 import PhotoCard from '../components/PhotoCard'
 import { demo } from '../demo'
 import { CARD_PAD, readingPlan } from '../reading'
+import { copyService } from '../copy'
 
 // S3 읽는 중(#/reading, Figma 2079:1774). 제목 없음, 시트 안쪽 위 124 → 사진 카드가 S2c와 같은 자리(화면 y 248).
 // 시간표는 reading.ts(마스터 9.4): 0초 = 줄이 첫 행 위끝 · 사진 전체 흐림 → 0.4초마다 다음 행 아래끝(200ms ease, 흐림은 줄 아래만)
@@ -50,7 +51,16 @@ export default function Reading({ freeze, onBack, onDone }: ReadingProps) {
   const veilY = !frame || frame.dimAll ? 0 : y + 1 - CARD_PAD
 
   return (
-    <Screen top={<NavBack onBack={back} />} sheetClassName="s3-sheet">
+    <Screen
+      top={
+        <>
+          {/* 서비스 줄 P10: 숨은 제목(화면에는 제목이 없음 — Figma 그대로) */}
+          <h1 className="sk-sr-only">{copyService.titles.reading}</h1>
+          <NavBack onBack={back} />
+        </>
+      }
+      sheetClassName="s3-sheet"
+    >
       <PhotoCard>
         <div className="s3-veil" aria-hidden="true">
           <div className="s3-veil__fill" style={{ transform: `translateY(${veilY}px)` }} />

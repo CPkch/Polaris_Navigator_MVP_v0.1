@@ -1698,5 +1698,226 @@
       "forceDark": true,
       "full": false
     }
+  ],
+  "P10": [
+    {
+      "name": "reading-title",
+      "base": "preview",
+      "path": "#/reading?freeze=3",
+      "expectSelector": "h1.sk-sr-only",
+      "expectTitle": "사진 읽는 중 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "overview-title",
+      "base": "preview",
+      "path": "#/overview",
+      "expectSelector": "h1.sk-sr-only",
+      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "mine-title",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "expectSelector": "h1.sk-sr-only",
+      "expectTitle": "내 포트폴리오 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "analysis-title",
+      "base": "preview",
+      "path": "#/analysis/005930",
+      "expectSelector": "h1.sk-sr-only",
+      "expectTitle": "삼성전자 기업 분석 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "segment-title",
+      "base": "preview",
+      "path": "#/company/005930/seg/ds",
+      "expectSelector": "h1.sk-sr-only",
+      "expectTitle": "삼성전자는 무엇으로 돈을 벌까요 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "first-load-no-focus",
+      "base": "preview",
+      "path": "#/input",
+      "expectFocus": "body",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "start-to-input-focus",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": "[data-slot=\"start.manual\"]"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectFocus": "h1",
+      "expectTitle": "직접 입력 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "input-to-mine-focus",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000",
+                "name": "카카오"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectFocus": "h1.sk-sr-only",
+      "expectTitle": "내 포트폴리오 · Polaris Navigator",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "overview-to-company-focus",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        }
+      ],
+      "expectHash": "#/company/005930",
+      "expectFocus": "h1",
+      "expectText": "내 비중 40%",
+      "checks": [
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "company-to-analysis-focus",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "click": ".company-sheet__next"
+        }
+      ],
+      "expectHash": "#/analysis/005930",
+      "expectFocus": "h1.sk-sr-only",
+      "expectTitle": "삼성전자 기업 분석 · Polaris Navigator",
+      "full": false
+    },
+    {
+      "name": "back-focus",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "back": true
+        }
+      ],
+      "expectHash": "#/overview",
+      "expectFocus": "h1.sk-sr-only",
+      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "full": false
+    },
+    {
+      "name": "sheet-keeps-own-focus",
+      "base": "preview",
+      "path": "#/start",
+      "steps": [
+        {
+          "click": ".s1-drop"
+        }
+      ],
+      "expectHash": "#/start/sheet",
+      "expectFocus": ".s2-title",
+      "full": false
+    },
+    {
+      "name": "pill-keeps-focus",
+      "base": "preview",
+      "path": "#/overview",
+      "steps": [
+        {
+          "click": ".tm button[data-stock=\"005930\"]"
+        },
+        {
+          "click": "[data-pill=\"ds\"]"
+        }
+      ],
+      "expectHash": "#/company/005930/seg/ds",
+      "expectFocus": "[data-pill=\"ds\"]",
+      "full": false
+    }
   ]
 }

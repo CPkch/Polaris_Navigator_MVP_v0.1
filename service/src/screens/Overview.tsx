@@ -3,7 +3,7 @@ import NavBack from '../components/NavBack'
 import Guide from '../components/Guide'
 import Treemap from '../components/Treemap'
 import { Subtitle } from '../components/Headline'
-import { copy, fill } from '../copy'
+import { copy, copyService, fill } from '../copy'
 import { asset, tone } from '../data'
 import { byWeight, demo, groupTotals, type DemoHolding } from '../demo'
 import type { OverviewData } from '../mine'
@@ -101,6 +101,8 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, o
       sheetClassName="overview-sheet"
       top={
         <>
+          {/* 서비스 줄 P10: 숨은 제목(화면 읽기 프로그램 · 문서 제목) — 예시 포트폴리오 · 내 포트폴리오 */}
+          <h1 className="sk-sr-only">{mode === 'mine' ? copyService.titles.mine : copyService.titles.overview}</h1>
           <NavBack onBack={onBack} />
           {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
         </>
