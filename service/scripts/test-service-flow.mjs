@@ -37,6 +37,10 @@ import fakeCompany from '../src/dev/company_fake.json' with { type: 'json' }
 import { segToneOf } from '../src/segTone.ts'
 import { businessModelEvidence, howDetailEvidence } from '../src/evidence.ts'
 import { COMPANY_FILES_EXTRA } from '../src/companies.ts'
+import { EMPTY_STATE, readCompanyState, stateKeys, writeCompanyState } from '../src/companyState.ts'
+import { parseOffer, parseStep } from '../src/chatScript.ts'
+import { checkCompanyShape } from '../src/companySchema.ts'
+import { KEYS } from '../src/session.ts'
 
 const hasSamsung = (t) => t === '005930'
 
@@ -990,4 +994,77 @@ test('P14 C20: 가짜 두 번째 회사 — 출시 코드(node · define 없음)
   }
   const { v08: { chatScript, ...v08rest }, ...rest } = fakeCompany
   walk(rest, 'fake'); walk(v08rest, 'fake.v08'); walk(chatScript.history.map((p) => p.a), 'fake.a'); walk(chatScript.steps.map((p) => p.a), 'fake.steps.a')
+})
+
+
+// ── P14c: 회사마다 따로 두는 진행 상태(대화 · 재무 비율 · 한 문장) ──
+test('P14c C06: 세션 키는 기본 회사 그대로 · 다른 회사는 -<종목>, 읽기 · 쓰기가 회사마다 따로, 「처음으로」가 함께 지움', () => {
+  assert.deepEqual(stateKeys(KEYS, '005930', '005930'), KEYS, '기본 회사는 예전 키 그대로(18장 seed · 논문판)')
+  const k = stateKeys(KEYS, '910001', '005930')
+  assert.deepEqual(k, { chatStep: 'polaris-v6-chat-step-910001', offer: 'polaris-v6-offer-910001', ratios: 'polaris-v6-ratios-910001', quiz: 'polaris-v6-quiz-910001' })
+  for (const v of Object.values(k)) assert.ok(v.startsWith('polaris-v6-'), v)
+  const store = fakeStore()
+  const get = (key) => store.getItem(key) ?? null
+  const set = (key, v) => (v === null ? store.removeItem(key) : store.setItem(key, v))
+  const samsungScript = samsung.v08.chatScript
+  const fakeScript = fakeCompany.v08.chatScript
+  // 비어 있으면 빈 상태
+  assert.deepEqual(readCompanyState(get, KEYS, samsungScript), EMPTY_STATE)
+  // 삼성전자에 2단계 · 비율 · 문장을 써도 가짜 회사는 빈 상태
+  writeCompanyState(set, KEYS, { step: 2, offerRaw: 'open', ratios: true, quiz: '삼성 문장' })
+  assert.deepEqual(readCompanyState(get, KEYS, samsungScript), { step: 2, offerRaw: 'open', ratios: true, quiz: '삼성 문장' })
+  assert.deepEqual(readCompanyState(get, k, fakeScript), EMPTY_STATE)
+  // 가짜 회사 대본(1단계)보다 큰 값은 대본 길이로 잘림(parseStep)
+  set(k.chatStep, '5')
+  assert.equal(readCompanyState(get, k, fakeScript).step, fakeScript.steps.length)
+  writeCompanyState(set, k, { step: 1, offerRaw: null, ratios: false, quiz: '가짜 문장' })
+  assert.deepEqual(readCompanyState(get, k, fakeScript), { step: 1, offerRaw: null, ratios: false, quiz: '가짜 문장' })
+  assert.deepEqual(readCompanyState(get, KEYS, samsungScript).quiz, '삼성 문장', '서로 섞이지 않음')
+  // 빈 값은 키를 지움
+  writeCompanyState(set, k, EMPTY_STATE)
+  for (const v of Object.values(k)) assert.equal(store.getItem(v), null, v)
+  // 「처음으로」(clearSession)는 둘 다 지움(접두어 polaris-v6-)
+  writeCompanyState(set, k, { step: 1, offerRaw: null, ratios: true, quiz: 'x' })
+  store.setItem('polaris-v6-guide', 'off')
+  clearSession(store)
+  assert.deepEqual(readCompanyState(get, KEYS, samsungScript), EMPTY_STATE)
+  assert.deepEqual(readCompanyState(get, k, fakeScript), EMPTY_STATE)
+  assert.equal(store.getItem('polaris-v6-guide'), 'off')
+})
+
+
+// ── P15: 회사 자료 모양 검사(순수) ──
+test('P15 B07 · C04: 회사 자료 모양 검사 — 삼성전자 · 가짜 회사는 문제 0, 칸이 빠지거나 가리키는 곳이 틀리면 하나씩 잡는다', () => {
+  assert.deepEqual(checkCompanyShape(samsung), [])
+  assert.deepEqual(checkCompanyShape(fakeCompany), [])
+  assert.deepEqual(checkCompanyShape(null), ['회사 자료가 객체가 아님'])
+  const clone = () => JSON.parse(JSON.stringify(fakeCompany))
+  const one = (mutate, re) => { const c = clone(); mutate(c); const got = checkCompanyShape(c); assert.ok(got.some((m) => re.test(m)), String(re) + ' ← ' + JSON.stringify(got)) }
+  one((c) => { c.company.ticker = '91' }, /6자리 코드/)
+  one((c) => { delete c.verdict.answer }, /verdict\.answer/)
+  one((c) => { c.verdict.sourceId = 'Z9' }, /verdict\.sourceId 「Z9」가 sources에 없음/)
+  one((c) => { c.segments[0].share = '70%' }, /갈래 비중 합이 110%/)
+  one((c) => { c.segments[0].share = '60' }, /「n%」 꼴/)
+  one((c) => { c.segments[1].id = 'ga' }, /갈래 id 중복/)
+  one((c) => { c.segments[0].color = 'bad name' }, /변수 이름 꼴/)
+  one((c) => { c.segments.push(...c.segments, ...c.segments) }, /1~6개/)
+  one((c) => { delete c.v08.segmentCodes.da }, /segmentCodes\.da 없음/)
+  one((c) => { delete c.v08.how.items.na }, /how\.items\.na 없음/)
+  one((c) => { c.v08.sourcePaths.Q1 = 'x' }, /sourcePaths\.Q1에 맞는 출처가 없음/)
+  one((c) => { c.v08.market.sourceId = 'Q1' }, /market\.sourceId 「Q1」/)
+  one((c) => { c.sources.X1.url = 'http://example.invalid/x' }, /https가 아님/)
+  one((c) => { c.sources.X1.highlight = '원문에 없는 글' }, /highlight가 비었거나 원문 안에 없음/)
+  one((c) => { c.sources.X1.checked = '2026/12/16' }, /checked가 YYYY-MM-DD/)
+  one((c) => { c.v08.chatScript.history[0].a.link.to = 'url:Q9' }, /링크 출처 「Q9」/)
+  one((c) => { c.v08.chatScript.steps[0].a.kind = 'advice' }, /chatScript\.steps\[0\] 모양이 틀림/)
+  one((c) => { c.images = { diorama: 'images/x.webp' } }, /둘 다 있거나 둘 다 없어야/)
+  one((c) => { c.evidence.businessModel.sourceId = 'Q1' }, /evidence\.businessModel\.sourceId 「Q1」/)
+  one((c) => { c.faq[0].sourceId = 'Q1' }, /faq\[0\]\.sourceId 「Q1」/)
+  one((c) => { c.blockedPatterns = [] }, /blockedPatterns가 비어 있음/)
+  one((c) => { c.v08.quiz.chips = [] }, /quiz\.chips가 비어 있음/)
+  // 삼성전자 그림 쪽: 핀을 빼면 잡음, evidence sourceId null은 허용
+  const sc = JSON.parse(JSON.stringify(samsung))
+  delete sc.v08.diorama.pinsOnImage.ds
+  assert.ok(checkCompanyShape(sc).some((m) => /pinsOnImage\.ds 없음/.test(m)))
+  assert.equal(samsung.evidence.businessModel.sourceId, null)
 })

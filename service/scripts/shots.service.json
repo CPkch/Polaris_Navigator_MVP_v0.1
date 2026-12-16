@@ -2370,5 +2370,201 @@
       ],
       "full": false
     }
+  ],
+  "P14c": [
+    {
+      "name": "alt-chat",
+      "base": "alt",
+      "path": "#/chat/910001",
+      "expectText": [
+        "표본 가 전자는 무엇으로 돈을 버나요?",
+        "표본 제품 가와 나를 만들어 파는 가짜 회사(시험용 자료)"
+      ],
+      "expectNoText": [
+        "삼성전자",
+        "시가총액",
+        "ROE"
+      ],
+      "expectTitle": "궁금한 걸 물어보세요 · Polaris Navigator",
+      "checks": [
+        "tap",
+        "h1"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-chat-press",
+      "base": "alt",
+      "path": "#/chat/910001",
+      "steps": [
+        {
+          "click": ".chat-input"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "expectText": [
+        "지금 사도 될까요?",
+        "이 질문에는 답하지 않아요"
+      ],
+      "expectNoText": [
+        "삼성전자",
+        "시가총액"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-chat-press-end",
+      "base": "alt",
+      "path": "#/chat/910001",
+      "steps": [
+        {
+          "click": ".chat-input"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": ".chat-input"
+        },
+        {
+          "wait": 900
+        }
+      ],
+      "expectNoText": [
+        "삼성전자",
+        "시가총액",
+        "ROE"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-chat-separate",
+      "base": "alt",
+      "path": "#/chat/910001",
+      "seed": {
+        "session": {
+          "polaris-v6-chat-step": "2",
+          "polaris-v6-ratios": "1",
+          "polaris-v6-quiz": "삼성 문장"
+        }
+      },
+      "expectNoText": [
+        "시가총액",
+        "ROE",
+        "삼성"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-chat-samsung-kept",
+      "base": "alt",
+      "path": "#/chat/005930",
+      "seed": {
+        "session": {
+          "polaris-v6-chat-step": "2"
+        }
+      },
+      "expectText": [
+        "삼성전자 시가총액은 얼마인가요?",
+        "ROE는 어떻게 되나요?"
+      ],
+      "full": false
+    },
+    {
+      "name": "alt-ratios-separate",
+      "base": "alt",
+      "path": "#/analysis/910001",
+      "seed": {
+        "session": {
+          "polaris-v6-ratios": "1"
+        }
+      },
+      "expectNoText": "재무 비율",
+      "full": false
+    },
+    {
+      "name": "alt-ratios-samsung-kept",
+      "base": "alt",
+      "path": "#/analysis/005930",
+      "seed": {
+        "session": {
+          "polaris-v6-ratios": "1"
+        }
+      },
+      "expectText": "재무 비율",
+      "full": false
+    },
+    {
+      "name": "alt-quiz-done",
+      "base": "alt",
+      "path": "#/quiz/910001",
+      "steps": [
+        {
+          "fill": [
+            "textarea",
+            "표본 가 전자는 표본 제품 가를 만들어 파는 가짜 회사"
+          ]
+        },
+        {
+          "click": ".quiz-submit"
+        }
+      ],
+      "expectHash": "#/done/910001",
+      "expectText": "표본 가 전자는 표본 제품 가를 만들어 파는 가짜 회사",
+      "expectNoText": "삼성",
+      "full": false
+    },
+    {
+      "name": "alt-quiz-separate",
+      "base": "alt",
+      "path": "#/done/910001",
+      "seed": {
+        "session": {
+          "polaris-v6-quiz": "삼성 문장"
+        }
+      },
+      "expectNoText": "삼성 문장",
+      "expectNoSelector": ".done-mine__text",
+      "full": false
+    },
+    {
+      "name": "alt-quiz-samsung-kept",
+      "base": "alt",
+      "path": "#/done/005930",
+      "seed": {
+        "session": {
+          "polaris-v6-quiz": "삼성 문장"
+        }
+      },
+      "expectText": "삼성 문장",
+      "full": false
+    },
+    {
+      "name": "alt-restart-clears-both",
+      "base": "alt",
+      "path": "#/quiz/910001",
+      "steps": [
+        {
+          "fill": [
+            "textarea",
+            "가짜 문장 하나"
+          ]
+        },
+        {
+          "click": ".quiz-submit"
+        },
+        {
+          "click": ".done-restart"
+        },
+        {
+          "goto": "#/done/910001"
+        }
+      ],
+      "expectHash": "#/done/910001",
+      "expectNoSelector": ".done-mine__text",
+      "full": false
+    }
   ]
 }
