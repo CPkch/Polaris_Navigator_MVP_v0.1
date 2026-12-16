@@ -103,7 +103,8 @@ export default function Company({ seg, weight, onBack, onSegment, onCloseSegment
         </div>
         <p className="seg-sheet__text">{firstSentence(segment.text)}</p>
         <SourceLine
-          label={fill(copy.S7.sourceLink, { pathF1: v08.sourcePaths.F1 })}
+          // 출처 글자 = 이 갈래의 출처(삼성전자는 F1). 자리표시 이름 {pathF1}은 마스터 글자 그대로 두고 값만 갈래 출처로(P14b — 'F1' 고정이라 다른 회사에서 undefined)
+          label={fill(copy.S7.sourceLink, { pathF1: v08.sourcePaths[segment.sourceId] ?? '' })}
           onClick={() => onSource({ kind: 'segment', id: segment.id })}
         />
         <div className="spacer" />

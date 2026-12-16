@@ -14,6 +14,7 @@
 // - expectSelector · expectNoSelector: 끝났을 때 그 선택자에 맞는 요소가 하나 이상 있어야 / 없어야 함(P07c · P13)
 // - expectFocus: 끝났을 때 초점이 그 선택자에 맞는 요소에 있어야 함, expectTitle: 문서 제목(P10 — 화면 바뀔 때 제목으로 초점)
 // - checks "h1": 화면에 큰 제목(h1)이 정확히 하나(숨은 제목 포함, P10)
+// - 늘 보는 것(P14b): 화면 글자에 「undefined」 · 「NaN」 · 「[object」가 없어야 함(자료 칸이 빠진 채 그려진 흔적 — 가짜 회사 S7에서 「출처 · undefined」를 봄)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // - blockJs: true면 앱 글(.js)을 받지 않는다(「읽는 중」 상태, L07). 그때 생기는 불러오기 오류는 세지 않는다.
 // - forceDark: true면 기기 다크 모드 + 강제 다크(Chromium --blink-settings=forceDarkModeEnabled=true — WebView의 자동 어둡게 하기와 같은 장치)로
@@ -253,6 +254,13 @@ for (const t of targets) {
     if (t.expectTitle) {
       const title = await page.title()
       if (title !== t.expectTitle) problems.push(`문서 제목 「${title}」(기대 「${t.expectTitle}」)`)
+    }
+    {
+      const leak = await page.evaluate(() => {
+        const text = document.body.innerText
+        return ['undefined', 'NaN', '[object'].filter((w) => text.includes(w))
+      })
+      if (leak.length) problems.push(`빠진 자료 글자: ${leak.join(' · ')}`)
     }
     if ((t.checks ?? []).includes('h1')) {
       const n = await page.locator('h1').count()
