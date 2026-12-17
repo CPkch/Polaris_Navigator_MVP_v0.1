@@ -114,6 +114,13 @@ export default function App() {
   const [rows, setRows] = useState<MineRow[]>(() => decodeRows(read(KEYS.input)))
   const [saved, setSaved] = useState<MineRow[]>(() => loadMine(safeLocalStorage()).rows)
   const [saveOk, setSaveOk] = useState(true) // 마지막 저장이 됐는지(L07에서 상태 줄로)
+  // 서비스 줄 P26(H45): #/mine 트리맵의 디오라마 토글 — 탭 세션에만 기억(기기 저장 키 없음), #/start · 모두 지우기에서 끔
+  const [dioramaOn, setDioramaOn] = useState(() => read(KEYS.diorama) === 'on')
+  const toggleDiorama = () => {
+    const next = !dioramaOn
+    write(KEYS.diorama, next ? 'on' : null)
+    setDioramaOn(next)
+  }
   const shownRows = rows.length > 0 ? rows : saved
   // 종목 이름 — 어디서나 같은 순서(목록 → 보여도 되는 이름 사본 → 시연 이름 → 코드, mine.nameFor). 이름 사본은 종목 목록에 없는
   // 저장 종목에만 쓰이고, 번호 꼴 · 금지어가 있으면 쓰지 않는다(P07b)
@@ -158,6 +165,7 @@ export default function App() {
     clearSession()
     setStates({})
     setRows([])
+    setDioramaOn(false)
   }
   useLayoutEffect(() => {
     if (view.name === 'start') resetSession()
@@ -289,6 +297,7 @@ export default function App() {
     setSaved([])
     setRows([])
     setStates({})
+    setDioramaOn(false)
     return r.ok
   }
 
@@ -433,6 +442,7 @@ export default function App() {
             shares={mineShown ?? undefined}
             mode="mine"
             notice={saveOk ? undefined : copyService.mine.saveFailed}
+            diorama={{ on: dioramaOn, onToggle: toggleDiorama }}
             onBack={back}
             onEdit={() => go({ name: 'input' })}
             onCompany={(ticker) => go({ name: 'company', ticker, seg: null }, 'mine')}
