@@ -242,7 +242,14 @@ test('화면에 같이 보이는 숫자가 서로 맞다: 종목 숫자는 어�
     assert.equal(L.smallPct, sumPercents(L.small.map((s) => s.pct)), `${c.id} @${W}: 줄 머리 = 칩 합`)
     if (L.cells.length + L.small.length > 0) assert.equal(sumPercents([...L.cells.map((x) => x.pct), ...L.small.map((s) => s.pct)]), 100, `${c.id} @${W}: 칸 + 칩`)
     if (L.smallShare > 0) assert.notEqual(L.smallText, '0')
+    // P27: 「트리맵에 그린 몫」 = 칸 숫자의 합, 그린 몫 + 작은 종목 몫 = 100.0, 작은 종목이 있으면 「100」으로 보이지 않음
+    assert.equal(L.mapPct, sumPercents(L.cells.map((x) => x.pct)), `${c.id} @${W}: 그린 몫 = 칸 합`)
+    if (L.cells.length + L.small.length > 0) assert.equal(sumPercents([L.mapPct, L.smallPct]), 100, `${c.id} @${W}: 그린 몫 + 작은 종목 몫`)
+    if (L.small.length === 0 && L.cells.length > 0) assert.equal(L.mapText, '100', `${c.id} @${W}`)
+    if (L.smallShare > 0) assert.notEqual(L.mapText, '100', `${c.id} @${W}: 작은 종목이 있는데 100`)
   })
+  const drawn = copyService.treemap.drawn
+  for (const k of ['{map}', '{n}', '{small}']) assert.ok(drawn.includes(k), `treemap.drawn에 ${k}`)
 })
 
 test('산업이 하나뿐이면 그 산업은 「100」(단위를 바꿔도), 「>99.9」가 아니다', () => {

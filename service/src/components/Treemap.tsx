@@ -8,7 +8,7 @@ import { cellPressable } from '../stockPaths'
 // S5 트리맵(서비스 줄 L01, 12/15 고침). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
 // - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상, 글자는 들어가는 만큼만
 //   (글자가 없는 칸의 이름 · 숫자는 화면 읽기 이름과 아래 목록 · 판에서).
-// - 칸을 못 낸 작은 종목은 카드 바로 아래 「작은 종목」 줄(스케치)에 이름 · 숫자로, 누를 수 있게(44). 줄 머리에 개수 · 합계.
+// - 칸을 못 낸 작은 종목은 카드 바로 아래 「작은 종목」 줄(스케치)에 이름 · 숫자로, 누를 수 있게(44). 줄 머리는 「트리맵에 그린 몫 n% · 작은 종목 k개 m%」(P27).
 // - 칸 바탕 = 종목 색(모든 산업에 자료 색이 있을 때만) → 산업 색(industryColors: 자료 색, 아니면 비중 순 6색 → 회색).
 //   산업 경계는 칸 위에 얹은 2px 선(.tm-ind).
 // - L02: 가로 · 세로 44 이상인 종목 칸은 누르는 곳(button) → onStock(종목 id). 더 작은 칸 · 「그 밖」 칸은 그림(role="img")이고,
@@ -154,8 +154,9 @@ export default function Treemap({ industries, onStock, diorama }: TreemapProps) 
       </div>
       {layout.small.length > 0 && (
         <section className="sk-small" data-slot="treemap.small">
-          <h3 className="sk-small__head">
-            {fill(copyService.treemap.small, { n: layout.small.length })} · {layout.smallText}%
+          {/* 서비스 줄 P27(사람 판정 12/17, R4): 트리맵에 그린 몫이 100%가 아닐 때 그 몫과 작은 종목 몫을 한 줄에(디오라마와 같은 글자). 작은 종목이 없으면 줄도 없음(예시 S5 그대로) */}
+          <h3 className="sk-small__head" data-slot="treemap.drawn">
+            {fill(copyService.treemap.drawn, { map: layout.mapText, n: layout.small.length, small: layout.smallText })}
           </h3>
           <ul className="sk-small__list">
             {layout.small.map((it) => (

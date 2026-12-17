@@ -89,6 +89,8 @@ export interface TmLayout2 {
   minSide: number
   total: number // 유효 비중의 합(입력 단위, 정보용)
   mapShare: number // 트리맵에 그린 몫(0~1) = 1 − smallShare
+  mapPct: number // 트리맵에 그린 몫의 표시 숫자 = 칸 숫자의 합(= 100 − smallPct) — 「트리맵에 그린 몫 n%」 줄(P27, R4)
+  mapText: string
   cells: TmCell2[]
   boxes: TmBox2[]
   small: TmSmall[] // 트리맵 밖 작은 종목(비중 큰 순)
@@ -303,6 +305,8 @@ export function layoutTreemap2(input: TmIndustryIn[], options: Partial<TmOptions
       .map((r) => ({ stock: r.s, industryId: r.industryId, share: r.share, pct: shown.get(r.s.id)!.pct, text: shown.get(r.s.id)!.text }))
     const smallShare = small.reduce((a, it) => a + it.share, 0)
     const smallPct = sumPercents(small.map((it) => it.pct)) // 머리 = 아래 칩 숫자의 합
+    const mapShare = placed.reduce((a, p) => a + p.share, 0)
+    const mapPct = sumPercents(placed.map((p) => p.pct)) // 그린 몫 = 칸 숫자의 합(칸 + 칩 = 100.0)
     const boxes = new Map<string, TmBox2>()
     for (const p of placed) {
       const b = boxes.get(p.industryId)
@@ -339,7 +343,9 @@ export function layoutTreemap2(input: TmIndustryIn[], options: Partial<TmOptions
       height: H,
       minSide: MIN,
       total,
-      mapShare: placed.reduce((a, p) => a + p.share, 0),
+      mapShare,
+      mapPct,
+      mapText: shownText(mapPct, mapShare),
       cells,
       boxes: [...boxes.values()],
       small,
