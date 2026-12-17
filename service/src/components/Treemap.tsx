@@ -4,6 +4,7 @@ import { copyService, fill } from '../copy'
 import { layoutTreemap2, TM2_DEFAULT, type TmCell2, type TmIndustryIn } from '../tmlayout'
 import { industryColors, usesDataColors } from '../industryColor'
 import { cellPressable } from '../stockPaths'
+import { toneLand } from '../atlasColor'
 
 // S5 트리맵(서비스 줄 L01, 12/15 고침). 배치는 layoutTreemap2()(시험된 순수 함수) 그대로, 여기서는 그리기만 한다.
 // - 칸 넓이 = 트리맵에 남은 것끼리의 비중. 산업으로 묶은 두 겹 squarify. 칸은 짧은 변 24px 이상, 글자는 들어가는 만큼만
@@ -28,6 +29,8 @@ export interface TreemapProps {
   industries: TmIndustryIn[]
   onStock?: (id: string) => void // 큰 종목 칸 · 「작은 종목」 줄 항목을 누르면(종목 id). 없으면 칸은 그림으로만.
   diorama?: DioramaControl
+  // 서비스 줄 P28(새 모습 「지도책」): 땅 색 칸 · 흰 선 · 먹색 글자. 칸마다 --tone(표식) 옆에 --land(땅)를 준다. 예시 S5는 넘기지 않아 그대로
+  atlas?: boolean
 }
 
 // 디오라마 스위치(vite define, DIORAMA=0이면 false). 정의되지 않은 곳(시험)에서는 켬
@@ -36,7 +39,8 @@ const DioramaMap = DIORAMA ? lazy(() => import('../diorama/DioramaMap')) : null
 
 const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
 
-export default function Treemap({ industries, onStock, diorama }: TreemapProps) {
+export default function Treemap({ industries, onStock, diorama, atlas = false }: TreemapProps) {
+  const paint = atlas ? toneLand : tone
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
@@ -94,7 +98,7 @@ export default function Treemap({ industries, onStock, diorama }: TreemapProps) 
         const ind = colors.get(cell.industryId)
         const color = colorOf(cell)
         const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
-        const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
+        const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? paint(color) : null) }
         const inner = cell.tier !== 'none' && (
           <>
             {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
@@ -127,10 +131,11 @@ export default function Treemap({ industries, onStock, diorama }: TreemapProps) 
   const canDiorama = diorama !== undefined && DioramaMap !== null
 
   return (
-    <div className="tm-block" data-stocks={allIds.join(',')}>
+    <div className={atlas ? 'tm-block tm-block--atlas' : 'tm-block'} data-stocks={allIds.join(',')}>
       {canDiorama && (
         <button type="button" className="sk-btn sk-btn--wide dio-toggle" data-slot="treemap.diorama" aria-pressed={diorama.on} onClick={diorama.onToggle}>
           {fill(copyService.diorama.toggle, { state: diorama.on ? copyService.diorama.on : copyService.diorama.off })}
+          {atlas && <span className="sk-switch" aria-hidden="true" />}
         </button>
       )}
       <div className="tm-card">
@@ -145,6 +150,7 @@ export default function Treemap({ industries, onStock, diorama }: TreemapProps) 
                 colorOf={colorOf}
                 rankOf={(id) => colors.get(id)?.rank ?? ''}
                 numbers={diorama.numbers}
+                paint={paint}
               />
             </Suspense>
           ) : (
@@ -166,6 +172,7 @@ export default function Treemap({ industries, onStock, diorama }: TreemapProps) 
                   className="sk-chip"
                   data-stock={it.stock.id}
                   aria-label={`${it.stock.name} ${it.text}%`}
+                  style={atlas ? paint(colorOf({ kind: 'stock', industryId: it.industryId, members: [it.stock] } as TmCell2) ?? '') : undefined}
                   onClick={() => onStock?.(it.stock.id)}
                 >
                   <span className="sk-chip__name">{it.stock.name}</span>

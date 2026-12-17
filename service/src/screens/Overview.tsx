@@ -11,6 +11,7 @@ import { treemapInput } from '../holdings'
 import { industryDisplay, stockDisplay, type ShownShare } from '../tmlayout'
 import { industryColors } from '../industryColor'
 import iconSelected from '../assets/figma/icon-selected.svg'
+import { Icon } from '../icons'
 
 // S5 오버뷰(#/overview, Figma 0.8v 2096:854, 마스터 S5): 부제(기준일) → ① 트리맵 카드 → ② 산업별 비중 목록 → ③ 내 회사들 판.
 // 목록 · 판 순서 = 비중 큰 순(byWeight · groupTotals). 산업 이름은 demo_portfolio.json의 목업 표기.
@@ -102,6 +103,9 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
   const tiles = byWeight(d)
   // 서비스 줄 P26: 판 순서(비중 큰 순)가 곧 구획 번호표. 디오라마 켬일 때만 보인다
   const numbers = new Map(tiles.map((h, i) => [h.ticker, i + 1]))
+  // 서비스 줄 P28: 내 포트폴리오는 새 모습 「지도책」(.atlas) — 윗줄 56 · 보이는 제목 · 땅 색 트리맵 · 「내 회사들」은 줄 목록(그림 자리 없음). 예시 S5는 그대로
+  const atlas = mode === 'mine'
+  const groupOf = (ticker: string) => groups.find((g) => g.holdings.some((h) => h.ticker === ticker))
   const input = treemapInput(groups)
   const shares = given ?? stockDisplay(input)
   const industryShown = industryDisplay(input)
@@ -111,15 +115,26 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
 
   return (
     <Screen
-      className="overview"
+      className={atlas ? 'overview atlas' : 'overview'}
       sheetClassName="overview-sheet"
+      plain={atlas}
       top={
-        <>
-          {/* 서비스 줄 P10: 숨은 제목(화면 읽기 프로그램 · 문서 제목) — 예시 포트폴리오 · 내 포트폴리오 */}
-          <h1 className="sk-sr-only">{mode === 'mine' ? copyService.titles.mine : copyService.titles.overview}</h1>
-          <NavBack onBack={onBack} />
-          {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
-        </>
+        atlas ? (
+          <>
+            <div className="sk-topbar">
+              <NavBack onBack={onBack} />
+            </div>
+            <h1 className="sk-title">{copyService.titles.mine}</h1>
+            {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
+          </>
+        ) : (
+          <>
+            {/* 서비스 줄 P10: 숨은 제목(화면 읽기 프로그램 · 문서 제목) — 예시 포트폴리오 · 내 포트폴리오 */}
+            <h1 className="sk-sr-only">{copyService.titles.overview}</h1>
+            <NavBack onBack={onBack} />
+            {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
+          </>
+        )
       }
     >
       {notice && (
@@ -127,7 +142,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
           {notice}
         </p>
       )}
-      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} />
+      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} atlas={atlas} />
 
       <section className="ov-section">
         <h2 className="ov-section__title">{copy.S5.industries}</h2>
@@ -150,15 +165,53 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
             {copy.S5.edit}
           </button>
         </div>
-        {/* Figma 「label space」 10px — 안내 라벨이 들어갈 자리(안내 모드를 꺼도 자리는 같다) */}
-        <div className="ov-label-space" aria-hidden="true" />
-        <ul className="ov-board">
-          {tiles.map((h) => (
-            <li key={h.ticker} className="ov-board__cell">
-              <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} num={diorama?.on ? numbers.get(h.ticker) : undefined} onCompany={onCompany} />
-            </li>
-          ))}
-        </ul>
+        {atlas ? (
+          // 새 모습: 줄 목록(이름 · 비중 / 산업 점 · 「설명 있음」 딱지 · ›). 디오라마 켬이면 번호 = 구획 번호. 글자 순서 「이름 비중%」는 판과 같다
+          <ul className="sk-rowlist" data-slot="mine.companies">
+            {tiles.map((h) => {
+              const g = groupOf(h.ticker)
+              const n = diorama?.on ? numbers.get(h.ticker) : undefined
+              return (
+                <li key={h.ticker}>
+                  <button type="button" className="sk-lrow" aria-label={`${h.name} ${pctOf(h.ticker)}%`} data-stock={h.ticker} onClick={() => onCompany(h.ticker)}>
+                    {n !== undefined && (
+                      <span className="sk-num" aria-hidden="true">
+                        {n}
+                      </span>
+                    )}
+                    <span className="sk-lrow__body">
+                      <span className="sk-lrow__line">
+                        <span className="sk-lrow__name">{h.name}</span>
+                        {'\u00a0'}
+                        <span className="sk-lrow__pct">{pctOf(h.ticker)}%</span>
+                      </span>
+                      <span className="sk-lrow__sub">
+                        {g && <span className="sk-lrow__dot" style={tone(colors.get(g.group.id)?.color ?? g.group.color)} aria-hidden="true" />}
+                        {g && <span>{g.group.name}</span>}
+                        {h.hasSummary && <span className="sk-tag">{copyService.mine.hasSummary}</span>}
+                      </span>
+                    </span>
+                    <span className="sk-lrow__chev" aria-hidden="true">
+                      <Icon name="chevron-right" size={18} />
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <>
+            {/* Figma 「label space」 10px — 안내 라벨이 들어갈 자리(안내 모드를 꺼도 자리는 같다) */}
+            <div className="ov-label-space" aria-hidden="true" />
+            <ul className="ov-board">
+              {tiles.map((h) => (
+                <li key={h.ticker} className="ov-board__cell">
+                  <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} num={undefined} onCompany={onCompany} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </Screen>
   )

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { tone } from '../data'
 import { copyService } from '../copy'
 import { pctTextWidth, textWidth, type TmCell2, type TmLayout2 } from '../tmlayout'
@@ -17,11 +18,12 @@ export interface DioramaMapProps {
   colorOf: (cell: TmCell2) => string | undefined // 평면 칸의 바탕색과 같은 규칙
   rankOf: (industryId: string) => number | ''
   numbers: ReadonlyMap<string, number> // 종목 id → 아래 목록(판) 번호표
+  paint?: (color: string) => CSSProperties // 색 변수(기본 tone — --tone만. 새 모습은 atlasColor.toneLand — --tone · --land)
 }
 
 const MEASURE = { textWidth, pctTextWidth }
 
-export default function DioramaMap({ layout, width, height, labelOf, colorOf, rankOf, numbers }: DioramaMapProps) {
+export default function DioramaMap({ layout, width, height, labelOf, colorOf, rankOf, numbers, paint = tone }: DioramaMapProps) {
   const f = fitFrame(layout.width, layout.height, width, height, Z_MAX)
   const cellByKey = new Map(layout.cells.map((c) => [c.key, c]))
   const buildings = buildingsOf(layout.cells).sort((a, b) => depthOf(a) - depthOf(b))
@@ -55,7 +57,7 @@ export default function DioramaMap({ layout, width, height, labelOf, colorOf, ra
             data-rank={rankOf(cell.industryId)}
             role="img"
             aria-label={labelOf(cell)}
-            style={color ? tone(color) : undefined}
+            style={color ? paint(color) : undefined}
           />
         )
       })}
@@ -69,7 +71,7 @@ export default function DioramaMap({ layout, width, height, labelOf, colorOf, ra
         const cell = cellByKey.get(b.key)
         const color = cell ? colorOf(cell) : undefined
         return (
-          <g key={`b-${b.key}`} className="dio-building" data-cell={b.key} aria-hidden="true" style={color ? tone(color) : undefined}>
+          <g key={`b-${b.key}`} className="dio-building" data-cell={b.key} aria-hidden="true" style={color ? paint(color) : undefined}>
             <polygon className="dio-face" points={ptsAttr(F.left)} />
             <polygon className="dio-shade dio-shade--left" points={ptsAttr(F.left)} />
             <polygon className="dio-face" points={ptsAttr(F.right)} />
