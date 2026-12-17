@@ -41,6 +41,8 @@ const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
 
 export default function Treemap({ industries, onStock, diorama, atlas = false }: TreemapProps) {
   const paint = atlas ? toneLand : tone
+  // 작은 종목 칩의 땅 색: 산업 색이 있을 때만(P31 — 없으면 변수 없이 기본 면)
+  const chipColor = (it: { industryId: string; stock: TmCell2['members'][number] }) => colorOf({ kind: 'stock', industryId: it.industryId, members: [it.stock] } as TmCell2)
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
@@ -172,7 +174,7 @@ export default function Treemap({ industries, onStock, diorama, atlas = false }:
                   className="sk-chip"
                   data-stock={it.stock.id}
                   aria-label={`${it.stock.name} ${it.text}%`}
-                  style={atlas ? paint(colorOf({ kind: 'stock', industryId: it.industryId, members: [it.stock] } as TmCell2) ?? '') : undefined}
+                  style={atlas && chipColor(it) ? paint(chipColor(it) as string) : undefined}
                   onClick={() => onStock?.(it.stock.id)}
                 >
                   <span className="sk-chip__name">{it.stock.name}</span>

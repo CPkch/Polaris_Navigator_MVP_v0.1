@@ -36,29 +36,19 @@ function Tile({
   holding,
   pct,
   guide,
-  num,
   onCompany,
 }: {
   holding: DemoHolding
   pct: string
   guide: boolean
-  num?: number // 서비스 줄 P26: 디오라마 켬일 때 구획과 잇는 번호표
   onCompany: (ticker: string) => void
 }) {
   const label = `${holding.name} ${pct}%`
-  const badge = num !== undefined && (
-    <span className="dio-tile-num" aria-hidden="true">
-      {num}
-    </span>
-  )
   if (!holding.image) {
-    // 서비스 줄 L03: 그림이 없는 종목(직접 입력) — 스케치 칸(점선 그림 자리 + 이름 · 비중)
+    // 서비스 줄 L03 · P31: 그림이 없는 종목 — 빈 칸 + 이름 · 비중(점선 자리 표시 없음, D150)
     return (
       <button type="button" className="sk-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
-        {badge}
-        <span className="sk-slot sk-tile__slot" aria-hidden="true">
-          slot:building
-        </span>
+        <span className="sk-tile__slot" aria-hidden="true" />
         <span className="sk-tile__label">{label}</span>
       </button>
     )
@@ -67,7 +57,6 @@ function Tile({
   if (!holding.hasSummary) {
     return (
       <button type="button" className="ov-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
-        {badge}
         {art}
         <span className="ov-tile__pill">
           <span className="ov-tile__text">
@@ -82,7 +71,6 @@ function Tile({
   return (
     <Guide active={guide} align="center" overlap={13}>
       <button type="button" className="ov-tile ov-tile--summary" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
-        {badge}
         {art}
         <span className="ov-tile__pill">
           <span className="ov-tile__text">
@@ -104,7 +92,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
   // 서비스 줄 P26: 판 순서(비중 큰 순)가 곧 구획 번호표. 디오라마 켬일 때만 보인다
   const numbers = new Map(tiles.map((h, i) => [h.ticker, i + 1]))
   // 서비스 줄 P28: 내 포트폴리오는 새 모습 「지도책」(.atlas) — 윗줄 56 · 보이는 제목 · 땅 색 트리맵 · 「내 회사들」은 줄 목록(그림 자리 없음). 예시 S5는 그대로
-  const atlas = true // P30: 예시 · 내 포트폴리오 모두 새 모습. 「내 회사들」은 예시 = 그림 판, 내 포트폴리오 = 줄 목록
+  // P30 · P31: 예시 · 내 포트폴리오 모두 새 모습(Screen이 .atlas). 「내 회사들」은 예시 = 그림 판, 내 포트폴리오 = 줄 목록
   const rows = mode === 'mine'
   const groupOf = (ticker: string) => groups.find((g) => g.holdings.some((h) => h.ticker === ticker))
   const input = treemapInput(groups)
@@ -119,22 +107,14 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
       className="overview"
       sheetClassName="overview-sheet"
       top={
-        atlas ? (
-          <>
-            <div className="sk-topbar">
-              <NavBack onBack={onBack} />
-            </div>
-            <h1 className="sk-title">{rows ? copyService.titles.mine : copyService.titles.overview}</h1>
-            {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
-          </>
-        ) : (
-          <>
-            {/* 서비스 줄 P10: 숨은 제목(화면 읽기 프로그램 · 문서 제목) — 예시 포트폴리오 · 내 포트폴리오 */}
-            <h1 className="sk-sr-only">{copyService.titles.overview}</h1>
+        <>
+          <div className="sk-topbar">
             <NavBack onBack={onBack} />
-            {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
-          </>
-        )
+          </div>
+          {/* 서비스 줄 P10 · P30: 화면 제목(보이는 h1) — 예시 포트폴리오 · 내 포트폴리오 */}
+          <h1 className="sk-title">{rows ? copyService.titles.mine : copyService.titles.overview}</h1>
+          {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
+        </>
       }
     >
       {notice && (
@@ -142,7 +122,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
           {notice}
         </p>
       )}
-      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} atlas={atlas} />
+      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} atlas />
 
       <section className="ov-section">
         <h2 className="ov-section__title">{copy.S5.industries}</h2>
@@ -173,7 +153,8 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
               const n = diorama?.on ? numbers.get(h.ticker) : undefined
               return (
                 <li key={h.ticker}>
-                  <button type="button" className="sk-lrow" aria-label={`${h.name} ${pctOf(h.ticker)}%`} data-stock={h.ticker} onClick={() => onCompany(h.ticker)}>
+                  {/* P31: aria-label 없이 내용이 이름이 된다(이름 · 비중 · 산업 · 「설명 있음」까지 읽힘) */}
+                  <button type="button" className="sk-lrow" data-stock={h.ticker} onClick={() => onCompany(h.ticker)}>
                     {n !== undefined && (
                       <span className="sk-num" aria-hidden="true">
                         {n}
@@ -206,7 +187,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
             <ul className="ov-board">
               {tiles.map((h) => (
                 <li key={h.ticker} className="ov-board__cell">
-                  <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} num={undefined} onCompany={onCompany} />
+                  <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} onCompany={onCompany} />
                 </li>
               ))}
             </ul>

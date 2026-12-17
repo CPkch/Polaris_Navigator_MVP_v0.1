@@ -2258,7 +2258,10 @@
         "tap",
         "h1"
       ],
-      "full": true
+      "full": true,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-company-seg",
@@ -2279,7 +2282,10 @@
         "tap",
         "h1"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-seg-close",
@@ -2294,7 +2300,10 @@
         }
       ],
       "expectHash": "#/company/910001",
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-analysis",
@@ -2312,7 +2321,10 @@
         "tap",
         "h1"
       ],
-      "full": true
+      "full": true,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-how",
@@ -2326,7 +2338,10 @@
         "tap",
         "h1"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-source",
@@ -2341,7 +2356,10 @@
         "tap",
         "h1"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-source-segments",
@@ -2351,7 +2369,10 @@
       "checks": [
         "h1"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-mine-company",
@@ -2384,7 +2405,10 @@
       ],
       "expectHash": "#/company/910001",
       "expectText": "내 비중 70%",
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "alt-mine-pending",
@@ -2420,7 +2444,10 @@
         "표본 나 은행",
         "준비중"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     },
     {
       "name": "samsung-unchanged",
@@ -2434,7 +2461,10 @@
       "checks": [
         "h1"
       ],
-      "full": false
+      "full": false,
+      "expectNoSelector": [
+        ".sk-slot"
+      ]
     }
   ],
   "P14c": [
@@ -5074,6 +5104,129 @@
         "tap"
       ],
       "full": true
+    }
+  ],
+  "P30": [
+    {
+      "name": "start-fresh",
+      "base": "preview",
+      "path": "#/start",
+      "widths": [
+        320,
+        390
+      ],
+      "expectSelector": ".btn[data-slot=\"start.manual\"]",
+      "expectNoSelector": [
+        "[data-slot=\"start.continue\"]",
+        ".status-bar",
+        ".guide-label",
+        "[data-slot=\"start.ways\"] [data-slot=\"start.manual\"]"
+      ],
+      "expectText": [
+        "예시로 보기"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "start-returning",
+      "base": "preview",
+      "path": "#/start",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        390
+      ],
+      "expectSelector": ".btn[data-slot=\"start.continue\"]",
+      "expectNoSelector": [
+        ".btn[data-slot=\"start.manual\"]",
+        ".status-bar"
+      ],
+      "expectText": [
+        "내 포트폴리오 보기",
+        "직접 포트폴리오 입력하기",
+        "예시로 보기"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "start-returning-go-mine",
+      "base": "preview",
+      "path": "#/start",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "3000000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-slot=\"start.continue\"]"
+        },
+        {
+          "waitFor": ".tm-block"
+        }
+      ],
+      "expectText": [
+        "내 포트폴리오"
+      ],
+      "expectSelector": ".sk-rowlist .sk-lrow[data-stock]",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "guide-on-start",
+      "base": "preview",
+      "path": "#/start?guide=on",
+      "widths": [
+        390
+      ],
+      "expectSelector": ".guide-label",
+      "checks": [
+        "tap"
+      ],
+      "full": false
     }
   ]
 }

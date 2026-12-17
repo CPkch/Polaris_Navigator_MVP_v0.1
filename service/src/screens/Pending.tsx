@@ -18,9 +18,8 @@ export default function Pending({ name, code, industry, weight, onBack }: Pendin
   const t = copyService.pending
   return (
     <Screen
-      className="sk-screen atlas"
+      className="sk-screen"
       sheetClassName="sk-sheet"
-      plain
       top={
         <>
           <div className="sk-topbar">

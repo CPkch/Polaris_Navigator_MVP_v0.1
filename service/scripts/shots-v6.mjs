@@ -118,10 +118,20 @@ if (mode === 'guide' || mode === 'all') {
   report.guideOff = { ...seen, errors, ok: seen.labels === 0 && seen.glows === 0 && seen.guides === 1 }
   console.log(`${report.guideOff.ok ? 'ok  ' : 'FAIL'}  ?guide=off  라벨 ${seen.labels} · 빛 ${seen.glows} · 안내 속성 ${seen.guides}`)
   await context.close()
+  // 서비스 줄 P31: 기본이 끔이라 ?guide=on 도 본다 — 라벨 1 · 빛 1 이상 · 안내 속성 1
+  const on = await open({})
+  await on.page.goto(base.replace(/#.*$/, '').replace(/\/?$/, '/') + '?guide=on' + cfg.demo.start, { waitUntil: 'networkidle' })
+  await on.page.waitForTimeout(500)
+  await on.page.screenshot({ path: join(outDir, 'guide_on.png') })
+  const seenOn = await look(on.page)
+  report.guideOn = { ...seenOn, errors: on.errors, ok: seenOn.labels === 1 && seenOn.glows >= 1 && seenOn.guides === 1 }
+  console.log(`${report.guideOn.ok ? 'ok  ' : 'FAIL'}  ?guide=on   라벨 ${seenOn.labels} · 빛 ${seenOn.glows} · 안내 속성 ${seenOn.guides}`)
+  await on.context.close()
 }
 
 await browser.close()
 writeFileSync(join(outDir, 'report-v6.json'), JSON.stringify(report, null, 2))
+const guideBad = (report.guideOff && !report.guideOff.ok) || (report.guideOn && !report.guideOn.ok)
 const bad = report.screens.filter((r) => r.hscroll || r.disclaimers !== 1 || r.guides > 1 || r.labels > 1 || r.errors.length)
 if (report.screens.length) console.log(`화면 ${report.screens.length}장, 문제 ${bad.length}장`)
 if (report.demo) {
@@ -131,5 +141,4 @@ if (report.demo) {
 const demoBad =
   report.demo &&
   (!report.demo.backToStart || report.demo.errors.length || report.demo.sessionLeft.length || report.demo.steps.length !== report.demo.expected)
-const guideBad = report.guideOff && !report.guideOff.ok
 process.exit(bad.length || demoBad || guideBad ? 1 : 0)
