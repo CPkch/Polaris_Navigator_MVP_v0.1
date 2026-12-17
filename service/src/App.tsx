@@ -329,6 +329,8 @@ export default function App() {
             onManual={() => go({ name: 'input' })}
             onInfo={(page) => go({ name: 'info', page })}
             onPhotoRead={PhotoRead ? () => go({ name: 'read', step: 'consent' }) : undefined}
+            hasMine={mineData !== null}
+            onMine={() => go({ name: 'mine' })}
           />
         )
       case 'read':

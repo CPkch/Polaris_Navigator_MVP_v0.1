@@ -104,7 +104,8 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
   // 서비스 줄 P26: 판 순서(비중 큰 순)가 곧 구획 번호표. 디오라마 켬일 때만 보인다
   const numbers = new Map(tiles.map((h, i) => [h.ticker, i + 1]))
   // 서비스 줄 P28: 내 포트폴리오는 새 모습 「지도책」(.atlas) — 윗줄 56 · 보이는 제목 · 땅 색 트리맵 · 「내 회사들」은 줄 목록(그림 자리 없음). 예시 S5는 그대로
-  const atlas = mode === 'mine'
+  const atlas = true // P30: 예시 · 내 포트폴리오 모두 새 모습. 「내 회사들」은 예시 = 그림 판, 내 포트폴리오 = 줄 목록
+  const rows = mode === 'mine'
   const groupOf = (ticker: string) => groups.find((g) => g.holdings.some((h) => h.ticker === ticker))
   const input = treemapInput(groups)
   const shares = given ?? stockDisplay(input)
@@ -115,16 +116,15 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
 
   return (
     <Screen
-      className={atlas ? 'overview atlas' : 'overview'}
+      className="overview"
       sheetClassName="overview-sheet"
-      plain={atlas}
       top={
         atlas ? (
           <>
             <div className="sk-topbar">
               <NavBack onBack={onBack} />
             </div>
-            <h1 className="sk-title">{copyService.titles.mine}</h1>
+            <h1 className="sk-title">{rows ? copyService.titles.mine : copyService.titles.overview}</h1>
             {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
           </>
         ) : (
@@ -165,7 +165,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
             {copy.S5.edit}
           </button>
         </div>
-        {atlas ? (
+        {rows ? (
           // 새 모습: 줄 목록(이름 · 비중 / 산업 점 · 「설명 있음」 딱지 · ›). 디오라마 켬이면 번호 = 구획 번호. 글자 순서 「이름 비중%」는 판과 같다
           <ul className="sk-rowlist" data-slot="mine.companies">
             {tiles.map((h) => {

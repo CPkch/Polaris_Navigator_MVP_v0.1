@@ -6,7 +6,7 @@ export const KEYS = {
   offer: 'polaris-v6-offer', // "open" · "dismissed" · "accepted"
   ratios: 'polaris-v6-ratios', // "1" — 재무 비율을 붙였음
   quiz: 'polaris-v6-quiz', // 내가 쓴 문장
-  guide: 'polaris-v6-guide', // "off" — 안내 모드 끔(처음으로에도 남김)
+  guide: 'polaris-v6-guide', // "on" — 안내 모드 켬(처음으로에도 남김). 서비스 줄 P30: 기본은 끔(실제 서비스), ?guide=on 으로 켠다
   input: 'polaris-v6-input', // 서비스 줄 L03: 직접 입력 줄(JSON, 종목 · 금액 글자) — 이 기기 탭 안에만, #/start에서 지움
   diorama: 'polaris-v6-diorama', // 서비스 줄 P26: #/mine 트리맵 「디오라마 · 켬」("on") — 탭 세션에만(기기 저장 키 없음), #/start · 모두 지우기에서 끔
 } as const
@@ -61,7 +61,8 @@ export function guideParam(search: string, hash: string): 'on' | 'off' | null {
 // 안내 모드: 기본 켜짐. 주소 값이 있으면 세션에 적고, 없으면 세션 값을 따른다.
 export function initGuide(search: string, hash: string): boolean {
   const p = guideParam(search, hash)
-  if (p === 'off') write(KEYS.guide, 'off')
-  if (p === 'on') write(KEYS.guide, null)
-  return read(KEYS.guide) !== 'off'
+  // 서비스 줄 P30(사람 결정 12/18 「서비스처럼」): 기본은 안내 끔. ?guide=on 이 켜고 ?guide=off 가 끈다. data-guide 속성은 그대로라 시연 16단계 · 점검은 돈다
+  if (p === 'off') write(KEYS.guide, null)
+  if (p === 'on') write(KEYS.guide, 'on')
+  return read(KEYS.guide) === 'on'
 }

@@ -6,7 +6,6 @@ import Guide from '../components/Guide'
 import { copy, copyService } from '../copy'
 import { START_INFO_PAGES, type InfoPage } from '../router'
 import { Icon } from '../icons'
-import uploadIcon from '../assets/figma/icon-upload.svg'
 
 // S1 시작(#/start, Figma 2002:671) · S2 사진 선택 시트(#/start/sheet, 2002:681).
 // S2는 S1을 그대로 두고 그 위에 아래 시트를 올린다. 시트가 있는 동안 뒤 화면은 inert(누를 수 없고 화면 읽기에서도 빠짐),
@@ -21,6 +20,25 @@ export interface StartProps {
   // 서비스 줄 P25(사진 읽기 STEP 2): 있으면 큰 버튼이 「사진으로 넣기」(#/read)가 되고 예시 길은 아래 작은 줄로 내려간다.
   // 사진 읽기를 끈 빌드(__PHOTO_READ__ false)에서는 넘기지 않아 화면이 그대로(18장 대조)
   onPhotoRead?: () => void
+  // 서비스 줄 P30(새 모습 D5): 이 기기에 저장된 포트폴리오가 있으면(다시 온 사람) 주 버튼이 「내 포트폴리오 보기」
+  hasMine?: boolean
+  onMine?: () => void
+}
+
+// 이름표 옆 표식(인라인 SVG): 땅 색 네 칸 + 표식 점. 글자 · 로고 없음
+function AtlasMark() {
+  return (
+    <svg className="s1-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="1" y="1" width="15" height="17" rx="3" fill="var(--ind-land-1)" />
+      <rect x="17" y="1" width="10" height="9" rx="3" fill="var(--ind-land-2)" />
+      <rect x="17" y="11" width="10" height="7" rx="3" fill="var(--ind-land-3)" />
+      <rect x="1" y="19" width="26" height="8" rx="3" fill="var(--ind-land-4)" />
+      <rect x="4" y="4" width="5" height="5" rx="1" fill="var(--ind-1)" />
+      <rect x="20" y="3" width="4" height="4" rx="1" fill="var(--ind-2)" />
+      <rect x="20" y="12" width="4" height="4" rx="1" fill="var(--ind-3)" />
+      <rect x="4" y="21" width="4" height="4" rx="1" fill="var(--ind-4)" />
+    </svg>
+  )
 }
 
 // 시트가 닫힌 직후 이 시간 동안은 드롭존 누름(손가락 · 마우스)을 받지 않는다 — 어두운 곳을 두 번 누르면 닫히자마자 다시 열리던 문제(v5).
@@ -30,7 +48,7 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo, onPhotoRead }: StartProps) {
+export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo, onPhotoRead, hasMine = false, onMine }: StartProps) {
   const [mounted, setMounted] = useState(sheet) // 시트가 화면에 있다(내려가는 200ms 포함)
   const [closing, setClosing] = useState(false) // 내려가는 중
   const timer = useRef(0)
@@ -67,7 +85,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
   // 시트가 열리면 시트 제목으로, 닫히면 드롭존으로 초점을 옮긴다(키보드 · 화면 읽기 사용자가 길을 잃지 않게).
   useEffect(() => {
     if (mounted) title.current?.focus({ preventScroll: true })
-    else if (wasMounted.current) wrap.current?.querySelector<HTMLElement>('.s1-drop')?.focus({ preventScroll: true })
+    else if (wasMounted.current) wrap.current?.querySelector<HTMLElement>('[data-slot="start.example"]')?.focus({ preventScroll: true })
     wasMounted.current = mounted
   }, [mounted])
 
@@ -105,36 +123,73 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
     <>
       <div ref={wrap} inert={mounted}>
         <Screen
+          topClassName="s1-top"
           top={
             <>
-              <BrandPill />
-              <Headline text={copyService.start.title} />
+              <div className="s1-brand">
+                <AtlasMark />
+                <BrandPill />
+              </div>
+              <Headline text={copyService.start.title} className="s1-headline" />
             </>
           }
           sheetClassName="s1-sheet"
         >
-          {/* Figma 라벨 자리: 드롭존 위끝과 9.8px 겹침, 가운데보다 1.3px 오른쪽(S2c 라벨과 같은 모양) */}
-          <Guide active={!mounted} overlap={9.82} dx={1.28}>
-            <button type="button" className="s1-drop" aria-haspopup={onPhotoRead ? undefined : 'dialog'} onClick={onPhotoRead ?? openSheet} data-slot={onPhotoRead ? 'start.photoRead' : undefined}>
-              <span className="s1-drop__circle" aria-hidden="true">
-                <span className="s1-drop__icon">
-                  <img src={uploadIcon} alt="" width={15} height={15} />
-                </span>
-              </span>
-              <span className="s1-drop__label">{onPhotoRead ? copyService.photoRead.start : copyService.start.example}</span>
+          {/* 주 버튼 하나(원칙 6): 다시 온 사람 = 내 포트폴리오 보기 / 사진 읽기 빌드 = 사진으로 넣기 / 그 밖 = 직접 포트폴리오 입력하기 */}
+          {hasMine && onMine ? (
+            <button type="button" className="btn" data-slot="start.continue" onClick={onMine}>
+              {copyService.start.continue}
             </button>
-          </Guide>
-          {onPhotoRead && (
-            <button type="button" className="s1-manual" data-slot="start.example" aria-haspopup="dialog" onClick={openSheet}>
-              <span className="sk-linked">{copyService.start.example}</span>
+          ) : onPhotoRead ? (
+            <button type="button" className="btn" data-slot="start.photoRead" onClick={onPhotoRead}>
+              {copyService.photoRead.start}
+            </button>
+          ) : (
+            <button type="button" className="btn" data-slot="start.manual" onClick={onManual}>
+              {copy.S1.manualInput}
             </button>
           )}
+          {/* 나머지 길은 줄 목록. 「예시로 보기」가 안내 대상(시연 16단계는 data-guide="next"를 따라간다) */}
+          <ul className="sk-rowlist s1-ways" data-slot="start.ways">
+            {(hasMine || onPhotoRead) && (
+              <li>
+                <button type="button" className="sk-lrow" data-slot="start.manual" onClick={onManual}>
+                  <span className="sk-lrow__body">
+                    <span className="sk-lrow__name">{copy.S1.manualInput}</span>
+                  </span>
+                  <span className="sk-lrow__chev" aria-hidden="true">
+                    <Icon name="chevron-right" size={18} />
+                  </span>
+                </button>
+              </li>
+            )}
+            {hasMine && onPhotoRead && (
+              <li>
+                <button type="button" className="sk-lrow" data-slot="start.photoRead" onClick={onPhotoRead}>
+                  <span className="sk-lrow__body">
+                    <span className="sk-lrow__name">{copyService.photoRead.start}</span>
+                  </span>
+                  <span className="sk-lrow__chev" aria-hidden="true">
+                    <Icon name="chevron-right" size={18} />
+                  </span>
+                </button>
+              </li>
+            )}
+            <li>
+              <Guide active={!mounted} overlap={4} dx={0}>
+                <button type="button" className="sk-lrow" data-slot="start.example" aria-haspopup="dialog" onClick={openSheet}>
+                  <span className="sk-lrow__body">
+                    <span className="sk-lrow__name">{copyService.start.example}</span>
+                  </span>
+                  <span className="sk-lrow__chev" aria-hidden="true">
+                    <Icon name="chevron-right" size={18} />
+                  </span>
+                </button>
+              </Guide>
+            </li>
+          </ul>
           <div className="spacer" />
-          {/* 서비스 줄 L03: 직접 입력 화면으로(「준비중」 칩을 뗌). 사진 길은 실제로 사진을 받지 않아 「예시로 보기」 */}
-          <button type="button" className="s1-manual" data-slot="start.manual" onClick={onManual}>
-            <span className="sk-linked">{copy.S1.manualInput}</span>
-          </button>
-          {/* 서비스 줄 L08: 안내 화면 자리로 가는 줄(스케치). 글자는 각 화면 제목 그대로 */}
+          {/* 서비스 줄 L08: 안내 화면 자리로 가는 줄. 글자는 각 화면 제목 그대로 */}
           <nav className="sk-links" aria-label={copyService.infoNav} data-slot="start.info">
             {START_INFO_PAGES.map((p) => (
               <button key={p} type="button" className="sk-link" data-info={p} onClick={() => onInfo(p)}>

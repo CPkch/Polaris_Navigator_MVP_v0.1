@@ -1781,7 +1781,7 @@
       "name": "overview-title",
       "base": "preview",
       "path": "#/overview",
-      "expectSelector": "h1.sk-sr-only",
+      "expectSelector": "h1.sk-title",
       "expectTitle": "예시 포트폴리오 · Polaris Navigator",
       "checks": [
         "h1"
@@ -1952,7 +1952,7 @@
         }
       ],
       "expectHash": "#/overview",
-      "expectFocus": "h1.sk-sr-only",
+      "expectFocus": "h1.sk-title",
       "expectTitle": "예시 포트폴리오 · Polaris Navigator",
       "full": false
     },
@@ -1962,7 +1962,7 @@
       "path": "#/start",
       "steps": [
         {
-          "click": ".s1-drop"
+          "click": "[data-slot=\"start.example\"]"
         }
       ],
       "expectHash": "#/start/sheet",
@@ -3432,7 +3432,7 @@
         "동의하고 계속",
         "직접 입력하기"
       ],
-      "expectSelector": ".sk-slot--consent",
+      "expectSelector": ".pr-consent",
       "checks": [
         "tap",
         "h1"
@@ -4887,13 +4887,16 @@
       "widths": [
         390
       ],
-      "expectSelector": ".status-bar",
+      "expectSelector": ".overview .tm-card",
       "checks": [
         "treemap",
         "tap",
         "paths"
       ],
-      "full": true
+      "full": true,
+      "expectNoSelector": [
+        ".status-bar"
+      ]
     }
   ],
   "P29": [
