@@ -82,9 +82,9 @@ function Consent({ onBack, onManual, onAgree }: PhotoReadProps) {
           {body}
         </p>
       ) : (
-        <div className="sk-slot sk-slot--consent" aria-hidden="true">
-          slot:consent-text
-        </div>
+        <p className="sk-status pr-consent pr-consent--empty" data-slot="photoRead.consentBody" aria-hidden="true">
+          [ ]
+        </p>
       )}
       {!canAgree && (
         <p className="sk-error" role="alert" data-slot="photoRead.consentMissing">
