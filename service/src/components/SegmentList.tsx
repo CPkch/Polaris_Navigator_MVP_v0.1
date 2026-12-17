@@ -20,9 +20,6 @@ export default function SegmentList({
   return (
     <div className="sk-hero" data-slot="company.hero">
       {children}
-      <div className="sk-slot sk-hero__slot" aria-hidden="true">
-        slot:illustration
-      </div>
       <ul className="sk-seglist" data-slot="company.segments">
         {data.segments.map((s) => {
           const on = s.id === selected

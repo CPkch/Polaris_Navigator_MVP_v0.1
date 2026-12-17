@@ -1,6 +1,7 @@
-/* 서비스 줄(service/) 새 화면 스케치 스타일 — service/CLAUDE.md 「새 화면 스케치 규칙」.
-   흰 바탕, 1px 회색 선 상자, 글자는 먹색과 회색. 색 · 그림 · 아이콘 · 그림자 · 장식 · 움직임 없음.
-   색 값은 이 맨 위 --sk-* 변수에만 둔다(디자이너가 나중에 이 파일만 갈아 끼우면 된다). 클래스는 sk- 로 시작. */
+/* 서비스 줄(service/) 새 모습 「지도책」 스타일 — service/CLAUDE.md 「새 모습 규칙」(12/18).
+   종이 바탕 · 먹초록 글자 · 산업 땅 색(칸 · 칩) · 표식 색(점 · 건물) · 인라인 SVG 아이콘. 그러데이션 · 움직임 없음.
+   색 값은 이 맨 위 --sk-* · --ind-land-* 변수에만 둔다(디자이너가 이 블록만 갈아 끼우면 전체가 따라온다). 클래스는 sk- 로 시작.
+   옛 「새 화면 스케치 규칙」(흰 바탕 · 회색 선 상자)의 부품 이름은 그대로 두고 .atlas 범위에서 값만 덮는다. */
 :root {
   /* 서비스 줄 P08: 밝은 화면만(index.html meta color-scheme와 같은 뜻 — 입력칸 · 고르기 상자 같은 기본 부품도 밝게). 다크 모드는 F35 결정 뒤 */
   color-scheme: only light;
@@ -61,9 +62,6 @@
   font: var(--t-label);
 }
 
-.sk-slot--hero {
-  min-height: 180px;
-}
 
 /* 상태 한 줄(준비중 · 빈 값 · 읽는 중 · 실패) */
 .sk-status {
@@ -394,10 +392,6 @@
   top: 60px; /* 디오라마의 뒤로 버튼과 같은 높이(상태줄 아래) */
   left: 24px;
 }
-.sk-hero__slot {
-  height: 120px;
-  margin-bottom: 12px;
-}
 .sk-seglist {
   display: flex;
   flex-wrap: wrap;
@@ -610,18 +604,18 @@
   font: 700 11px/1 var(--font);
   fill: var(--ink);
   paint-order: stroke;
-  stroke: #ffffff;
+  stroke: var(--sk-face);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
 .dio-num circle {
   fill: var(--ink);
-  stroke: #ffffff;
+  stroke: var(--sk-face);
   stroke-width: 1.5px;
 }
 .dio-num text {
   font: 700 10px/1 var(--font);
-  fill: #ffffff;
+  fill: var(--sk-face);
   stroke: none;
 }
 /* 아래 판의 번호표(디오라마 켬일 때만) — 구획의 번호와 같은 수 */
@@ -635,7 +629,7 @@
   padding: 0 5px;
   border-radius: 10px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--sk-face);
   font: 700 11px/20px var(--font);
   text-align: center;
 }
@@ -666,12 +660,11 @@
   --border-strong: var(--sk-line-chip);
   --sh-sheet: none;
   --sh-button: none;
+  /* P31: 출처 링크 · 선택 표시의 초록(#1f9d55)은 종이 바탕에서 3.13:1 — 표식 1번 짙은 청록(5.8:1)으로. 등락 색 아님 */
+  --accent: var(--ind-1);
   background: var(--sk-paper);
   color: var(--sk-ink);
   word-break: keep-all;
-}
-.atlas .top {
-  padding-top: 8px;
 }
 .atlas .headline {
   font: 700 30px/38px var(--font);
@@ -749,6 +742,8 @@
 .sk-textlink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--sk-tap);
   min-height: var(--sk-tap);
   padding: 0 4px;
   border: 0;
@@ -783,7 +778,7 @@
   border: 0;
   border-radius: 16px;
   background: var(--sk-ink);
-  color: #ffffff;
+  color: var(--sk-face);
   font: 700 16px/22px var(--font);
 }
 .atlas .sk-btn--primary:disabled {
@@ -883,7 +878,7 @@
   padding: 0 5px;
   border-radius: 10px;
   background: var(--sk-ink);
-  color: #ffffff;
+  color: var(--sk-face);
   font: 700 11px/20px var(--font);
 }
 /* 딱지: 「설명 있음」(땅 색 1) · 점선(「근거 확인 중」) · 노랑(「다시 확인」) */
@@ -962,14 +957,14 @@
 }
 .atlas .tm-cell {
   background: var(--land, var(--tone));
-  box-shadow: inset 0 0 0 1px #ffffff;
+  box-shadow: inset 0 0 0 1px var(--sk-face);
   color: var(--sk-ink);
 }
 .atlas .tm-cell__ind {
   color: var(--sk-ink-2);
 }
 .atlas .tm-ind {
-  box-shadow: inset 0 0 0 2px #ffffff;
+  box-shadow: inset 0 0 0 2px var(--sk-face);
 }
 /* 디오라마 토글 알약: 오른쪽, 높이 44, 글자 + 스위치(38×22). 끔 = 진한 선, 켬 = 먹색 선 */
 .atlas .dio-toggle {
@@ -1001,7 +996,7 @@
   width: 18px;
   height: 18px;
   border-radius: 9px;
-  background: #ffffff;
+  background: var(--sk-face);
 }
 [aria-pressed='true'] > .sk-switch {
   background: var(--sk-ink);
@@ -1016,10 +1011,10 @@
 .atlas .dio-cell {
   fill: var(--land, var(--tone));
   fill-opacity: 1;
-  stroke: #ffffff;
+  stroke: var(--sk-face);
 }
 .atlas .dio-box {
-  stroke: #ffffff;
+  stroke: var(--sk-face);
   stroke-width: 2;
 }
 .atlas .dio-face {
@@ -1028,7 +1023,7 @@
 }
 .atlas .dio-label text {
   fill: var(--sk-ink);
-  stroke: #ffffff;
+  stroke: var(--sk-face);
 }
 .atlas .dio-num circle {
   fill: var(--sk-ink);

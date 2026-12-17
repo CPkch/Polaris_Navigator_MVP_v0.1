@@ -58,7 +58,7 @@ export function guideParam(search: string, hash: string): 'on' | 'off' | null {
   return v === 'on' || v === 'off' ? v : null
 }
 
-// 안내 모드: 기본 켜짐. 주소 값이 있으면 세션에 적고, 없으면 세션 값을 따른다.
+// 안내 모드: 기본 끔(서비스 줄 P30 · D156). 주소의 ?guide=on 이 켜서 세션에 남기고, ?guide=off 가 지운다. 주소 값이 없으면 세션 값을 따른다.
 export function initGuide(search: string, hash: string): boolean {
   const p = guideParam(search, hash)
   // 서비스 줄 P30(사람 결정 12/18 「서비스처럼」): 기본은 안내 끔. ?guide=on 이 켜고 ?guide=off 가 끈다. data-guide 속성은 그대로라 시연 16단계 · 점검은 돈다

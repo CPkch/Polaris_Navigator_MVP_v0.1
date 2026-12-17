@@ -51,7 +51,7 @@
     "hasSummary": "설명 있음"
   },
   "titles": {
-    "_note": "서비스 줄 P10: 큰 제목이 없는 화면의 숨은 제목(h1) — 화면 읽기 프로그램 · 문서 제목용, 화면에는 보이지 않음",
+    "_note": "서비스 줄 P10 · P30: 화면 제목(h1). reading · analysis는 숨은 제목(화면 읽기 프로그램 · 문서 제목용, 보이지 않음). overview · mine은 P30부터 보이는 제목(.sk-title)",
     "reading": "사진 읽는 중",
     "overview": "예시 포트폴리오",
     "mine": "내 포트폴리오",
