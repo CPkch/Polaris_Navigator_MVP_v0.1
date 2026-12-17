@@ -56,12 +56,12 @@
   --tm-box: #43413e;
   /* 산업 색(서비스 줄 L01 고침 B, src/industryColor.ts): 자료에 산업 색이 없을 때 비중 큰 순서로 6색, 일곱째부터 회색.
      1~4는 시연 산업 색과 같은 값. 빨강 없음(등락 색으로 읽히지 않게). 흰 글자 대비 5.9~7.8 */
-  --ind-1: #136f62;
-  --ind-2: #8e4c14;
-  --ind-3: #2b4da5;
-  --ind-4: #6b44a0;
-  --ind-5: #5a6b12;
-  --ind-6: #8c2d6e;
+  --ind-1: #0e6a5a; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
+  --ind-2: #9a5410; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
+  --ind-3: #33489e; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
+  --ind-4: #6a46a3; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
+  --ind-5: #5e6a12; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
+  --ind-6: #6f5843; /* P28 지도책 표식 색(짝 땅 색은 sketch.css --ind-land-N) */
   --ind-rest: var(--tm-box);
   --lot-demo: #0f7b6c; /* 회사 요약이 있는 종목 칸 */
   --lot-mock: #e9e9ec; /* 그 밖의 칸 */
