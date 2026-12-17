@@ -3804,7 +3804,7 @@
       "expectSelector": ".tm .tm-cell",
       "expectNoSelector": [
         "svg[data-diorama]",
-        ".dio-tile-num"
+        ".dio-tile-num, .sk-num"
       ],
       "checks": [
         "treemap",
@@ -3906,7 +3906,7 @@
       ],
       "expectSelector": [
         "svg[data-diorama]",
-        ".dio-tile-num"
+        ".dio-tile-num, .sk-num"
       ],
       "expectNoSelector": ".tm .tm-cell",
       "checks": [
@@ -4509,7 +4509,7 @@
       "expectNoSelector": [
         "[data-slot=\"treemap.diorama\"]",
         "svg[data-diorama]",
-        ".dio-tile-num"
+        ".dio-tile-num, .sk-num"
       ],
       "checks": [
         "treemap",
@@ -4746,6 +4746,154 @@
         "paths"
       ],
       "full": false
+    }
+  ],
+  "P28": [
+    {
+      "name": "mine-atlas-off",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectText": [
+        "내 포트폴리오",
+        "트리맵에 그린 몫",
+        "설명 있음"
+      ],
+      "expectSelector": ".atlas .sk-rowlist .sk-lrow[data-stock]",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": true
+    },
+    {
+      "name": "mine-atlas-on",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "[data-diorama]"
+        }
+      ],
+      "expectSelector": ".atlas .sk-num",
+      "checks": [
+        "diorama",
+        "tap",
+        "paths"
+      ],
+      "full": true
+    },
+    {
+      "name": "overview-unchanged",
+      "base": "preview",
+      "path": "#/overview",
+      "widths": [
+        390
+      ],
+      "expectSelector": ".status-bar",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": true
     }
   ]
 }
