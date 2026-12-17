@@ -3716,5 +3716,807 @@
         "tap"
       ]
     }
+  ],
+  "P26": [
+    {
+      "name": "mine-off",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "expectText": [
+        "디오라마 · 끔"
+      ],
+      "expectSelector": ".tm .tm-cell",
+      "expectNoSelector": [
+        "svg[data-diorama]",
+        ".dio-tile-num"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "mine-on-many15",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        }
+      ],
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "expectText": [
+        "디오라마 · 켬"
+      ],
+      "expectSelector": [
+        "svg[data-diorama]",
+        ".dio-tile-num"
+      ],
+      "expectNoSelector": ".tm .tm-cell",
+      "checks": [
+        "diorama",
+        "tap",
+        "paths"
+      ]
+    },
+    {
+      "name": "mine-on-small-heavy",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        }
+      ],
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "expectSelector": [
+        "svg[data-diorama]",
+        "[data-slot=\"treemap.small\"]"
+      ],
+      "checks": [
+        "diorama",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "mine-on-five",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "2800000"
+              },
+              {
+                "ticker": "000660",
+                "value": "700000"
+              },
+              {
+                "ticker": "005380",
+                "value": "1050000"
+              },
+              {
+                "ticker": "035720",
+                "value": "2100000"
+              },
+              {
+                "ticker": "373220",
+                "value": "350000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        }
+      ],
+      "expectSelector": "svg[data-diorama]",
+      "checks": [
+        "diorama",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "toggle-same-numbers",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "remember": [
+            "flatA",
+            ".tm .tm-cell",
+            "attr:data-share"
+          ]
+        },
+        {
+          "remember": [
+            "pctA",
+            ".ov-tile__text, .sk-tile__label, .ov-row__weight, .sk-chip",
+            "text"
+          ]
+        },
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        },
+        {
+          "remember": [
+            "dioA",
+            "svg[data-diorama] polygon.dio-cell",
+            "attr:data-share"
+          ]
+        },
+        {
+          "remember": [
+            "pctB",
+            ".ov-tile__text, .sk-tile__label, .ov-row__weight, .sk-chip",
+            "text"
+          ]
+        },
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": ".tm .tm-cell"
+        },
+        {
+          "remember": [
+            "flatB",
+            ".tm .tm-cell",
+            "attr:data-share"
+          ]
+        },
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        },
+        {
+          "remember": [
+            "dioB",
+            "svg[data-diorama] polygon.dio-cell",
+            "attr:data-share"
+          ]
+        },
+        {
+          "remember": [
+            "pctC",
+            ".ov-tile__text, .sk-tile__label, .ov-row__weight, .sk-chip",
+            "text"
+          ]
+        }
+      ],
+      "expectRemembered": [
+        [
+          "flatA",
+          "dioA"
+        ],
+        [
+          "flatA",
+          "flatB"
+        ],
+        [
+          "dioA",
+          "dioB"
+        ],
+        [
+          "pctA",
+          "pctB"
+        ],
+        [
+          "pctA",
+          "pctC"
+        ]
+      ],
+      "expectText": [
+        "디오라마 · 켬"
+      ],
+      "checks": [
+        "diorama"
+      ],
+      "full": false
+    },
+    {
+      "name": "session-remembered",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        },
+        "session": {
+          "polaris-v6-diorama": "on"
+        }
+      },
+      "expectSelector": "svg[data-diorama]",
+      "expectText": [
+        "디오라마 · 켬"
+      ],
+      "checks": [
+        "diorama"
+      ],
+      "full": false
+    },
+    {
+      "name": "restart-off",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        },
+        "session": {
+          "polaris-v6-diorama": "on"
+        }
+      },
+      "steps": [
+        {
+          "goto": "#/start"
+        },
+        {
+          "goto": "#/mine"
+        }
+      ],
+      "expectText": [
+        "디오라마 · 끔"
+      ],
+      "expectNoSelector": "svg[data-diorama]",
+      "full": false
+    },
+    {
+      "name": "wipe-off",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000"
+              },
+              {
+                "ticker": "009150",
+                "value": "900000"
+              },
+              {
+                "ticker": "373220",
+                "value": "1500000"
+              },
+              {
+                "ticker": "006400",
+                "value": "800000"
+              },
+              {
+                "ticker": "051910",
+                "value": "600000"
+              },
+              {
+                "ticker": "005380",
+                "value": "2000000"
+              },
+              {
+                "ticker": "000270",
+                "value": "700000"
+              },
+              {
+                "ticker": "035420",
+                "value": "1200000"
+              },
+              {
+                "ticker": "035720",
+                "value": "1000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "500000"
+              },
+              {
+                "ticker": "055550",
+                "value": "400000"
+              },
+              {
+                "ticker": "207940",
+                "value": "650000"
+              },
+              {
+                "ticker": "005490",
+                "value": "300000"
+              },
+              {
+                "ticker": "017670",
+                "value": "250000"
+              }
+            ]
+          }
+        },
+        "session": {
+          "polaris-v6-diorama": "on"
+        }
+      },
+      "steps": [
+        {
+          "goto": "#/info/privacy"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "click": "[data-slot=\"info.privacy.wipe\"]"
+        },
+        {
+          "goto": "#/input"
+        },
+        {
+          "fill": [
+            "#in-stock-0",
+            "005930"
+          ]
+        },
+        {
+          "click": "#in-results-0 [data-pick=\"005930\"]"
+        },
+        {
+          "fill": [
+            "#in-amount-0",
+            "100"
+          ]
+        },
+        {
+          "click": "[data-slot=\"input.submit\"]"
+        }
+      ],
+      "expectHash": "#/mine",
+      "expectText": [
+        "디오라마 · 끔"
+      ],
+      "expectNoSelector": "svg[data-diorama]",
+      "full": false
+    },
+    {
+      "name": "demo-no-toggle",
+      "base": "preview",
+      "path": "#/overview",
+      "expectNoSelector": [
+        "[data-slot=\"treemap.diorama\"]",
+        "svg[data-diorama]",
+        ".dio-tile-num"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    }
   ]
 }

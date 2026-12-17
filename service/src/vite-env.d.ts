@@ -21,3 +21,5 @@ declare module 'virtual:app-licenses' {
   const value: Array<{ name: string; version: string; license: string; text: string }>
   export default value
 }
+// 서비스 줄 P26: 디오라마 토글을 넣는 빌드인지(기본 true, DIORAMA=0이면 false)
+declare const __DIORAMA__: boolean

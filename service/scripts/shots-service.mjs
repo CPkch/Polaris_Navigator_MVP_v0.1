@@ -67,7 +67,13 @@ async function runSteps(page, steps = []) {
       page.__download = { name: dl.suggestedFilename(), text: file ? readFileSync(file, 'utf8') : '' }
     } else if (s.back) await page.goBack({ waitUntil: 'networkidle' })
     else if (s.forward) await page.goForward({ waitUntil: 'networkidle' })
-    else if (s.waitFor) await page.locator(s.waitFor).first().waitFor({ timeout: 8000 }) // 요소가 나타날 때까지(P25 — 사진을 푸는 동안)
+    else if (s.waitFor) await page.locator(s.waitFor).first().waitFor({ timeout: 8000 })
+    else if (s.remember) {
+      // [이름, 선택자, 'text' | 'attr:이름'] — 맞는 요소들의 글자나 속성을 이름으로 기억(P26: 켬 → 끔 → 켬에서 숫자 · data-share가 그대로인지)
+      const [key, sel, what = 'text'] = s.remember
+      page.__mem ??= {}
+      page.__mem[key] = await page.evaluate(([q, w]) => [...document.querySelectorAll(q)].map((el) => (w === 'text' ? el.textContent : el.getAttribute(w.slice(5)))).join('|'), [sel, what])
+    } // 요소가 나타날 때까지(P25 — 사진을 푸는 동안)
     else if (s.drag) {
       // 끌기(P25 — canvas에 상자 그리기): [선택자, x1, y1, x2, y2] — 요소 상자 안 비율(0~1)
       const [sel, fx1, fy1, fx2, fy2] = s.drag
@@ -160,6 +166,37 @@ async function inspect(page, t) {
             if (touch && a.bg === b.bg) problems.push(`붙은 다른 산업 칸 색이 같음: ${a.id} · ${b.id}`)
           }
         }
+      }
+    }
+    if (checks.includes('diorama')) {
+      // R6(디오라마): 구획 다각형(points 좌표 그대로)의 신발끈 넓이 몫 = data-share 몫(1e-6), 구획이 svg 안, 가림 보고 속성이 있음
+      for (const svg of document.querySelectorAll('svg[data-diorama]')) {
+        const sb = svg.getBoundingClientRect()
+        const polys = [...svg.querySelectorAll('polygon.dio-cell')].map((el) => {
+          const pts = el.getAttribute('points').trim().split(/\s+/).map((p) => p.split(',').map(Number))
+          let a = 0
+          for (let i = 0; i < pts.length; i++) {
+            const [x1, y1] = pts[i]
+            const [x2, y2] = pts[(i + 1) % pts.length]
+            a += x1 * y2 - x2 * y1
+          }
+          const r = el.getBoundingClientRect()
+          return { a: Math.abs(a) / 2, s: Number(el.dataset.share), id: el.getAttribute('aria-label') ?? '?', r }
+        })
+        const sumA = polys.reduce((x, p) => x + p.a, 0)
+        const sumS = polys.reduce((x, p) => x + p.s, 0)
+        if (!polys.length) problems.push('디오라마에 구획 없음')
+        for (const p of polys) {
+          if (!Number.isFinite(p.s)) problems.push(`디오라마 data-share가 숫자가 아님: ${p.id}`)
+          else {
+            const diff = Math.abs(p.a / sumA - p.s / sumS)
+            r6 = Math.max(r6 ?? 0, diff)
+            if (diff > 1e-6) problems.push(`디오라마 넓이 몫 ≠ 비중 몫: ${p.id} ${(p.a / sumA).toFixed(7)} · ${(p.s / sumS).toFixed(7)}`)
+          }
+          if (p.r.left < sb.left - 0.5 || p.r.top < sb.top - 0.5 || p.r.right > sb.right + 0.5 || p.r.bottom > sb.bottom + 0.5) problems.push(`디오라마 구획이 틀 밖: ${p.id}`)
+        }
+        if (!svg.dataset.occludedWorst && svg.dataset.occludedWorst !== '') problems.push('디오라마 가림 보고(data-occluded-worst) 없음')
+        if (!svg.dataset.occludedTotal) problems.push('디오라마 가림 보고(data-occluded-total) 없음')
       }
     }
     if (checks.includes('legend')) {
@@ -319,6 +356,12 @@ for (const t of targets) {
     for (const [sel, want] of t.expectValue ? (Array.isArray(t.expectValue[0]) ? t.expectValue : [t.expectValue]) : []) {
       const got = await page.locator(sel).first().inputValue().catch(() => null)
       if (got !== want) problems.push(`값 「${got}」(기대 「${want}」): ${sel}`)
+    }
+    for (const [a, b] of t.expectRemembered ?? []) {
+      const m = page.__mem ?? {}
+      if (m[a] === undefined || m[b] === undefined) problems.push(`기억 없음: ${a} · ${b}`)
+      else if (m[a] !== m[b]) problems.push(`기억이 다름: ${a} ≠ ${b} (${String(m[a]).slice(0, 60)} … / ${String(m[b]).slice(0, 60)} …)`)
+      else if (m[a] === '') problems.push(`기억이 비어 있음: ${a}`)
     }
     if (t.expectFocus) {
       const f = await page.evaluate((sel) => {

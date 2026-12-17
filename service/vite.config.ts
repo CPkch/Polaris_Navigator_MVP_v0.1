@@ -34,6 +34,8 @@ export default defineConfig({
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
     // 서비스 줄 P14: COMPANY_EXTRA=1 이면 시험용 두 번째 회사(가짜 자료)를 넣는다(개발 · 다른 목록 빌드용). 출시 빌드는 false → 묶이지 않음
     __COMPANY_EXTRA__: process.env.COMPANY_EXTRA === '1',
+    // 서비스 줄 P26: 디오라마 토글(#/mine). DIORAMA=0 이면 버튼도 모듈 청크도 없다(지금 화면 그대로)
+    __DIORAMA__: process.env.DIORAMA !== '0',
     __PHOTO_READ__: photoRead,
     __PHOTO_READ_HOST__: JSON.stringify(photoReadHost),
   },

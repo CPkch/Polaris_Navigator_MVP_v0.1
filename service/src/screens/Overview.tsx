@@ -24,6 +24,8 @@ export interface OverviewProps {
   notice?: string // 서비스 줄 L06: 상태 한 줄(이 기기에 저장하지 못함 등). 없으면 숨김
   // 서비스 줄 P07d: 종목 표시 숫자(stockDisplay). #/mine에서는 App이 계산한 것을 받아 회사 화면 「내 비중」과 같은 값 하나를 쓴다. 없으면 여기서 계산
   shares?: ReadonlyMap<string, ShownShare>
+  // 서비스 줄 P26: 디오라마 토글(#/mine만). 켬이면 트리맵 그림이 디오라마가 되고 판 칸에 구획 번호표가 붙는다. 숫자 · 배치는 그대로
+  diorama?: { on: boolean; onToggle: () => void }
   onBack: () => void
   onEdit: () => void // 수정 → S4 (push)
   onCompany: (ticker: string) => void // 종목 칸 · 트리맵 칸 · 작은 종목 줄 → 그 회사 주소(삼성전자 = S6, 그 밖 = 「준비중」) (push)
@@ -33,18 +35,26 @@ function Tile({
   holding,
   pct,
   guide,
+  num,
   onCompany,
 }: {
   holding: DemoHolding
   pct: string
   guide: boolean
+  num?: number // 서비스 줄 P26: 디오라마 켬일 때 구획과 잇는 번호표
   onCompany: (ticker: string) => void
 }) {
   const label = `${holding.name} ${pct}%`
+  const badge = num !== undefined && (
+    <span className="dio-tile-num" aria-hidden="true">
+      {num}
+    </span>
+  )
   if (!holding.image) {
     // 서비스 줄 L03: 그림이 없는 종목(직접 입력) — 스케치 칸(점선 그림 자리 + 이름 · 비중)
     return (
       <button type="button" className="sk-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
+        {badge}
         <span className="sk-slot sk-tile__slot" aria-hidden="true">
           slot:building
         </span>
@@ -56,6 +66,7 @@ function Tile({
   if (!holding.hasSummary) {
     return (
       <button type="button" className="ov-tile" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
+        {badge}
         {art}
         <span className="ov-tile__pill">
           <span className="ov-tile__text">
@@ -70,6 +81,7 @@ function Tile({
   return (
     <Guide active={guide} align="center" overlap={13}>
       <button type="button" className="ov-tile ov-tile--summary" aria-label={label} data-stock={holding.ticker} onClick={() => onCompany(holding.ticker)}>
+        {badge}
         {art}
         <span className="ov-tile__pill">
           <span className="ov-tile__text">
@@ -84,10 +96,12 @@ function Tile({
   )
 }
 
-export default function Overview({ data, mode = 'demo', notice, shares: given, onBack, onEdit, onCompany }: OverviewProps) {
+export default function Overview({ data, mode = 'demo', notice, shares: given, diorama, onBack, onEdit, onCompany }: OverviewProps) {
   const d = data ?? demo
   const groups = groupTotals(d)
   const tiles = byWeight(d)
+  // 서비스 줄 P26: 판 순서(비중 큰 순)가 곧 구획 번호표. 디오라마 켬일 때만 보인다
+  const numbers = new Map(tiles.map((h, i) => [h.ticker, i + 1]))
   const input = treemapInput(groups)
   const shares = given ?? stockDisplay(input)
   const industryShown = industryDisplay(input)
@@ -113,7 +127,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, o
           {notice}
         </p>
       )}
-      <Treemap industries={input} onStock={onCompany} />
+      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} />
 
       <section className="ov-section">
         <h2 className="ov-section__title">{copy.S5.industries}</h2>
@@ -141,7 +155,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, o
         <ul className="ov-board">
           {tiles.map((h) => (
             <li key={h.ticker} className="ov-board__cell">
-              <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} onCompany={onCompany} />
+              <Tile holding={h} pct={pctOf(h.ticker)} guide={h.ticker === guideTicker} num={diorama?.on ? numbers.get(h.ticker) : undefined} onCompany={onCompany} />
             </li>
           ))}
         </ul>

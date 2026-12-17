@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { tone } from '../data'
 import { copyService, fill } from '../copy'
-import { layoutTreemap2, TM2_DEFAULT, type TmIndustryIn } from '../tmlayout'
+import { layoutTreemap2, TM2_DEFAULT, type TmCell2, type TmIndustryIn } from '../tmlayout'
 import { industryColors, usesDataColors } from '../industryColor'
 import { cellPressable } from '../stockPaths'
 
@@ -14,15 +14,29 @@ import { cellPressable } from '../stockPaths'
 // - L02: 가로 · 세로 44 이상인 종목 칸은 누르는 곳(button) → onStock(종목 id). 더 작은 칸 · 「그 밖」 칸은 그림(role="img")이고,
 //   그 종목은 아래 판 · 작은 종목 줄에서 누른다(stockPaths.ts). 칸마다 접근성 이름 「삼성전자 40%, 반도체」.
 // 영역 폭은 카드 안쪽을 재서 넘긴다(390 화면에서 318, 320 화면에서 248).
+// - 서비스 줄 P26(사람 결정 H45 「토글을 원버튼으로」): diorama 조절값이 오면(#/mine만) 카드 위에 버튼 하나 「디오라마 · 켬/끔」.
+//   켬이면 같은 .tm 자리에 디오라마 그림(src/diorama/DioramaMap.tsx, 처음 켤 때 지연 로딩 — 받는 동안은 평면 그대로).
+//   배치 · 숫자 · 「그 밖」 · 작은 종목 줄은 켜도 꺼도 같다(같은 layout 객체). 빌드 define __DIORAMA__가 false면 버튼도 모듈도 없다.
+
+export interface DioramaControl {
+  on: boolean
+  onToggle: () => void
+  numbers: ReadonlyMap<string, number> // 종목 id → 아래 판 번호표(구획과 목록 줄을 잇는 표시)
+}
 
 export interface TreemapProps {
   industries: TmIndustryIn[]
   onStock?: (id: string) => void // 큰 종목 칸 · 「작은 종목」 줄 항목을 누르면(종목 id). 없으면 칸은 그림으로만.
+  diorama?: DioramaControl
 }
+
+// 디오라마 스위치(vite define, DIORAMA=0이면 false). 정의되지 않은 곳(시험)에서는 켬
+export const DIORAMA: boolean = typeof __DIORAMA__ === 'undefined' || __DIORAMA__ !== false
+const DioramaMap = DIORAMA ? lazy(() => import('../diorama/DioramaMap')) : null
 
 const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
 
-export default function Treemap({ industries, onStock }: TreemapProps) {
+export default function Treemap({ industries, onStock, diorama }: TreemapProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
@@ -58,48 +72,84 @@ export default function Treemap({ industries, onStock }: TreemapProps) {
   const stockColors = usesDataColors(industries)
   const allIds = industries.flatMap((i) => i.stocks.filter((s) => s.weight > 0 && Number.isFinite(s.weight)).map((s) => s.id))
 
+  // 칸의 접근성 이름과 바탕색 — 평면 칸과 디오라마 구획이 같은 규칙을 쓴다(R4 · R5)
+  const labelOf = (cell: TmCell2) => {
+    const industry = industryName.get(cell.industryId) ?? ''
+    return cell.kind === 'other'
+      ? `${industry ? `${industry} ` : ''}${cell.name} ${cell.pctText}%: ${cell.members.map((m) => m.name).join(', ')}`
+      : `${cell.name} ${cell.pctText}%${industry ? `, ${industry}` : ''}`
+  }
+  const colorOf = (cell: TmCell2) => {
+    const ind = colors.get(cell.industryId)
+    return (cell.kind === 'other' || !stockColors ? undefined : cell.members[0].color) || ind?.color // 빈 글자 색('')도 없는 것으로
+  }
+
+  const flat = (
+    <>
+      {layout.cells.map((cell) => {
+        const pct = cell.pctText
+        const isOther = cell.kind === 'other'
+        const industry = industryName.get(cell.industryId) ?? ''
+        const label = labelOf(cell)
+        const ind = colors.get(cell.industryId)
+        const color = colorOf(cell)
+        const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
+        const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
+        const inner = cell.tier !== 'none' && (
+          <>
+            {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
+            {cell.tier !== 'pct' && <span className="tm-cell__name">{cell.name}</span>}
+            <span className="tm-cell__weight">{pct}%</span>
+          </>
+        )
+        const data = { 'data-share': cell.share, 'data-industry': cell.industryId, 'data-rank': ind?.rank ?? '' }
+        if (onStock && cellPressable(cell)) {
+          const id = cell.members[0].id
+          return (
+            <button key={cell.key} type="button" className={cls} aria-label={label} data-stock={id} {...data} style={style} onClick={() => onStock(id)}>
+              {inner}
+            </button>
+          )
+        }
+        return (
+          <div key={cell.key} className={cls} role="img" aria-label={label} {...data} style={style}>
+            {inner}
+          </div>
+        )
+      })}
+      {layout.boxes
+        .filter((b) => Math.min(b.w, b.h) >= 8)
+        .map((b) => (
+          <div key={`ind-${b.id}`} className="tm-ind" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} aria-hidden="true" />
+        ))}
+    </>
+  )
+  const canDiorama = diorama !== undefined && DioramaMap !== null
+
   return (
     <div className="tm-block" data-stocks={allIds.join(',')}>
+      {canDiorama && (
+        <button type="button" className="sk-btn sk-btn--wide dio-toggle" data-slot="treemap.diorama" aria-pressed={diorama.on} onClick={diorama.onToggle}>
+          {fill(copyService.diorama.toggle, { state: diorama.on ? copyService.diorama.on : copyService.diorama.off })}
+        </button>
+      )}
       <div className="tm-card">
-        <div className="tm" ref={ref}>
-          {layout.cells.map((cell) => {
-            const pct = cell.pctText
-            const isOther = cell.kind === 'other'
-            const industry = industryName.get(cell.industryId) ?? ''
-            const label = isOther
-              ? `${industry ? `${industry} ` : ''}${cell.name} ${pct}%: ${cell.members.map((m) => m.name).join(', ')}`
-              : `${cell.name} ${pct}%${industry ? `, ${industry}` : ''}`
-            const ind = colors.get(cell.industryId)
-            const color = (isOther || !stockColors ? undefined : cell.members[0].color) || ind?.color // 빈 글자 색('')도 없는 것으로
-            const cls = ['tm-cell', `tm-cell--${cell.tier}`, isOther && 'tm-cell--other'].filter(Boolean).join(' ')
-            const style = { left: cell.x, top: cell.y, width: cell.w, height: cell.h, ...(color ? tone(color) : null) }
-            const inner = cell.tier !== 'none' && (
-              <>
-                {cell.industryLabel && <span className="tm-cell__ind">{industry}</span>}
-                {cell.tier !== 'pct' && <span className="tm-cell__name">{cell.name}</span>}
-                <span className="tm-cell__weight">{pct}%</span>
-              </>
-            )
-            const data = { 'data-share': cell.share, 'data-industry': cell.industryId, 'data-rank': ind?.rank ?? '' }
-            if (onStock && cellPressable(cell)) {
-              const id = cell.members[0].id
-              return (
-                <button key={cell.key} type="button" className={cls} aria-label={label} data-stock={id} {...data} style={style} onClick={() => onStock(id)}>
-                  {inner}
-                </button>
-              )
-            }
-            return (
-              <div key={cell.key} className={cls} role="img" aria-label={label} {...data} style={style}>
-                {inner}
-              </div>
-            )
-          })}
-          {layout.boxes
-            .filter((b) => Math.min(b.w, b.h) >= 8)
-            .map((b) => (
-              <div key={`ind-${b.id}`} className="tm-ind" style={{ left: b.x, top: b.y, width: b.w, height: b.h }} aria-hidden="true" />
-            ))}
+        <div className="tm" ref={ref} data-view={canDiorama && diorama.on ? 'diorama' : 'flat'}>
+          {canDiorama && diorama.on ? (
+            <Suspense fallback={flat}>
+              <DioramaMap
+                layout={layout}
+                width={width}
+                height={TM2_DEFAULT.height}
+                labelOf={labelOf}
+                colorOf={colorOf}
+                rankOf={(id) => colors.get(id)?.rank ?? ''}
+                numbers={diorama.numbers}
+              />
+            </Suspense>
+          ) : (
+            flat
+          )}
         </div>
       </div>
       {layout.small.length > 0 && (
