@@ -18,6 +18,9 @@ export interface StartProps {
   onAlbum: () => void // 앨범에서 선택 → S2b (push)
   onManual: () => void // 서비스 줄 L03: 직접 포트폴리오 입력하기 → #/input (push)
   onInfo: (page: InfoPage) => void // 서비스 줄 L08: 안내 화면(약관 · 개인정보 · 문의 · 버전) (push)
+  // 서비스 줄 P25(사진 읽기 STEP 2): 있으면 큰 버튼이 「사진으로 넣기」(#/read)가 되고 예시 길은 아래 작은 줄로 내려간다.
+  // 사진 읽기를 끈 빌드(__PHOTO_READ__ false)에서는 넘기지 않아 화면이 그대로(18장 대조)
+  onPhotoRead?: () => void
 }
 
 // 시트가 닫힌 직후 이 시간 동안은 드롭존 누름(손가락 · 마우스)을 받지 않는다 — 어두운 곳을 두 번 누르면 닫히자마자 다시 열리던 문제(v5).
@@ -27,7 +30,7 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo }: StartProps) {
+export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo, onPhotoRead }: StartProps) {
   const [mounted, setMounted] = useState(sheet) // 시트가 화면에 있다(내려가는 200ms 포함)
   const [closing, setClosing] = useState(false) // 내려가는 중
   const timer = useRef(0)
@@ -112,15 +115,20 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
         >
           {/* Figma 라벨 자리: 드롭존 위끝과 9.8px 겹침, 가운데보다 1.3px 오른쪽(S2c 라벨과 같은 모양) */}
           <Guide active={!mounted} overlap={9.82} dx={1.28}>
-            <button type="button" className="s1-drop" aria-haspopup="dialog" onClick={openSheet}>
+            <button type="button" className="s1-drop" aria-haspopup={onPhotoRead ? undefined : 'dialog'} onClick={onPhotoRead ?? openSheet} data-slot={onPhotoRead ? 'start.photoRead' : undefined}>
               <span className="s1-drop__circle" aria-hidden="true">
                 <span className="s1-drop__icon">
                   <img src={uploadIcon} alt="" width={15} height={15} />
                 </span>
               </span>
-              <span className="s1-drop__label">{copyService.start.example}</span>
+              <span className="s1-drop__label">{onPhotoRead ? copyService.photoRead.start : copyService.start.example}</span>
             </button>
           </Guide>
+          {onPhotoRead && (
+            <button type="button" className="s1-manual" data-slot="start.example" aria-haspopup="dialog" onClick={openSheet}>
+              <span className="sk-linked">{copyService.start.example}</span>
+            </button>
+          )}
           <div className="spacer" />
           {/* 서비스 줄 L03: 직접 입력 화면으로(「준비중」 칩을 뗌). 사진 길은 실제로 사진을 받지 않아 「예시로 보기」 */}
           <button type="button" className="s1-manual" data-slot="start.manual" onClick={onManual}>
