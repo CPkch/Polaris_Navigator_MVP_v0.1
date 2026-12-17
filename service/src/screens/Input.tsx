@@ -84,12 +84,16 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
   }
 
   return (
+    // 서비스 줄 P29(새 모습 「지도책」 D4): .atlas · 윗줄 56 · 가짜 상태 표시줄 없음. 글자 · 동작 · 검사는 그대로
     <Screen
-      className="sk-screen"
+      className="sk-screen atlas"
       sheetClassName="sk-sheet"
+      plain
       top={
         <>
-          <NavBack onBack={onBack} />
+          <div className="sk-topbar">
+            <NavBack onBack={onBack} />
+          </div>
           <h1 className="sk-title" data-slot="input.title">
             {t.title}
           </h1>

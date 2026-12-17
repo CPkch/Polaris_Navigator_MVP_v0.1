@@ -998,3 +998,71 @@
 .atlas .ov-edit {
   color: var(--sk-ink-2);
 }
+
+/* ── 새 모습 D4 · D6(P29): 직접 입력 · 회사 설명 없음 · 안내 — 줄 상자는 흰 카드, 칸 · 결과 목록은 모서리 12 ── */
+.atlas .sk-row {
+  gap: 6px 8px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.atlas .sk-row__remove {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: 500 13px/18px var(--font);
+}
+.atlas .sk-chosen {
+  border: 1px solid var(--sk-line-strong);
+  border-radius: 12px;
+  background: var(--sk-face);
+}
+.atlas .sk-chosen__change {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--sk-line-strong);
+  border-radius: 0 12px 12px 0;
+  background: none;
+  font: 500 13px/18px var(--font);
+}
+.atlas .sk-results__list {
+  overflow: hidden;
+  border: 1px solid var(--sk-line-soft);
+  border-radius: 12px;
+  background: var(--sk-face);
+}
+.atlas .sk-results__list > li + li {
+  border-top-color: var(--sk-pressed);
+}
+.atlas .sk-result:active {
+  background: var(--sk-pressed);
+}
+.atlas .sk-result__code {
+  color: var(--sk-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .sk-facts {
+  gap: 8px 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.atlas .sk-facts > dt {
+  font: 400 13px/20px var(--font);
+}
+.atlas .sk-facts > dd {
+  font: 500 15px/20px var(--font);
+}
+.atlas .sk-kv__row {
+  border-top-color: var(--sk-line-soft);
+}
+.atlas .sk-pre {
+  border-color: var(--sk-line-soft);
+  border-radius: 12px;
+}
+.atlas .sk-link {
+  color: var(--sk-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

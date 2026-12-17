@@ -22,12 +22,16 @@ export default function Info({ page, onBack, onWipe, onInfo }: InfoProps) {
   const [armed, setArmed] = useState(false)
   const [result, setResult] = useState<boolean | null>(null)
   return (
+    // 서비스 줄 P29(새 모습 「지도책」 D6): .atlas · 윗줄 56 · 가짜 상태 표시줄 없음. 본문은 그대로 자리(법률 글은 사람이 채움)
     <Screen
-      className="sk-screen"
+      className="sk-screen atlas"
       sheetClassName="sk-sheet"
+      plain
       top={
         <>
-          <NavBack onBack={onBack} />
+          <div className="sk-topbar">
+            <NavBack onBack={onBack} />
+          </div>
           <h1 className="sk-title" data-slot={`info.${page}.title`}>
             {t[page]}
           </h1>

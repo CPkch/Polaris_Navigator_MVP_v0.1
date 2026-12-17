@@ -1812,7 +1812,7 @@
           }
         }
       },
-      "expectSelector": "h1.sk-sr-only",
+      "expectSelector": "h1.sk-title",
       "expectTitle": "내 포트폴리오 · Polaris Navigator",
       "checks": [
         "h1"
@@ -1898,7 +1898,7 @@
         }
       ],
       "expectHash": "#/mine",
-      "expectFocus": "h1.sk-sr-only",
+      "expectFocus": "h1.sk-title",
       "expectTitle": "내 포트폴리오 · Polaris Navigator",
       "checks": [
         "h1"
@@ -4892,6 +4892,183 @@
         "treemap",
         "tap",
         "paths"
+      ],
+      "full": true
+    }
+  ],
+  "P29": [
+    {
+      "name": "input-atlas",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-slot=\"input.add\"]"
+        },
+        {
+          "fill": [
+            "#in-stock-8",
+            "삼"
+          ]
+        }
+      ],
+      "expectText": [
+        "직접 입력",
+        "트리맵 보기"
+      ],
+      "expectSelector": ".atlas [data-slot=\"input.results\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "pending-atlas",
+      "base": "preview",
+      "path": "#/company/000660",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectText": [
+        "SK하이닉스",
+        "종목 코드",
+        "준비중"
+      ],
+      "expectSelector": ".atlas [data-slot=\"pending.facts\"]",
+      "expectNoSelector": [
+        ".sk-slot",
+        ".status-bar"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "info-version-atlas",
+      "base": "preview",
+      "path": "#/info/version",
+      "widths": [
+        320,
+        390
+      ],
+      "expectText": [
+        "버전 정보",
+        "자료 출처"
+      ],
+      "expectSelector": ".atlas [data-slot=\"info.version.line\"]",
+      "expectNoSelector": [
+        ".status-bar"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "info-privacy-atlas",
+      "base": "preview",
+      "path": "#/info/privacy",
+      "widths": [
+        390
+      ],
+      "expectText": [
+        "개인정보 처리방침"
+      ],
+      "expectSelector": ".atlas [data-slot=\"info.privacy.wipe\"]",
+      "checks": [
+        "tap"
       ],
       "full": true
     }
