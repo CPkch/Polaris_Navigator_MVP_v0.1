@@ -4518,5 +4518,234 @@
       ],
       "full": false
     }
+  ],
+  "P27": [
+    {
+      "name": "drawn-off",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "expectText": [
+        "트리맵에 그린 몫",
+        "작은 종목"
+      ],
+      "expectSelector": "[data-slot=\"treemap.drawn\"]",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "drawn-on",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        }
+      ],
+      "widths": [
+        320,
+        360,
+        390,
+        412
+      ],
+      "expectText": [
+        "트리맵에 그린 몫",
+        "작은 종목"
+      ],
+      "checks": [
+        "diorama",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    },
+    {
+      "name": "drawn-same-both",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "steps": [
+        {
+          "remember": [
+            "a",
+            "[data-slot=\"treemap.drawn\"]",
+            "text"
+          ]
+        },
+        {
+          "click": "[data-slot=\"treemap.diorama\"]"
+        },
+        {
+          "waitFor": "svg[data-diorama]"
+        },
+        {
+          "remember": [
+            "b",
+            "[data-slot=\"treemap.drawn\"]",
+            "text"
+          ]
+        }
+      ],
+      "expectRemembered": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expectSelector": "[data-slot=\"treemap.drawn\"]",
+      "full": false
+    },
+    {
+      "name": "demo-no-line",
+      "base": "preview",
+      "path": "#/overview",
+      "expectNoSelector": "[data-slot=\"treemap.drawn\"]",
+      "expectNoText": [
+        "트리맵에 그린 몫"
+      ],
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    }
   ]
 }
