@@ -44,6 +44,8 @@ const BASE = {
   dev: process.env.DEV_URL ?? 'http://localhost:5273/',
   preview: process.env.PREVIEW_URL ?? 'http://localhost:4273/',
   alt: process.env.ALT_URL ?? 'http://localhost:4473/',
+  // 서비스 줄 P25: 사진 읽기 빌드(PHOTO_READ=1 npx vite build --outDir dist-read → npx vite preview --outDir dist-read --port 4573)
+  read: process.env.READ_URL ?? 'http://localhost:4573/',
 }
 const out = join(root, 'shots', 'loop')
 mkdirSync(out, { recursive: true })
@@ -65,6 +67,20 @@ async function runSteps(page, steps = []) {
       page.__download = { name: dl.suggestedFilename(), text: file ? readFileSync(file, 'utf8') : '' }
     } else if (s.back) await page.goBack({ waitUntil: 'networkidle' })
     else if (s.forward) await page.goForward({ waitUntil: 'networkidle' })
+    else if (s.waitFor) await page.locator(s.waitFor).first().waitFor({ timeout: 8000 }) // 요소가 나타날 때까지(P25 — 사진을 푸는 동안)
+    else if (s.drag) {
+      // 끌기(P25 — canvas에 상자 그리기): [선택자, x1, y1, x2, y2] — 요소 상자 안 비율(0~1)
+      const [sel, fx1, fy1, fx2, fy2] = s.drag
+      const box = await page.locator(sel).first().boundingBox()
+      if (!box) throw new Error(`drag: 요소 없음 ${sel}`)
+      const X = (fx) => box.x + box.width * fx
+      const Y = (fy) => box.y + box.height * fy
+      await page.mouse.move(X(fx1), Y(fy1))
+      await page.mouse.down()
+      await page.mouse.move(X((fx1 + fx2) / 2), Y((fy1 + fy2) / 2), { steps: 4 })
+      await page.mouse.move(X(fx2), Y(fy2), { steps: 4 })
+      await page.mouse.up()
+    }
     await page.waitForTimeout(50)
   }
 }
@@ -189,6 +205,17 @@ async function inspect(page, t) {
   }, t.checks ?? [])
 }
 
+// 대상이 쓰는 서버가 떠 있지 않으면 그 대상은 건너뛴다(SKIP으로 크게 적고 문제로 세지 않음 — 전체 측정에서 읽기 빌드 서버가 없을 때)
+const alive = new Map()
+for (const b of new Set(targets.map((t) => t.base ?? 'preview'))) {
+  try {
+    const r = await fetch(BASE[b], { method: 'GET' })
+    alive.set(b, r.status < 500)
+  } catch {
+    alive.set(b, false)
+  }
+}
+let skipped = 0
 const browser = await chromium.launch()
 const darkBrowser = targets.some((t) => t.forceDark) ? await chromium.launch({ args: ['--blink-settings=forceDarkModeEnabled=true'] }) : null
 // 보이는 화면(뷰포트)의 평균 밝기 0~255 — 화면 글을 바꾸지 않고 캡처 그림만 읽는다
@@ -216,6 +243,11 @@ async function meanBrightness(page) {
 const report = []
 let bad = 0
 for (const t of targets) {
+  if (!alive.get(t.base ?? 'preview')) {
+    console.log(`SKIP  ${lap} ${t.name} — ${t.base ?? 'preview'} 서버 없음(${BASE[t.base ?? 'preview']})`)
+    skipped++
+    continue
+  }
   for (const width of t.widths ?? [390, 320]) {
     const ctx = await (t.forceDark ? darkBrowser : browser).newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: 'reduce', ...(t.forceDark ? { colorScheme: 'dark' } : {}) })
     if (t.blockStorage) {
@@ -321,5 +353,5 @@ for (const t of targets) {
 await browser.close()
 if (darkBrowser) await darkBrowser.close()
 writeFileSync(join(out, `${lap}-report.json`), JSON.stringify({ lap, at: new Date().toISOString(), report }, null, 2))
-console.log(`${lap}: ${report.length}장, 문제 ${bad}장`)
+console.log(`${lap}: ${report.length}장, 문제 ${bad}장${skipped ? ` · 건너뜀 ${skipped}대상(서버 없음)` : ''}`)
 process.exit(bad ? 1 : 0)

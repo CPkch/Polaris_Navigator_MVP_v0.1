@@ -28,6 +28,11 @@ export type Route =
   | { name: 'mine' } // 서비스 줄 L03: 내 포트폴리오 오버뷰(S5 모양)
   | { name: 'notfound'; path: string } // 서비스 줄 L07: 없는 주소(연 주소 그대로 둠)
   | { name: 'info'; page: InfoPage } // 서비스 줄 L08: 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보(제목 + 준비중)
+  | { name: 'read'; step: ReadStep } // 서비스 줄 P25: 사진 읽기 — 동의(#/read) · 사진 가리기(#/read/photo) · 확인(#/read/confirm). 끈 빌드에서는 「없는 주소」
+
+export type ReadStep = 'consent' | 'photo' | 'confirm'
+// 사진 읽기 빌드인지(vite define __PHOTO_READ__, PHOTO_READ=1). 기본 빌드는 false → #/read 주소는 「없는 주소」, 모듈은 번들에 없음
+export const PHOTO_READ: boolean = typeof __PHOTO_READ__ !== 'undefined' && __PHOTO_READ__ === true
 
 export const START: Route = { name: 'start' }
 
@@ -75,6 +80,13 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
       return { name: 'mine' }
     case 'info':
       return (INFO_PAGES as readonly string[]).includes(parts[1] ?? '') && parts.length === 2 ? { name: 'info', page: parts[1] as InfoPage } : { name: 'notfound', path }
+    case 'read': {
+      // 서비스 줄 P25: 사진 읽기 빌드에서만. 동의 → photo → confirm
+      if (!PHOTO_READ) return { name: 'notfound', path }
+      if (parts.length === 1) return { name: 'read', step: 'consent' }
+      if (parts.length === 2 && (parts[1] === 'photo' || parts[1] === 'confirm')) return { name: 'read', step: parts[1] }
+      return { name: 'notfound', path }
+    }
     case 'company':
       return { name: 'company', ticker, seg: parts[2] === 'seg' && parts[3] ? parts[3] : null }
     case 'analysis':
@@ -119,6 +131,8 @@ export function toHash(route: Route): string {
       return `#/${route.path}`
     case 'info':
       return `#/info/${route.page}`
+    case 'read':
+      return route.step === 'consent' ? '#/read' : `#/read/${route.step}`
     case 'source': {
       const pre = route.ticker ? `#/source/${e(route.ticker)}` : '#/source'
       const base = route.kind === 'segment' ? `${pre}/segment/${e(route.id ?? '')}` : `${pre}/${route.kind}`
@@ -165,6 +179,9 @@ export function parentOf(route: Route, ticker = '005930'): Route {
     case 'info':
       // 서비스 줄 P13: 자료 출처 · 오픈소스 라이선스의 부모는 버전 정보 화면
       return route.page === 'sources' || route.page === 'licenses' ? { name: 'info', page: 'version' } : START
+    case 'read':
+      // 서비스 줄 P25: 확인 → 사진 가리기 → 동의 → 시작
+      return route.step === 'confirm' ? { name: 'read', step: 'photo' } : route.step === 'photo' ? { name: 'read', step: 'consent' } : START
   }
 }
 

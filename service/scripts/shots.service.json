@@ -3408,5 +3408,313 @@
       "expectSelector": "[data-slot=\"treemap.small\"]",
       "full": false
     }
+  ],
+  "P25": [
+    {
+      "name": "start-read",
+      "base": "read",
+      "path": "#/start",
+      "expectText": [
+        "사진으로 넣기",
+        "예시로 보기"
+      ],
+      "expectSelector": "[data-slot=\"start.photoRead\"]",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "consent",
+      "base": "read",
+      "path": "#/read",
+      "expectText": [
+        "사진으로 넣기",
+        "동의하고 계속",
+        "직접 입력하기"
+      ],
+      "expectSelector": ".sk-slot--consent",
+      "checks": [
+        "tap",
+        "h1"
+      ]
+    },
+    {
+      "name": "consent-manual",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.manual\"]"
+        }
+      ],
+      "expectHash": "#/input",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "photo-pick",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.agree\"]"
+        }
+      ],
+      "expectHash": "#/read/photo",
+      "expectSelector": "[data-slot=\"photoRead.pick\"]",
+      "checks": [
+        "tap",
+        "h1"
+      ]
+    },
+    {
+      "name": "photo-no-keep",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.agree\"]"
+        },
+        {
+          "setFile": [
+            "[data-slot=\"photoRead.file\"]",
+            "public/images/broker_holdings.webp"
+          ]
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.canvas\"]"
+        },
+        {
+          "click": "[data-slot=\"photoRead.apply\"]"
+        }
+      ],
+      "expectText": [
+        "표 영역 상자를 먼저 그려 주세요"
+      ],
+      "expectSelector": "[data-slot=\"photoRead.canvas\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "photo-masked",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.agree\"]"
+        },
+        {
+          "setFile": [
+            "[data-slot=\"photoRead.file\"]",
+            "public/images/broker_holdings.webp"
+          ]
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.canvas\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.38,
+            0.95,
+            0.64
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.modeMask\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.15,
+            0.95,
+            0.22
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.apply\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.masked\"]"
+        }
+      ],
+      "expectSelector": "[data-slot=\"photoRead.masked\"]",
+      "expectText": [
+        "보낼 그림"
+      ],
+      "expectNoSelector": "[data-slot=\"photoRead.error\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "confirm",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.agree\"]"
+        },
+        {
+          "setFile": [
+            "[data-slot=\"photoRead.file\"]",
+            "public/images/broker_holdings.webp"
+          ]
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.canvas\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.38,
+            0.95,
+            0.64
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.modeMask\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.15,
+            0.95,
+            0.22
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.apply\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.masked\"]"
+        },
+        {
+          "click": "[data-slot=\"photoRead.send\"]"
+        }
+      ],
+      "expectHash": "#/read/confirm",
+      "expectText": [
+        "읽은 종목",
+        "삼성전자",
+        "입력 줄로 넣기"
+      ],
+      "checks": [
+        "tap",
+        "h1"
+      ]
+    },
+    {
+      "name": "accept",
+      "base": "read",
+      "path": "#/read",
+      "steps": [
+        {
+          "click": "[data-slot=\"photoRead.agree\"]"
+        },
+        {
+          "setFile": [
+            "[data-slot=\"photoRead.file\"]",
+            "public/images/broker_holdings.webp"
+          ]
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.canvas\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.38,
+            0.95,
+            0.64
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.modeMask\"]"
+        },
+        {
+          "drag": [
+            "[data-slot=\"photoRead.canvas\"]",
+            0.05,
+            0.15,
+            0.95,
+            0.22
+          ]
+        },
+        {
+          "click": "[data-slot=\"photoRead.apply\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"photoRead.masked\"]"
+        },
+        {
+          "click": "[data-slot=\"photoRead.send\"]"
+        },
+        {
+          "click": "[data-slot=\"photoRead.accept\"]"
+        }
+      ],
+      "expectHash": "#/input",
+      "expectValue": [
+        "#in-amount-0",
+        "2,800,000"
+      ],
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "deeplink-photo",
+      "base": "read",
+      "path": "#/read/photo",
+      "expectHash": "#/read",
+      "expectSelector": "[data-slot=\"photoRead.agree\"]",
+      "checks": [
+        "tap",
+        "h1"
+      ]
+    },
+    {
+      "name": "deeplink-confirm",
+      "base": "read",
+      "path": "#/read/confirm",
+      "expectHash": "#/read",
+      "checks": [
+        "tap",
+        "h1"
+      ]
+    },
+    {
+      "name": "default-start-unchanged",
+      "base": "preview",
+      "path": "#/start",
+      "expectNoText": [
+        "사진으로 넣기"
+      ],
+      "expectNoSelector": "[data-slot=\"start.photoRead\"]",
+      "checks": [
+        "tap"
+      ]
+    },
+    {
+      "name": "default-read-notfound",
+      "base": "preview",
+      "path": "#/read",
+      "expectText": [
+        "없는 주소예요"
+      ],
+      "checks": [
+        "tap"
+      ]
+    }
   ]
 }

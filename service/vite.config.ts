@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { withBootLine, withNoScript } from './src/boot'
-import { APP_CSP, REFERRER_POLICY } from './src/csp'
+import { appCsp, REFERRER_POLICY } from './src/csp'
 import { collectLicenses } from './scripts/collect-licenses.mjs'
 
 // 서비스 줄 L04: 종목 목록 파일을 빌드 때 넣는다. 기본은 src/data/stocks.json, STOCK_LIST=경로 로 다른 목록을 바꿔 끼운다.
@@ -13,6 +13,9 @@ const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
 const copyService = JSON.parse(readFileSync(resolve('src/data/copy_service.json'), 'utf8'))
 // 서비스 줄 P05: 빌드 정보(버전 정보 화면) — package.json 판 번호 · 커밋 앞 7자리(service/에 커밋 안 한 변경이 있으면 끝에 +) · 빌드 날짜
 const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
+// 서비스 줄 P25: 사진 읽기 빌드(PHOTO_READ=1)인지와 읽기 서버 호스트(PHOTO_READ_HOST, STEP 3). 기본 빌드는 모듈이 번들에 없고 #/read는 「없는 주소」
+const photoRead = process.env.PHOTO_READ === '1'
+const photoReadHost = photoRead ? (process.env.PHOTO_READ_HOST ?? '') : ''
 function buildCommit(): string {
   try {
     const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -31,6 +34,8 @@ export default defineConfig({
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
     // 서비스 줄 P14: COMPANY_EXTRA=1 이면 시험용 두 번째 회사(가짜 자료)를 넣는다(개발 · 다른 목록 빌드용). 출시 빌드는 false → 묶이지 않음
     __COMPANY_EXTRA__: process.env.COMPANY_EXTRA === '1',
+    __PHOTO_READ__: photoRead,
+    __PHOTO_READ_HOST__: JSON.stringify(photoReadHost),
   },
   plugins: [
     react(),
@@ -57,7 +62,7 @@ export default defineConfig({
       name: 'security-meta',
       apply: 'build',
       transformIndexHtml: () => [
-        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: APP_CSP }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: appCsp(photoReadHost) }, injectTo: 'head-prepend' },
         { tag: 'meta', attrs: { name: 'referrer', content: REFERRER_POLICY }, injectTo: 'head-prepend' },
       ],
     },

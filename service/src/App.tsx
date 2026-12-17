@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { companyViewOf, type CompanyView } from './data'
+import { PHOTO_READ } from './router'
 import { DEFAULT_TICKER, hasCompanyData } from './companies'
 import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, press } from './chatScript'
@@ -39,7 +40,7 @@ import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
 import { screenTitle } from './text'
 import { stockChoices } from './stockList'
-import { validateAmounts } from './portfolio'
+import { prettyAmount, validateAmounts } from './portfolio'
 import { copyService } from './copy'
 import type { SourceTarget } from './screens/types'
 
@@ -53,6 +54,9 @@ const TICKER = DEFAULT_TICKER
 const defaultCompany = companyViewOf(TICKER) as CompanyView
 // 서비스 줄 P14c(제안 C06 · 숙제 H19): 대화 · 재무 비율 · 한 문장 진행은 회사마다(companyState.ts), 대본도 그 회사 것
 const scriptOf = (ticker: string) => (companyViewOf(ticker) ?? defaultCompany).v08.chatScript
+// 서비스 줄 P25(사진 읽기 STEP 2): 사진 읽기 빌드(PHOTO_READ=1)에서만 모듈을 지연 로딩한다. 기본 빌드는 false → 죽은 가지라 번들에 없음
+// (번들 검사 기본 모드가 fetch 0 · photoRead 청크 0을 본다). 진입 파일 이름이 청크 이름이 된다(photoRead-*.js).
+const PhotoRead = PHOTO_READ ? lazy(() => import('./photoRead/photoRead')) : null
 
 function initialRoute(): Route {
   return parseHash(window.location.hash, TICKER)
@@ -315,7 +319,38 @@ export default function App() {
             onAlbum={() => go({ name: 'album' })}
             onManual={() => go({ name: 'input' })}
             onInfo={(page) => go({ name: 'info', page })}
+            onPhotoRead={PhotoRead ? () => go({ name: 'read', step: 'consent' }) : undefined}
           />
+        )
+      case 'read':
+        // 서비스 줄 P25: 동의 → 사진 가리기 → 확인 → 입력 줄로. 모듈을 받는 동안은 「읽는 중」 한 줄
+        if (!PhotoRead) return <NotFound onHome={() => swap(START)} />
+        return (
+          <Suspense
+            fallback={
+              <p className="sk-status sk-boot" role="status">
+                {copyService.boot.loading}
+              </p>
+            }
+          >
+            <PhotoRead
+              step={view.step}
+              choices={choices}
+              forbidden={defaultCompany.data.forbiddenWords}
+              hasIdentifier={hasIdentifier}
+              nameOf={(ticker) => listedNames.get(ticker) ?? ticker}
+              onBack={back}
+              onManual={() => go({ name: 'input' })}
+              onAgree={() => go({ name: 'read', step: 'photo' })}
+              onRead={() => go({ name: 'read', step: 'confirm' })}
+              onAccept={(rows) => {
+                // 읽은 금액 글자는 입력칸의 blur 때와 같은 모양(쉼표, P21)으로 넣는다
+                setRows(rows.map((r) => ({ ticker: r.ticker, value: r.value === '' ? '' : prettyAmount(r.value) })))
+                go({ name: 'input' })
+              }}
+              onReset={() => swap({ name: 'read', step: 'consent' })}
+            />
+          </Suspense>
         )
       case 'album':
         return <Album onBack={back} onPick={() => go({ name: 'photo' })} />
