@@ -126,7 +126,7 @@
         "tap"
       ],
       "expectText": [
-        "예시로 보기",
+        "사진첩에서 업로드 (예시)",
         "직접 포트폴리오 입력하기"
       ]
     },
@@ -3446,7 +3446,7 @@
       "path": "#/start",
       "expectText": [
         "사진으로 넣기",
-        "예시로 보기"
+        "사진첩에서 업로드 (예시)"
       ],
       "expectSelector": "[data-slot=\"start.photoRead\"]",
       "checks": [
@@ -5115,20 +5115,24 @@
         320,
         390
       ],
-      "expectSelector": ".btn[data-slot=\"start.manual\"]",
+      "expectSelector": [
+        ".btn[data-slot=\"start.example\"]",
+        "[data-slot=\"start.ways\"] [data-slot=\"start.manual\"]"
+      ],
       "expectNoSelector": [
         "[data-slot=\"start.continue\"]",
         ".status-bar",
         ".guide-label",
-        "[data-slot=\"start.ways\"] [data-slot=\"start.manual\"]"
+        "[data-slot=\"start.ways\"] [data-slot=\"start.example\"]"
       ],
       "expectText": [
-        "예시로 보기"
+        "사진첩에서 업로드 (예시)"
       ],
       "checks": [
         "tap"
       ],
-      "full": true
+      "full": true,
+      "note": "P38: 저장 없음 → 주 버튼은 예시 길(start.example), 직접 입력은 줄(start.ways)"
     },
     {
       "name": "start-returning",
@@ -5164,7 +5168,7 @@
       "expectText": [
         "내 포트폴리오 보기",
         "직접 포트폴리오 입력하기",
-        "예시로 보기"
+        "사진첩에서 업로드 (예시)"
       ],
       "checks": [
         "tap"

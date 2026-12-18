@@ -321,6 +321,10 @@
 [data-route-focus]:focus {
   outline: none;
 }
+/* P38: 손가락 · 마우스로 시트를 닫은 뒤 되돌린 초점 — 고리는 키보드에서만(Start.tsx가 붙였다 blur에 뗀다) */
+[data-focus-quiet]:focus {
+  outline: none;
+}
 
 /* ── 서비스 줄 P13: 안내 화면 절 · 이름표-값 줄 · 사용 허락 글 ── */
 .sk-section {
@@ -1547,4 +1551,18 @@
 .atlas .source__claim-label,
 .atlas .source__path {
   color: var(--sk-dark-text-2);
+}
+
+/* ════ P38 D1 — S7에서 고르지 않은 갈래의 이름표 알약: 지우지 않고 연하게(12/18 사람 결정). 누르는 자리 44(::after) · aria-pressed=false 그대로.
+   마스터 S7(고른 알약만)과 일부러 다름 — 서비스 줄 전용. 글자 색은 보조 먹색(종이 위 7.3:1), 점은 갈래색 그대로. ════ */
+.atlas .diorama__pill--faint {
+  opacity: 1;
+  visibility: visible;
+  background: var(--sk-paper);
+  box-shadow: none;
+  border: 1px solid var(--sk-line-soft);
+  color: var(--sk-ink-2);
+}
+.atlas .diorama__pill--faint .diorama__pill-share {
+  font-weight: 500;
 }

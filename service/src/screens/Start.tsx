@@ -51,6 +51,18 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
   const wrap = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const wasMounted = useRef(mounted)
+  // P38: 마지막 입력 방식. 시트를 손가락 · 마우스로 닫은 뒤 되돌린 초점에는 고리를 그리지 않는다(:focus-visible 뜻대로 키보드에서만).
+  const pointer = useRef(false)
+  useEffect(() => {
+    const onPointer = () => (pointer.current = true)
+    const onKey = () => (pointer.current = false)
+    window.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onPointer, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [])
 
   // 주소가 시트를 열고 닫는다. 폰 뒤로 가기로 닫힐 때도 200ms 내려가는 모습을 보여 준 뒤 지운다.
   // 취소 · 어두운 곳으로 닫을 때는 이미 내려간 뒤(closing)라 바로 지운다.
@@ -77,10 +89,19 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  // 시트가 열리면 시트 제목으로, 닫히면 드롭존으로 초점을 옮긴다(키보드 · 화면 읽기 사용자가 길을 잃지 않게).
+  // 시트가 열리면 시트 제목으로, 닫히면 예시 길 버튼으로 초점을 옮긴다(키보드 · 화면 읽기 사용자가 길을 잃지 않게).
   useEffect(() => {
     if (mounted) title.current?.focus({ preventScroll: true })
-    else if (wasMounted.current) wrap.current?.querySelector<HTMLElement>('[data-slot="start.example"]')?.focus({ preventScroll: true })
+    else if (wasMounted.current) {
+      const el = wrap.current?.querySelector<HTMLElement>('[data-slot="start.example"]')
+      if (el) {
+        if (pointer.current) {
+          el.setAttribute('data-focus-quiet', '')
+          el.addEventListener('blur', () => el.removeAttribute('data-focus-quiet'), { once: true })
+        }
+        el.focus({ preventScroll: true })
+      }
+    }
     wasMounted.current = mounted
   }, [mounted])
 
@@ -114,8 +135,9 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
     if (!closing) onAlbum()
   }
 
-  // 주 버튼은 하나(P31): 저장된 포트폴리오 → 내 포트폴리오 보기, 사진 읽기 빌드 → 사진으로 넣기, 그 밖 → 직접 입력
-  const primary: 'continue' | 'photoRead' | 'manual' = hasMine && onMine ? 'continue' : onPhotoRead ? 'photoRead' : 'manual'
+  // 주 버튼은 하나(P31 · P38): 저장된 포트폴리오 → 내 포트폴리오 보기, 사진 읽기 빌드 → 사진으로 넣기, 그 밖 → 예시 길(「사진첩에서 업로드 (예시)」).
+  // 직접 입력은 줄 목록으로(12/18 사람 결정 A — 처음 온 사람이 예시 길을 먼저 누르게).
+  const primary: 'continue' | 'photoRead' | 'example' = hasMine && onMine ? 'continue' : onPhotoRead ? 'photoRead' : 'example'
   const summary = (() => {
     if (!hasMine || !mineGroups || mineGroups.length === 0) return null
     const input = treemapInput(mineGroups)
@@ -172,7 +194,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
               <Treemap industries={treemapInput(groupTotals(demo))} atlas height={168} />
             </div>
           )}
-          {/* 주 버튼 하나(원칙 6): 다시 온 사람 = 내 포트폴리오 보기 / 사진 읽기 빌드 = 사진으로 넣기 / 그 밖 = 직접 포트폴리오 입력하기. 줄 목록에는 주 버튼이 아닌 길만(P31) */}
+          {/* 주 버튼 하나(원칙 6): 다시 온 사람 = 내 포트폴리오 보기 / 사진 읽기 빌드 = 사진으로 넣기 / 그 밖 = 예시 길(P38, 안내 대상). 줄 목록은 나머지 길 */}
           {primary === 'continue' && onMine ? (
             <button type="button" className="btn" data-slot="start.continue" onClick={onMine}>
               {copyService.start.continue}
@@ -182,15 +204,16 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
               {copyService.photoRead.start}
             </button>
           ) : (
-            <button type="button" className="btn" data-slot="start.manual" onClick={onManual}>
-              {copy.S1.manualInput}
-            </button>
+            <Guide active={!mounted} overlap={4} dx={0}>
+              <button type="button" className="btn" data-slot="start.example" aria-haspopup="dialog" onClick={openSheet}>
+                {copyService.start.example}
+              </button>
+            </Guide>
           )}
-          {/* 나머지 길은 줄 목록. 「예시로 보기」가 안내 대상(시연 16단계는 data-guide="next"를 따라간다) */}
+          {/* 나머지 길은 줄 목록. 「사진첩에서 업로드 (예시)」(P38)가 안내 대상(시연 16단계는 data-guide="next"를 따라간다) */}
           <ul className="sk-rowlist s1-ways" data-slot="start.ways">
-            {primary !== 'manual' && (
-              <li>
-                <button type="button" className="sk-lrow" data-slot="start.manual" onClick={onManual}>
+            <li>
+              <button type="button" className="sk-lrow" data-slot="start.manual" onClick={onManual}>
                   <span className="sk-lrow__body">
                     <span className="sk-lrow__name">{copy.S1.manualInput}</span>
                   </span>
@@ -198,8 +221,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
                     <Icon name="chevron-right" size={18} />
                   </span>
                 </button>
-              </li>
-            )}
+            </li>
             {onPhotoRead && primary !== 'photoRead' && (
               <li>
                 <button type="button" className="sk-lrow" data-slot="start.photoRead" onClick={onPhotoRead}>
@@ -212,6 +234,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
                 </button>
               </li>
             )}
+            {primary !== 'example' && (
             <li>
               <Guide active={!mounted} overlap={4} dx={0}>
                 <button type="button" className="sk-lrow" data-slot="start.example" aria-haspopup="dialog" onClick={openSheet}>
@@ -224,6 +247,7 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
                 </button>
               </Guide>
             </li>
+            )}
           </ul>
           <div className="spacer" />
           {/* 서비스 줄 L08: 안내 화면 자리로 가는 줄. 글자는 각 화면 제목 그대로 */}
