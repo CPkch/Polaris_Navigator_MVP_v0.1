@@ -1,7 +1,7 @@
 // 서비스 줄 P33(D8) 인트로 영상 자리 — 순수 함수 시험(src/intro.ts). 영상 파일이 없어도 돈다.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkIntroFiles, INTRO_FILES, INTRO_MAX_BYTES, INTRO_SEEN_KEY, introMode, introParam, progressPct, shouldShowIntro } from '../src/intro.ts'
+import { checkIntroFiles, INTRO_FILES, INTRO_MAX_BYTES, INTRO_SEEN_KEY, introMode, introNext, introParam, progressPct, shouldShowIntro } from '../src/intro.ts'
 import { APP_CSP } from '../src/csp.ts'
 import { LOCAL_PREFIX } from '../src/wipe.ts'
 import { KEY_PREFIXES } from './check-bundle.mjs'
@@ -27,7 +27,7 @@ test('P33 shouldShowIntro: 파일 있는 빌드 · 안 봤음 · 시작 화면�
 })
 
 test('P33 introMode · progressPct', () => {
-  assert.equal(introMode(true), 'poster')
+  assert.equal(introMode(true), 'still')
   assert.equal(introMode(false), 'auto')
   assert.equal(progressPct(0, 5), 0)
   assert.equal(progressPct(2.5, 5), 50)
@@ -70,4 +70,24 @@ test('P33 파일 자리 · 저장소 키 · CSP · 글자', () => {
     assert.equal(typeof t[k], 'string')
     assert.ok(t[k].length > 0 && t[k].length <= 10, k)
   }
+})
+
+test('P35 동작 줄이기: still에서는 어떤 일이 있어도 영상을 켜지 않는다(첫 장면 + 시작하기만)', () => {
+  assert.equal(introMode(true), 'still')
+  for (const ev of ['autoplay-rejected', 'playing', 'ended', 'play-pressed']) assert.equal(introNext('still', ev), 'still', ev)
+  assert.equal(introNext('still', 'error'), 'failed')
+})
+
+test('P35 자동 재생 막힘: loading에서 거절되면 poster(첫 장면 + 재생 버튼), 재생 버튼 → loading → playing', () => {
+  assert.equal(introNext('loading', 'autoplay-rejected'), 'poster')
+  assert.equal(introNext('poster', 'play-pressed'), 'loading')
+  assert.equal(introNext('loading', 'playing'), 'playing')
+  assert.equal(introNext('poster', 'autoplay-rejected'), 'poster')
+})
+
+test('P35 끝나면 마지막 장면에 멈춤(되풀이 없음) · 못 불러오면 failed', () => {
+  assert.equal(introNext('playing', 'ended'), 'ended')
+  for (const ev of ['playing', 'autoplay-rejected', 'play-pressed', 'ended']) assert.equal(introNext('ended', ev), 'ended', ev)
+  assert.equal(introNext('playing', 'error'), 'failed')
+  assert.equal(introNext('failed', 'playing'), 'failed')
 })

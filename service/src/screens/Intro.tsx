@@ -4,7 +4,7 @@ import Disclaimer from '../components/Disclaimer'
 import { BrandPill } from '../components/Headline'
 import { Icon } from '../icons'
 import { copyService } from '../copy'
-import { INTRO_FILES, introMode, progressPct } from '../intro'
+import { INTRO_FILES, introMode, introNext, progressPct, type IntroPhase } from '../intro'
 
 // 인트로(#/intro, 서비스 줄 P33, 디자인 지시서 00 · 8절). 이 화면만 어두움(.atlas--dark).
 // 위에서 아래로: 윗줄 56(표식 + 이름표 · 「건너뛰기」) → 영상 영역(남는 높이, 자르지 않고 통째로, 오른쪽 아래 소리 버튼 44)
@@ -15,8 +15,6 @@ export interface IntroProps {
   onDone: (how: 'skip' | 'start' | 'failed') => void // 모두 「봤음」으로 적고 시작 화면(또는 내 포트폴리오)으로
 }
 
-type Phase = 'loading' | 'playing' | 'ended' | 'poster'
-
 function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
@@ -25,7 +23,8 @@ export default function Intro({ onDone }: IntroProps) {
   const t = copyService.intro
   const video = useRef<HTMLVideoElement>(null)
   const mode = introMode(reducedMotion())
-  const [phase, setPhase] = useState<Phase>(mode === 'poster' ? 'poster' : 'loading')
+  const [phase, setPhase] = useState<IntroPhase>(mode === 'still' ? 'still' : 'loading')
+  const step = (ev: Parameters<typeof introNext>[1]) => setPhase((p) => introNext(p, ev))
   const [muted, setMuted] = useState(true)
   const [pct, setPct] = useState(0)
   const done = useRef(false)
@@ -34,20 +33,22 @@ export default function Intro({ onDone }: IntroProps) {
     done.current = true
     onDone(how)
   }
+  const showsVideo = phase === 'loading' || phase === 'playing' || phase === 'ended' || phase === 'poster'
 
-  // 자동 재생: 소리 없이. 막히면(play() 거절) 첫 장면 그림 + 재생 버튼
+  // 자동 재생: 소리 없이. 막히면(play() 거절) 첫 장면 그림 + 재생 버튼. 동작 줄이기(still)에서는 켜지 않는다
   useEffect(() => {
     const v = video.current
-    if (!v || mode === 'poster') return
+    if (!v || mode === 'still') return
     const p = v.play()
-    if (p && typeof p.catch === 'function') p.catch(() => setPhase('poster'))
+    if (p && typeof p.catch === 'function') p.catch(() => step('autoplay-rejected'))
   }, [mode])
 
   const play = () => {
     const v = video.current
     if (!v) return
+    step('play-pressed')
     const p = v.play()
-    if (p && typeof p.catch === 'function') p.catch(() => setPhase('poster'))
+    if (p && typeof p.catch === 'function') p.catch(() => step('autoplay-rejected'))
   }
   const toggleSound = () => {
     const v = video.current
@@ -76,32 +77,35 @@ export default function Intro({ onDone }: IntroProps) {
           poster={INTRO_FILES.poster}
           muted
           playsInline
-          preload="auto"
-          onPlaying={() => setPhase('playing')}
+          preload={mode === 'still' ? 'none' : 'auto'}
+          onPlaying={() => step('playing')}
           onTimeUpdate={(e) => setPct(progressPct(e.currentTarget.currentTime, e.currentTarget.duration))}
           onEnded={() => {
             setPct(100)
-            setPhase('ended')
+            step('ended')
           }}
-          onError={() => finish('failed')}
+          onError={() => {
+            step('error')
+            finish('failed')
+          }}
         />
         {phase === 'poster' && (
           <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
             <Icon name="arrow-right" size={28} />
           </button>
         )}
-        <button
-          type="button"
-          className="intro__sound"
-          data-slot="intro.sound"
-          aria-label={muted ? t.soundOn : t.soundOff}
-          aria-pressed={!muted}
-          onClick={toggleSound}
-        >
-          <span className="intro__sound-mark" aria-hidden="true">
-            {muted ? '×' : '♪'}
-          </span>
-        </button>
+        {showsVideo && phase !== 'poster' && (
+          <button
+            type="button"
+            className="intro__sound"
+            data-slot="intro.sound"
+            aria-label={muted ? t.soundOn : t.soundOff}
+            aria-pressed={!muted}
+            onClick={toggleSound}
+          >
+            <Icon name={muted ? 'sound-off' : 'sound-on'} size={22} />
+          </button>
+        )}
       </div>
       <div className="intro__bar" aria-hidden="true">
         <span className="intro__bar-fill" style={{ width: `${pct}%` }} />

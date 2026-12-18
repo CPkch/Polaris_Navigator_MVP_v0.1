@@ -3,6 +3,8 @@ import type { ReactElement } from 'react'
 
 export type IconName =
   | 'chevron-left'
+  | 'sound-on'
+  | 'sound-off'
   | 'chevron-right'
   | 'arrow-right'
   | 'arrow-down'
@@ -33,6 +35,20 @@ const paths: Record<IconName, ReactElement> = {
     <>
       <path d="M12 16V4M6 10l6-6 6 6" />
       <path d="M4 20h16" />
+    </>
+  ),
+  // 서비스 줄 P35: 인트로 소리 버튼
+  'sound-on': (
+    <>
+      <path d="M4 10v4h4l5 4V6l-5 4H4z" />
+      <path d="M16 9a4 4 0 0 1 0 6" />
+      <path d="M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  'sound-off': (
+    <>
+      <path d="M4 10v4h4l5 4V6l-5 4H4z" />
+      <path d="M16 9l5 6M21 9l-5 6" />
     </>
   ),
   'chevron-left': <path d="M15 18l-6-6 6-6" />,

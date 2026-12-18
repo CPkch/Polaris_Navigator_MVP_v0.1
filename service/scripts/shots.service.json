@@ -5596,18 +5596,22 @@
       "full": true
     },
     {
-      "name": "intro-poster-mode",
+      "name": "intro-still-reduced-motion",
       "base": "intro",
       "path": "#/intro?intro=on",
       "widths": [
         320,
         390
       ],
-      "expectSelector": "[data-slot=\"intro.stage\"][data-phase=\"poster\"] [data-slot=\"intro.play\"]",
+      "expectSelector": "[data-slot=\"intro.stage\"][data-phase=\"still\"] img, [data-slot=\"intro.stage\"][data-phase=\"still\"] video",
       "checks": [
         "tap"
       ],
-      "full": true
+      "full": true,
+      "expectNoSelector": [
+        "[data-slot=\"intro.play\"]",
+        "[data-slot=\"intro.sound\"]"
+      ]
     },
     {
       "name": "intro-autoplay",
@@ -5972,6 +5976,119 @@
         "[data-slot=\"gen.diorama\"]"
       ],
       "expectSelector": "[data-slot=\"pending.facts\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
+  ],
+  "P35": [
+    {
+      "name": "intro-still-reduced",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectSelector": "[data-slot=\"intro.stage\"][data-phase=\"still\"]",
+      "expectNoSelector": [
+        "[data-slot=\"intro.play\"]",
+        "[data-slot=\"intro.sound\"]"
+      ],
+      "expectText": [
+        "시작하기",
+        "건너뛰기"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-playing",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "motion": "allow",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"playing\"]"
+        }
+      ],
+      "expectSelector": "[data-slot=\"intro.sound\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-ended-holds",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "motion": "allow",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"ended\"]"
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "expectSelector": ".intro .intro__bar-fill[style*=\"100%\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true,
+      "expectNoSelector": [
+        "[data-slot=\"intro.play\"]"
+      ]
+    },
+    {
+      "name": "intro-autoplay-blocked",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "motion": "allow",
+      "autoplayBlocked": true,
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"poster\"]"
+        }
+      ],
+      "expectSelector": "[data-slot=\"intro.play\"]",
+      "expectNoSelector": [
+        "[data-slot=\"intro.sound\"]"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-first-frame-before-play",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "motion": "allow",
+      "autoplayBlocked": true,
+      "widths": [
+        390
+      ],
+      "expectSelector": "video[poster$=\"intro_poster.webp\"]",
       "checks": [
         "tap"
       ],

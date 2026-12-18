@@ -32,9 +32,24 @@ export function shouldShowIntro(o: { enabled: boolean; seen: boolean; param: Int
   return !o.seen && o.routeName === 'start'
 }
 
-// 재생 모양: 움직임 줄이기면 첫 장면 그림만(재생 버튼으로 켬), 아니면 자동 재생 시도. 막히면 화면이 'poster'로 바꾼다
-export function introMode(reducedMotion: boolean): 'auto' | 'poster' {
-  return reducedMotion ? 'poster' : 'auto'
+// 재생 모양: 움직임 줄이기면 영상을 재생하지 않고 첫 장면 그림 + 「시작하기」만(still), 아니면 자동 재생 시도(auto). 막히면 poster(첫 장면 + 재생 버튼)
+export function introMode(reducedMotion: boolean): 'auto' | 'still' {
+  return reducedMotion ? 'still' : 'auto'
+}
+
+export type IntroPhase = 'loading' | 'playing' | 'ended' | 'poster' | 'still' | 'failed'
+export type IntroEvent = 'autoplay-rejected' | 'playing' | 'ended' | 'error' | 'play-pressed'
+
+// 상태 바뀜(P35): still에서는 영상을 켜지 않는다. 끝나면 되풀이하지 않고 ended에 머문다. 못 불러오면 failed(화면은 건너뜀).
+export function introNext(phase: IntroPhase, ev: IntroEvent): IntroPhase {
+  if (ev === 'error') return 'failed'
+  if (phase === 'still') return 'still'
+  if (phase === 'failed' || phase === 'ended') return phase
+  if (ev === 'autoplay-rejected') return 'poster'
+  if (ev === 'play-pressed') return 'loading'
+  if (ev === 'playing') return 'playing'
+  if (ev === 'ended') return 'ended'
+  return phase
 }
 
 // 진행 막대(0~100). 길이를 모르거나 0이면 0

@@ -1438,8 +1438,7 @@
   border: 0;
   border-radius: 22px;
   background: var(--sk-dark-box);
-  color: #ffffff;
-  font: 700 18px/1 var(--font);
+  color: var(--sk-face);
 }
 .intro__bar {
   height: 3px;
