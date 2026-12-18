@@ -6,7 +6,7 @@ import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, press } from './chatScript'
 import { readCompanyState, stateKeys, writeCompanyState, type CompanyState } from './companyState'
 import { INTRO, canGoBack, entryFrom, historyIndex, isAppEntry, isPendingRoute, openFirst, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
-import { clearSession, initGuide, KEYS, read, write } from './session'
+import { clearSession, initGuide, isFirstVisit, KEYS, markGuideDone, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
 import Album from './screens/Album'
@@ -42,7 +42,7 @@ import { DIORAMA_GEN } from './screens/Pending'
 const Intro = INTRO ? lazy(() => import('./screens/Intro')) : null
 import { buildMine, decodePortfolioFile, decodeRows, encodePortfolioFile, encodeRows, nameFor, portfolioFileName, safeCopy, withNames, type MineRow } from './mine'
 import { maskIdentifiers } from './maskText'
-import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
+import { clearMine, loadMine, safeLocalStorage, saveMine, MINE_KEY } from './mineStore'
 import { browserStores, wipeAll } from './wipe'
 import { screenTitle } from './text'
 import { stockChoices } from './stockList'
@@ -132,7 +132,12 @@ function sourceRoute(t: SourceTarget, ticker: string): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(initialRoute)
-  const [guide] = useState(() => initGuide(window.location.search, window.location.hash))
+  // P40: 처음 온 사람(저장된 포트폴리오 없음 · 끝까지 간 적 없음)에게는 안내를 기본으로 켠다. 끝(S13)에 닿거나 저장하면 끈다.
+  const [guide, setGuide] = useState(() => initGuide(window.location.search, window.location.hash, isFirstVisit(safeLocalStorage(), MINE_KEY)))
+  const guideDone = () => {
+    markGuideDone(safeLocalStorage())
+    setGuide(false)
+  }
   // 회사마다의 진행 상태(P14c): 아직 안 읽은 회사는 세션에서 읽고, 바꾸면 세션에도 쓴다(아래 cs · setCs)
   const [states, setStates] = useState<Record<string, CompanyState>>({})
   // 입력 줄: 이 탭의 고쳐 쓰는 중인 줄(세션) → 없으면 이 기기에 저장한 내 포트폴리오(L06)
@@ -450,6 +455,7 @@ export default function App() {
               // 검사를 통과한 줄을 이 기기에 저장(막혀 있으면 저장 없이 계속, L06). 이름 사본은 지금 종목 목록 이름으로 새로 적음(P07b)
               const named = withNames(shownRows, choices)
               const ok = saveMine(safeLocalStorage(), named)
+              if (ok && guide) guideDone() // P40: 포트폴리오를 저장한 사람에게는 안내를 끈다
               setSaveOk(ok)
               if (ok) setSaved(named)
               go({ name: 'mine' })
@@ -480,6 +486,7 @@ export default function App() {
               const named = withNames(r.rows, choices)
               setRows(named)
               const ok = saveMine(safeLocalStorage(), named)
+              if (ok && guide) guideDone() // P40: 포트폴리오를 저장한 사람에게는 안내를 끈다
               setSaveOk(ok)
               if (ok) setSaved(named)
               go({ name: 'mine' })
@@ -570,6 +577,7 @@ export default function App() {
           />
         )
       case 'done':
+        if (guide) guideDone() // P40: 한 번 끝까지 갔으면 안내를 끈다(기기에 표시)
         return <Done ticker={view.ticker} sentence={cs.quiz} onSource={toSource} onRestart={restart} onBack={back} />
     }
   })()
