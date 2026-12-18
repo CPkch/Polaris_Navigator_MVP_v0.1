@@ -18,3 +18,4 @@ android/app/release/
 # 검수 시트(scripts/review-sheet.mjs가 만듦 — 판정은 저장소 밖에서, P17)
 review/
 dist-read/
+dist-intro/
