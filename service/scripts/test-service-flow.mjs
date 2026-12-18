@@ -607,7 +607,8 @@ test('P07 F01: 회사 화면 「내 비중」 — 내 포트폴리오에서 오�
   assert.equal(shown.get('005930').text, '70')
   assert.equal(companyWeight('005930', 'mine', demo.holdings, shown), '70')
   assert.equal(companyWeight('005930', 'demo', demo.holdings, shown), '40', '예시 흐름은 마스터 S6 「내 비중 40%」 그대로')
-  assert.equal(companyWeight('005930', null, demo.holdings, shown), null, '어디서 왔는지 모르면 숨김')
+  assert.equal(companyWeight('005930', null, demo.holdings, shown), '70', 'P37: 어디서 왔는지 몰라도(새로 고침 · 바로 연 주소) 기기 저장 값이 있으면 같은 값')
+  assert.equal(companyWeight('005930', null, demo.holdings, null), null, 'P37: 저장된 것도 없고 예시 길도 아니면 숨김(가짜 값 금지)')
   assert.equal(companyWeight('005930', 'mine', demo.holdings, null), null, '내 포트폴리오가 검사를 통과하지 않았으면 숨김')
   // 소수 비중도 트리맵 숫자 그대로(L03 시험과 같은 53.3)
   const three = validateAmounts(entries([{ ticker: '005930', value: '2,800,000' }, { ticker: '035720', value: '2100000' }, { ticker: '373220', value: '350000' }]), E)
@@ -1204,4 +1205,16 @@ test('P36a pendingWeight: 세 길 같은 값, 예시 길은 시연 값, 저장 �
   assert.equal(pendingWeight('005930', 'demo', demo.holdings, shown), '40', '예시 길은 시연 값')
   assert.equal(pendingWeight('105560', null, demo.holdings, null), null, '저장된 포트폴리오 없음 → 줄 없음')
   assert.equal(pendingWeight('999999', null, demo.holdings, shown), null, '포트폴리오에 없는 종목')
+})
+
+// ── 서비스 줄 P37(H58-b): 회사 화면(삼성전자)의 「내 비중」도 설명 없는 회사와 같은 규칙 — 세 길 같은 값, 예시 길은 시연 값, 저장 없으면 숨김
+test('P37 companyWeight = pendingWeight: 세 길(mine · null) 같은 값, demo는 시연 값, 저장 없으면 null', () => {
+  const shown = new Map([['005930', { text: '49.2' }], ['105560', { text: '0.4' }]])
+  assert.equal(pendingWeight, companyWeight, '규칙 한 곳')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, shown), '49.2', '눌러 들어오기')
+  assert.equal(companyWeight('005930', null, demo.holdings, shown), '49.2', '새로 고침 · 주소로 바로 열기')
+  assert.equal(companyWeight('005930', 'demo', demo.holdings, shown), '40', '예시 흐름은 마스터 S6 그대로(저장 값이 있어도)')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, null), null)
+  assert.equal(companyWeight('005930', null, demo.holdings, null), null)
+  assert.equal(companyWeight('000660', null, demo.holdings, shown), null, '저장 포트폴리오에 없는 종목')
 })
