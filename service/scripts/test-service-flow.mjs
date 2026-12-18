@@ -593,8 +593,8 @@ test('P05 이 기기의 내 자료 모두 지우기: 기기 저장(polaris-servi
 })
 
 test('P06 문서 제목: 화면의 큰 제목 · 앱 이름(줄바꿈 · 겹 빈칸은 한 칸), 제목이 없으면 앱 이름만', () => {
-  assert.equal(screenTitle('보유 종목으로\n산업 쏠림 보기'), '보유 종목으로 산업 쏠림 보기 · Polaris Navigator')
-  assert.equal(screenTitle('  '), 'Polaris Navigator')
+  assert.equal(screenTitle('보유 종목으로\n산업 쏠림 보기'), '보유 종목으로 산업 쏠림 보기 · StockScape')
+  assert.equal(screenTitle('  '), 'StockScape')
   assert.equal(screenTitle(''), APP_NAME)
 })
 
@@ -845,7 +845,7 @@ test('P09 번들 검사: 네트워크 API · 허용 목록 밖 주소 · 바깥 
 test('P10 숨은 제목: 큰 제목이 없던 화면(S3 · S5 · #/mine · S8)의 제목 글자 — 한 줄, 분석은 회사 이름을 채움', () => {
   for (const k of ['reading', 'overview', 'mine', 'analysis']) assert.ok(oneLine(copyService.titles[k]), k)
   assert.equal(fill(copyService.titles.analysis, { name: '삼성전자' }), '삼성전자 기업 분석')
-  assert.equal(screenTitle(copyService.titles.mine), '내 포트폴리오 · Polaris Navigator')
+  assert.equal(screenTitle(copyService.titles.mine), '내 포트폴리오 · StockScape')
 })
 
 // ── P11: 종목 찾기(순수, 화면은 디자인 뒤) ──
