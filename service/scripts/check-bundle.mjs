@@ -151,7 +151,9 @@ function main() {
     for (const p of problems) console.error('  ' + p)
     process.exit(1)
   }
-  console.log(`번들 검사 통과(${readMode ? `사진 읽기 빌드${readHost ? ' · 읽기 서버 ' + readHost : ' · 서버 없음'}` : genMode ? `즉석 생성 빌드${genHost ? ' · 생성 서버 ' + genHost : ' · 서버 없음(가짜 생성)'}` : '기본 빌드'}): JS ${files.js.length} · CSS ${files.css.length} · 네트워크 API ${readMode ? 'photoRead 청크의 fetch만' : '0'} · 바깥 주소는 허용 목록만 · CSP connect-src ${readHost || "'none'"} · 저장소 키 ${keys.join(' · ')}`)
+  // 서비스 줄 P36d: 켜진 스위치를 이름표에 그대로(인트로는 dist에 Intro 청크가 있으면 켜진 것)
+  const switches = [readMode ? `사진 읽기${readHost ? ' · 읽기 서버 ' + readHost : '(서버 없음)'}` : '', genMode ? `즉석 생성${genHost ? ' · 생성 서버 ' + genHost : '(서버 없음 · 가짜 생성)'}` : '', files.names.some((n) => /(^|\/)Intro-[^/]+\.js$/.test(n)) ? '인트로 켬' : ''].filter(Boolean)
+  console.log(`번들 검사 통과(${switches.length ? '스위치: ' + switches.join(' · ') : '기본 빌드 · 스위치 없음'}): JS ${files.js.length} · CSS ${files.css.length} · 네트워크 API ${readMode ? 'photoRead 청크의 fetch만' : '0'} · 바깥 주소는 허용 목록만 · CSP connect-src ${readHost || "'none'"} · 저장소 키 ${keys.join(' · ')}`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
