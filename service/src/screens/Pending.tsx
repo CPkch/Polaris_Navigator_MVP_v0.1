@@ -15,8 +15,8 @@ export interface PendingProps {
   name: string // 종목 이름(모르면 코드)
   code: string // 종목 코드
   industry?: string // 종목 목록의 산업 이름(목록에 없으면 없음)
-  weight?: string // 내 비중(내 포트폴리오 · 예시에서 왔을 때만, 트리맵과 같은 숫자 — companyWeight.ts)
-  peers?: string[] // 같은 산업의 내 종목 이름(내 포트폴리오에서 왔을 때만, portfolioFacts.peersOf — P32)
+  weight?: string // 내 비중(예시 길은 시연 값, 그 밖은 기기 저장 포트폴리오의 트리맵 숫자 — companyWeight.ts, P36a · P37). 저장 없으면 없음
+  peers?: string[] // 같은 산업의 내 종목 이름(기기 저장 포트폴리오가 있고 예시 길이 아닐 때, portfolioFacts.peersOf — P32 · P36a)
   gen?: { industryId: string } // 서비스 줄 P34: 즉석 생성 그림 자리(App이 canGenerate로 고름). 없으면 자리 없음
   onBack: () => void
 }

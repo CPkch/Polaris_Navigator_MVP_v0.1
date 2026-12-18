@@ -1280,7 +1280,7 @@
       "expectText": "2025 사업보고서 기준"
     },
     {
-      "name": "restart-clears-from",
+      "name": "restart-keeps-device-weight",
       "base": "preview",
       "path": "#/mine",
       "seed": {
@@ -1317,7 +1317,7 @@
       "expectHash": "#/company/005930",
       "full": false,
       "expectText": "내 비중 70%",
-      "note": "P37: #/start는 from(탭 세션)만 지운다. 기기 저장 포트폴리오가 남아 있으므로 바로 연 주소에서도 같은 「내 비중」(규칙 companyWeight 하나)"
+      "note": "P37(옛 이름 restart-clears-from): #/start는 from(탭 세션)만 지우고 기기 저장은 남으므로 바로 연 주소에서도 같은 「내 비중」. from이 지워지는지 자체는 라우터 단위 시험이 본다 — 이 랩은 from이 mine이든 null이든 같은 값이라 구분하지 못한다"
     },
     {
       "name": "unlisted-mine",

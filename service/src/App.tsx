@@ -160,7 +160,7 @@ export default function App() {
   // 종목 목록에 없는 저장 종목은 빼지 않고 회색 「목록에 없는 종목」 묶음으로(P07b)
   const mineData = mine.ok ? buildMine(mine.holdings, choices, demo, hasCompany, { label: copyService.mine.unlisted, names: rowNames }) : null
   const mineShown = mineData ? stockDisplay(treemapInput(groupTotals(mineData))) : null
-  // 회사 화면에 어디서 왔는지(F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(바로 연 주소 — 「내 비중」 대신 기준 줄만).
+  // 회사 화면에 어디서 왔는지(F01): 예시 오버뷰 = "demo", 내 포트폴리오 = "mine", 모름 = null(새로 고침 · 바로 연 주소). P37: 규칙은 companyWeight 하나 — demo면 시연 값, 그 밖은 기기 저장 값, 없으면 기준 줄만.
   // P07d: 탭 하나의 세션 값이 아니라 지금 기록 항목의 값(router.entryFrom) — 뒤로 · 앞으로 · 새로 고침에도 그 화면이 처음 열린 길을 따른다
   const [from, setFrom] = useState<CompanyFrom | null>(() => entryFrom())
 

@@ -19,8 +19,8 @@ export interface CompanyProps {
   ticker: string
   seg: string | null // 고른 갈래(S7). null이면 S6
   // 서비스 줄 P07(F01): 부제 「내 비중 {weight}%」의 숫자. App이 어디서 왔는지로 고른다(companyWeight.ts —
-  // 예시 = 시연 값, 내 포트폴리오 = 트리맵과 같은 숫자). 없으면(바로 연 주소) 부제는 기준 줄(v08.basisShort)만(P07d —
-  // 같은 자료 글자라 새 글자가 아니고, 시트 위치도 마스터와 같게 남는다).
+  // 예시 = 시연 값, 그 밖(내 포트폴리오 · 새로 고침 · 바로 연 주소) = 기기에 저장된 포트폴리오의 트리맵 숫자 — P37).
+  // 저장된 것이 없으면 부제는 기준 줄(v08.basisShort)만(같은 자료 글자라 새 글자가 아니고, 시트 위치도 마스터와 같게 남는다).
   weight?: string
   gen?: { industryId: string } // 서비스 줄 P34: 그림(v08.diorama) 없는 회사의 즉석 생성 자리(App이 고름)
   onBack: () => void
