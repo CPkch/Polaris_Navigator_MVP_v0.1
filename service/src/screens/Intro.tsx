@@ -105,6 +105,8 @@ export default function Intro({ onDone }: IntroProps) {
             <BrandPill />
             <span className="sk-sr-only">{t.title}</span>
           </h1>
+          {/* P45(사람 말 12/18 「그리고 당신이 찾던 포트폴리오 앱」): 이름표 아래 한 줄. 글자는 copy_service.intro.tagline */}
+          {t.tagline && <p className="intro__tagline">{t.tagline}</p>}
           {phase === 'poster' && (
             <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
               <Icon name="arrow-right" size={28} />

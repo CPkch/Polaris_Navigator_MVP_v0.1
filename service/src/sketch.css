@@ -1604,3 +1604,11 @@
 .ov-title__tag {
   font: 500 13px/16px var(--font);
 }
+
+/* P45 — 인트로 이름표 아래 한 줄 */
+.intro__tagline {
+  margin: -8px 0 0;
+  color: #ffffff;
+  font: 500 16px/22px var(--font);
+  text-align: center;
+}
