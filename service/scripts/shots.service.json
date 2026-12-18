@@ -1771,7 +1771,7 @@
       "base": "preview",
       "path": "#/reading?freeze=3",
       "expectSelector": "h1.sk-sr-only",
-      "expectTitle": "사진 읽는 중 · Polaris Navigator",
+      "expectTitle": "사진 읽는 중 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1782,7 +1782,7 @@
       "base": "preview",
       "path": "#/overview",
       "expectSelector": "h1.sk-title",
-      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "expectTitle": "내 포트폴리오 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1813,7 +1813,7 @@
         }
       },
       "expectSelector": "h1.sk-title",
-      "expectTitle": "내 포트폴리오 · Polaris Navigator",
+      "expectTitle": "내 포트폴리오 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1824,7 +1824,7 @@
       "base": "preview",
       "path": "#/analysis/005930",
       "expectSelector": "h1.sk-sr-only",
-      "expectTitle": "삼성전자 기업 분석 · Polaris Navigator",
+      "expectTitle": "삼성전자 기업 분석 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1835,7 +1835,7 @@
       "base": "preview",
       "path": "#/company/005930/seg/ds",
       "expectSelector": "h1.sk-sr-only",
-      "expectTitle": "삼성전자는 무엇으로 돈을 벌까요 · Polaris Navigator",
+      "expectTitle": "삼성전자는 무엇으로 돈을 벌까요 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1862,7 +1862,7 @@
       ],
       "expectHash": "#/input",
       "expectFocus": "h1",
-      "expectTitle": "직접 입력 · Polaris Navigator",
+      "expectTitle": "직접 입력 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1899,7 +1899,7 @@
       ],
       "expectHash": "#/mine",
       "expectFocus": "h1.sk-title",
-      "expectTitle": "내 포트폴리오 · Polaris Navigator",
+      "expectTitle": "내 포트폴리오 · StockScape",
       "checks": [
         "h1"
       ],
@@ -1936,7 +1936,7 @@
       ],
       "expectHash": "#/analysis/005930",
       "expectFocus": "h1.sk-sr-only",
-      "expectTitle": "삼성전자 기업 분석 · Polaris Navigator",
+      "expectTitle": "삼성전자 기업 분석 · StockScape",
       "full": false
     },
     {
@@ -1953,7 +1953,7 @@
       ],
       "expectHash": "#/overview",
       "expectFocus": "h1.sk-title",
-      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "expectTitle": "내 포트폴리오 · StockScape",
       "full": false
     },
     {
@@ -1997,7 +1997,7 @@
         }
       ],
       "expectHash": "#/overview",
-      "expectTitle": "예시 포트폴리오 · Polaris Navigator",
+      "expectTitle": "내 포트폴리오 · StockScape",
       "full": false
     },
     {
@@ -2316,7 +2316,7 @@
         "비즈니스 모델"
       ],
       "expectNoText": "근거 확인 중",
-      "expectTitle": "표본 가 전자 기업 분석 · Polaris Navigator",
+      "expectTitle": "표본 가 전자 기업 분석 · StockScape",
       "checks": [
         "tap",
         "h1"
@@ -2481,7 +2481,7 @@
         "시가총액",
         "ROE"
       ],
-      "expectTitle": "궁금한 걸 물어보세요 · Polaris Navigator",
+      "expectTitle": "궁금한 걸 물어보세요 · StockScape",
       "checks": [
         "tap",
         "h1"
@@ -5117,12 +5117,12 @@
       ],
       "expectSelector": [
         ".btn[data-slot=\"start.example\"]",
-        "[data-slot=\"start.ways\"] [data-slot=\"start.manual\"]"
+        "[data-slot=\"start.ways\"] [data-slot=\"start.manual\"]",
+        ".guide-label"
       ],
       "expectNoSelector": [
         "[data-slot=\"start.continue\"]",
         ".status-bar",
-        ".guide-label",
         "[data-slot=\"start.ways\"] [data-slot=\"start.example\"]"
       ],
       "expectText": [
@@ -5132,7 +5132,7 @@
         "tap"
       ],
       "full": true,
-      "note": "P38: 저장 없음 → 주 버튼은 예시 길(start.example), 직접 입력은 줄(start.ways)"
+      "note": "P38: 저장 없음 → 주 버튼은 예시 길(start.example), 직접 입력은 줄(start.ways) · P40: 첫 방문은 안내 켬(라벨 1)"
     },
     {
       "name": "start-returning",
@@ -5163,7 +5163,8 @@
       "expectSelector": ".btn[data-slot=\"start.continue\"]",
       "expectNoSelector": [
         ".btn[data-slot=\"start.manual\"]",
-        ".status-bar"
+        ".status-bar",
+        ".guide-label"
       ],
       "expectText": [
         "내 포트폴리오 보기",
@@ -5173,7 +5174,8 @@
       "checks": [
         "tap"
       ],
-      "full": true
+      "full": true,
+      "note": " · P40: 저장한 사람은 안내 끔"
     },
     {
       "name": "start-returning-go-mine",
@@ -5242,15 +5244,18 @@
         320,
         390
       ],
-      "expectSelector": "[data-slot=\"start.exampleMap\"] .tm .tm-cell",
-      "expectNoSelector": [
-        "[data-slot=\"start.summary\"]",
+      "expectSelector": [
+        "[data-slot=\"start.exampleMap\"] .tm .tm-cell",
         ".guide-label"
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"start.summary\"]"
       ],
       "checks": [
         "tap"
       ],
-      "full": true
+      "full": true,
+      "note": " · P40: 첫 방문은 안내 켬"
     },
     {
       "name": "start-returning-summary",
@@ -6043,6 +6048,9 @@
       ],
       "steps": [
         {
+          "wait": 5000
+        },
+        {
           "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"ended\"]"
         },
         {
@@ -6056,7 +6064,9 @@
       "full": true,
       "expectNoSelector": [
         "[data-slot=\"intro.play\"]"
-      ]
+      ],
+      "note": "P39: 영상이 8초라 끝날 때까지 5초 기다린 뒤 8초 안에 ended를 본다",
+      "onlyIf": "no-loop"
     },
     {
       "name": "intro-autoplay-blocked",
@@ -6097,6 +6107,33 @@
         "tap"
       ],
       "full": false
+    },
+    {
+      "name": "intro-loop-keeps-playing",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "widths": [
+        390
+      ],
+      "onlyIf": "loop",
+      "noIntroGuard": true,
+      "steps": [
+        {
+          "wait": 22500
+        }
+      ],
+      "expectSelector": [
+        "[data-slot=\"intro.stage\"][data-phase=\"playing\"]",
+        "[data-slot=\"intro.start\"]",
+        "[data-slot=\"intro.sound\"]"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false,
+      "disclaimer": 1,
+      "note": "P41: 왕복 영상(20.4초)은 한 바퀴 뒤에도 재생 중이고 시작 · 소리 버튼이 있다",
+      "motion": "allow"
     }
   ],
   "P36": [
@@ -6529,6 +6566,82 @@
         "tap"
       ],
       "full": false
+    }
+  ],
+  "P40": [
+    {
+      "name": "guide-first-visit-flow",
+      "base": "preview",
+      "path": "#/start",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-guide=\"next\"]"
+        },
+        {
+          "waitFor": ".s2-title"
+        }
+      ],
+      "expectSelector": ".guide-label",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "guide-off-param",
+      "base": "preview",
+      "path": "#/start?guide=off",
+      "widths": [
+        390
+      ],
+      "expectNoSelector": [
+        ".guide-label"
+      ],
+      "expectSelector": "[data-guide=\"next\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "guide-done-marker",
+      "base": "preview",
+      "path": "#/start",
+      "seed": {
+        "local": {
+          "polaris-service-guide-done-v1": "1"
+        }
+      },
+      "widths": [
+        390
+      ],
+      "expectNoSelector": [
+        ".guide-label"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "guide-s7-label",
+      "base": "preview",
+      "path": "#/company/005930/seg/ds",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectSelector": ".guide-label",
+      "checks": [
+        "tap"
+      ],
+      "full": true
     }
   ]
 }

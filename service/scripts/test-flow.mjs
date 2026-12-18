@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { lineY, readingPlan, STEP_MS } from '../src/reading.ts'
 import { answerNo, answerYes, messagesOf, offerState, parseOffer, parseStep, press } from '../src/chatScript.ts'
 import { canSubmit, chipAction, insertAt, selectedLabels, typingFrames } from '../src/quizChips.ts'
-import { clearSession, guideParam, KEYS } from '../src/session.ts'
+import { clearSession, decideGuide, GUIDE_DONE_KEY, guideParam, isFirstVisit, KEYS } from '../src/session.ts'
 import { fill, firstSentence, hasFinal } from '../src/text.ts'
 import { parentOf, parseHash, toHash } from '../src/router.ts'
 import { byWeight, photoOrder, won } from '../src/holdings.ts'
@@ -227,4 +227,22 @@ test('S4는 사진 순서, S5는 비중 큰 순', () => {
   assert.deepEqual(byWeight(demo).map((h) => h.name), ['삼성전자', '카카오', '현대차', 'SK하이닉스', 'LG에너지솔루션'])
   assert.equal(won(2800000), '2,800,000')
   assert.equal(won(350000), '350,000')
+})
+
+// ── 서비스 줄 P40: 첫 방문 안내 기본 켬 — 주소 > 탭 값 > 첫 방문
+test('P40 decideGuide: ?guide=on/off가 먼저, 다음 탭 값, 없으면 첫 방문일 때만 켬', () => {
+  assert.equal(decideGuide(null, null, true), true, '첫 방문 → 켬')
+  assert.equal(decideGuide(null, null, false), false, '저장했거나 끝까지 간 사람 → 끔')
+  assert.equal(decideGuide('off', null, true), false, '?guide=off')
+  assert.equal(decideGuide(null, 'off', true), false, '탭에서 끈 뒤 새로 고침')
+  assert.equal(decideGuide('on', null, false), true, '?guide=on')
+  assert.equal(decideGuide(null, 'on', false), true)
+})
+test('P40 isFirstVisit: 저장 포트폴리오 · 끝까지 간 표시가 둘 다 없을 때만 첫 방문, 저장소가 막히면 첫 방문으로 봄', () => {
+  const mk = (o) => ({ getItem: (k) => (k in o ? o[k] : null) })
+  assert.equal(isFirstVisit(mk({}), 'mine'), true)
+  assert.equal(isFirstVisit(mk({ mine: '{}' }), 'mine'), false)
+  assert.equal(isFirstVisit(mk({ [GUIDE_DONE_KEY]: '1' }), 'mine'), false)
+  assert.equal(isFirstVisit(null, 'mine'), true)
+  assert.equal(isFirstVisit({ getItem: () => { throw new Error('막힘') } }, 'mine'), true)
 })

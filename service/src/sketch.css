@@ -1383,48 +1383,65 @@
   background: var(--sk-ink);
   color: #ffffff;
 }
+/* P39(12/18 사람 말): 영상을 바탕 전체로, 이름표와 시작하기는 화면 가운데에 얹는다. 건너뛰기 위 오른쪽, 소리 아래 오른쪽, 진행 막대 · 고지는 맨 아래 */
 .intro {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   min-height: 100dvh;
+  background: #0f1714;
+}
+.intro__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f1714;
+}
+.intro__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0f1714;
 }
 .intro__top {
-  padding: 0 var(--side);
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: max(8px, env(safe-area-inset-top, 0px)) var(--side) 0;
+}
+.intro__center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(100% - var(--side) * 2, 350px);
+  padding: 28px 20px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--sk-ink) 62%, transparent);
 }
 .intro__brand {
   margin: 0;
   font: inherit;
 }
+.intro__start {
+  width: 100%;
+}
 .atlas--dark .brand-pill,
 .atlas--dark .sk-textlink {
   color: #ffffff;
 }
-.intro__stage {
-  position: relative;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 240px;
-  background: #0f1714;
-}
-.intro__video {
-  display: block;
-  width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  background: #0f1714;
-}
 .intro__play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 64px;
   height: 64px;
-  margin: -32px 0 0 -32px;
   border: 0;
   border-radius: 32px;
   background: var(--sk-accent);
@@ -1433,7 +1450,7 @@
 .intro__sound {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  bottom: calc(3px + 8px + 44px + max(16px, env(safe-area-inset-bottom, 0px)));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1442,7 +1459,17 @@
   border: 0;
   border-radius: 22px;
   background: var(--sk-dark-box);
-  color: var(--sk-text); /* 어두운 화면에서 --sk-face는 버튼 바탕과 같은 색이라 글자색 토큰으로(P35b) */
+  color: var(--sk-text);
+}
+.intro__foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom, 0px));
 }
 .intro__bar {
   height: 3px;
@@ -1453,11 +1480,8 @@
   height: 100%;
   background: var(--sk-accent);
 }
-.intro__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px var(--side) max(16px, env(safe-area-inset-bottom, 0px));
+.atlas--dark .intro .disclaimer {
+  margin: 0 var(--side);
 }
 .btn--accent {
   background: var(--sk-accent);

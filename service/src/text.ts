@@ -34,7 +34,7 @@ export function firstSentence(text: string): string {
 }
 
 // 서비스 줄 P06: 문서 제목(화면의 큰 제목 · 앱 이름). 줄바꿈 · 겹 빈칸은 한 칸으로, 제목이 없으면 앱 이름만
-export const APP_NAME = 'Polaris Navigator'
+export const APP_NAME = 'StockScape' // 서비스 줄 P42(12/18): 화면 · 문서 제목의 앱 이름. 저장소 키 접두어(polaris-*)는 그대로
 export function screenTitle(heading: string): string {
   const h = heading.replace(/\s+/g, ' ').trim()
   return h ? `${h} · ${APP_NAME}` : APP_NAME

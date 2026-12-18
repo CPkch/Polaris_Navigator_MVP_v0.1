@@ -34,6 +34,19 @@ export default function Intro({ onDone }: IntroProps) {
     onDone(how)
   }
   const showsVideo = phase === 'loading' || phase === 'playing' || phase === 'ended' || phase === 'poster'
+  // P41: 왕복 영상이면 사람이 건너뛰기 · 시작하기를 누를 때까지 반복. 소리 없는 영상에서는 소리 버튼을 숨긴다.
+  const meta = typeof __INTRO_META__ === 'undefined' ? { loop: false, audio: true } : __INTRO_META__
+  // 탭이 가려지면 멈추고 다시 보이면 이어 간다(재생 중일 때만)
+  useEffect(() => {
+    const onVis = () => {
+      const v = video.current
+      if (!v || mode === 'still') return
+      if (document.hidden) v.pause()
+      else if (phase === 'playing') void v.play().catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [mode, phase])
 
   // 자동 재생: 소리 없이. 막히면(play() 거절) 첫 장면 그림 + 재생 버튼. 동작 줄이기(still)에서는 켜지 않는다
   useEffect(() => {
@@ -59,16 +72,6 @@ export default function Intro({ onDone }: IntroProps) {
 
   return (
     <div className="screen atlas atlas--dark intro" data-route-root="intro">
-      <header className="sk-topbar intro__top">
-        <h1 className="s1-brand intro__brand">
-          <AtlasMark />
-          <BrandPill />
-          <span className="sk-sr-only">{t.title}</span>
-        </h1>
-        <button type="button" className="sk-textlink intro__skip" data-slot="intro.skip" onClick={() => finish('skip')}>
-          {t.skip}
-        </button>
-      </header>
       <div className="intro__stage" data-slot="intro.stage" data-phase={phase}>
         <video
           ref={video}
@@ -76,6 +79,7 @@ export default function Intro({ onDone }: IntroProps) {
           src={INTRO_FILES.video}
           poster={INTRO_FILES.poster}
           muted
+          loop={meta.loop}
           playsInline
           preload={mode === 'still' ? 'none' : 'auto'}
           onPlaying={() => step('playing')}
@@ -89,12 +93,28 @@ export default function Intro({ onDone }: IntroProps) {
             finish('failed')
           }}
         />
-        {phase === 'poster' && (
-          <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
-            <Icon name="arrow-right" size={28} />
+        <header className="intro__top">
+          <button type="button" className="sk-textlink intro__skip" data-slot="intro.skip" onClick={() => finish('skip')}>
+            {t.skip}
           </button>
-        )}
-        {showsVideo && phase !== 'poster' && (
+        </header>
+        {/* 이름표와 시작하기는 영상 위 화면 가운데(P39) */}
+        <div className="intro__center">
+          <h1 className="s1-brand intro__brand">
+            <AtlasMark />
+            <BrandPill />
+            <span className="sk-sr-only">{t.title}</span>
+          </h1>
+          {phase === 'poster' && (
+            <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
+              <Icon name="arrow-right" size={28} />
+            </button>
+          )}
+          <button type="button" className="btn btn--accent intro__start" data-slot="intro.start" onClick={() => finish('start')}>
+            {t.start}
+          </button>
+        </div>
+        {showsVideo && phase !== 'poster' && meta.audio && (
           <button
             type="button"
             className="intro__sound"
@@ -107,13 +127,10 @@ export default function Intro({ onDone }: IntroProps) {
           </button>
         )}
       </div>
-      <div className="intro__bar" aria-hidden="true">
-        <span className="intro__bar-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="intro__actions">
-        <button type="button" className="btn btn--accent" data-slot="intro.start" onClick={() => finish('start')}>
-          {t.start}
-        </button>
+      <div className="intro__foot">
+        <div className="intro__bar" aria-hidden="true">
+          <span className="intro__bar-fill" style={{ width: `${pct}%` }} />
+        </div>
         <Disclaimer />
       </div>
     </div>
