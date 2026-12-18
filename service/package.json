@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "check": "node --experimental-strip-types scripts/check-data.mjs",
-    "test": "node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs scripts/test-service-flow.mjs scripts/test-photoread.mjs scripts/test-diorama.mjs scripts/test-intro.mjs",
-    "prebuild": "node --experimental-strip-types scripts/check-data.mjs && node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs scripts/test-service-flow.mjs scripts/test-photoread.mjs scripts/test-diorama.mjs scripts/test-intro.mjs",
+    "test": "node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs scripts/test-service-flow.mjs scripts/test-photoread.mjs scripts/test-diorama.mjs scripts/test-intro.mjs scripts/test-dioramagen.mjs",
+    "prebuild": "node --experimental-strip-types scripts/check-data.mjs && node --experimental-strip-types --test scripts/test-portfolio.mjs scripts/test-chat.mjs scripts/test-flow.mjs scripts/test-evidence.mjs scripts/test-tmlayout.mjs scripts/test-service-flow.mjs scripts/test-photoread.mjs scripts/test-diorama.mjs scripts/test-intro.mjs scripts/test-dioramagen.mjs",
     "build": "tsc --noEmit && vite build",
     "postbuild": "node scripts/check-bundle.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",

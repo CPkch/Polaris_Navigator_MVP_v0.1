@@ -44,6 +44,8 @@ export const KEY_PREFIXES = ['polaris-service-', 'polaris-v6-']
 // 「polaris-」로 시작하지만 저장소 키가 아닌 글자(여기에 적은 것만 — 새 것이 생기면 왜 키가 아닌지 함께 적는다)
 // 사진 읽기 모듈 청크(P25): 진입 파일 src/photoRead/photoRead.tsx → assets/photoRead-<hash>.js. 기본 빌드에는 없어야 하고 읽기 빌드에는 정확히 하나
 export const READ_CHUNK = /(^|\/)photoRead-[^/]+\.js$/
+// 서비스 줄 P34: 디오라마 즉석 생성 모듈 청크(DIORAMA_GEN=1 빌드에서만 있고, fetch는 그 청크 안에서만)
+export const GEN_CHUNK = /(^|\/)GenDiorama-[^/]+\.js$/
 export const NOT_KEYS = ['polaris-portfolio'] // 포트폴리오 파일의 format 표시 · 파일 이름 앞글자(P23, mine.ts PORTFOLIO_FILE_FORMAT)
 
 const URL_RE = /https?:\/\/[^\s"'`<>()\\]+/g
@@ -54,8 +56,13 @@ const trimUrl = (u) => u.replace(/[.,;:]+$/, '')
 export function checkBundle(files, sourceUrls, opts = {}) {
   const readMode = opts.readMode === true
   const readHost = typeof opts.readHost === 'string' ? opts.readHost : ''
+  const genMode = opts.genMode === true
+  const genHost = typeof opts.genHost === 'string' ? opts.genHost : ''
   const problems = []
-  const allowed = [...ALWAYS_ALLOWED, ...sourceUrls, ...(readHost ? [readHost, readHost + '/'] : [])]
+  const allowed = [...ALWAYS_ALLOWED, ...sourceUrls, ...(readHost ? [readHost, readHost + '/'] : []), ...(genHost ? [genHost, genHost + '/'] : [])]
+  const genChunks = files.js.filter((f) => GEN_CHUNK.test(f.name)).map((f) => f.name)
+  if (genMode && genChunks.length !== 1) problems.push(`GenDiorama 청크 ${genChunks.length}개(즉석 생성 빌드는 정확히 1개)`)
+  if (!genMode && genChunks.length) problems.push(`기본 빌드에 GenDiorama 청크: ${genChunks.join(', ')}`)
   const readChunks = files.js.filter((f) => READ_CHUNK.test(f.name)).map((f) => f.name)
   if (readMode && readChunks.length !== 1) problems.push(`photoRead 청크 ${readChunks.length}개(사진 읽기 빌드는 정확히 1개)`)
   if (!readMode && readChunks.length) problems.push(`기본 빌드에 photoRead 청크: ${readChunks.join(', ')}`)
@@ -65,6 +72,7 @@ export function checkBundle(files, sourceUrls, opts = {}) {
     for (const [label, re] of NETWORK_APIS) {
       if (!re.test(f.text)) continue
       if (readMode && label === 'fetch(' && READ_CHUNK.test(f.name)) continue // 읽기 빌드: photoRead 청크의 fetch만(읽기 서버 하나로, CSP가 막음)
+      if (genMode && label === 'fetch(' && GEN_CHUNK.test(f.name)) continue // 즉석 생성 빌드: GenDiorama 청크의 fetch만(생성 서버 하나로, CSP가 막음)
       problems.push(`${f.name}: 네트워크 API ${label}`)
     }
     for (const u of f.text.match(URL_RE) ?? []) if (!urlOk(trimUrl(u))) problems.push(`${f.name}: 허용 목록 밖 주소 ${trimUrl(u)}`)
@@ -82,9 +90,11 @@ export function checkBundle(files, sourceUrls, opts = {}) {
   const csp = (h.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/) ?? [])[1]?.replace(/&#39;/g, "'")
   if (!csp) problems.push('index.html: CSP meta 없음')
   else {
-    const wantConnect = readMode && readHost ? `connect-src ${readHost}` : "connect-src 'none'"
+    const hosts = [...new Set([readMode ? readHost : '', genMode ? genHost : ''].filter(Boolean))]
+    const wantConnect = hosts.length ? `connect-src ${hosts.join(' ')}` : "connect-src 'none'"
     for (const need of ["default-src 'none'", wantConnect, "form-action 'none'", "object-src 'none'"]) if (!csp.includes(need)) problems.push(`index.html: CSP에 ${need} 없음`)
   }
+  if (genMode && /<link\b[^>]*rel=["']?modulepreload["']?[^>]*GenDiorama-/i.test(h)) problems.push('index.html: GenDiorama 청크를 미리 받음(modulepreload)')
   if (readMode && /<link\b[^>]*rel=["']?modulepreload["']?[^>]*photoRead-/i.test(h)) problems.push('index.html: photoRead 청크를 미리 받음(modulepreload) — 켜기 전에는 받지 않아야 함')
   if (!/<meta name="referrer" content="no-referrer">/.test(h)) problems.push('index.html: referrer no-referrer 없음')
   if (/<(script|link|img|iframe)\b[^>]*\b(src|href)=["']?(https?:)?\/\//i.test(h)) problems.push('index.html: 바깥 script · link · img · iframe')
@@ -133,13 +143,15 @@ function main() {
   // 허용 주소 = 회사 자료 출처 주소 + 오픈소스 사용 허락 글 속 주소(P13 — 글자이지 요청이 아님)
   const readMode = process.env.PHOTO_READ === '1'
   const readHost = readMode ? (process.env.PHOTO_READ_HOST ?? '') : ''
-  const { problems, keys } = checkBundle(files, [...sourceUrlsOf(join(root, 'src', 'data')), ...licenseUrls(collectLicenses(join(root, 'node_modules')))], { readMode, readHost })
+  const genMode = process.env.DIORAMA_GEN === '1'
+  const genHost = genMode ? (process.env.DIORAMA_GEN_HOST ?? '') : ''
+  const { problems, keys } = checkBundle(files, [...sourceUrlsOf(join(root, 'src', 'data')), ...licenseUrls(collectLicenses(join(root, 'node_modules')))], { readMode, readHost, genMode, genHost })
   if (problems.length) {
     console.error(`번들 검사 실패 ${problems.length}건 — 「밖으로 안 보냄」 규칙(scripts/check-bundle.mjs)`)
     for (const p of problems) console.error('  ' + p)
     process.exit(1)
   }
-  console.log(`번들 검사 통과(${readMode ? `사진 읽기 빌드${readHost ? ' · 읽기 서버 ' + readHost : ' · 서버 없음'}` : '기본 빌드'}): JS ${files.js.length} · CSS ${files.css.length} · 네트워크 API ${readMode ? 'photoRead 청크의 fetch만' : '0'} · 바깥 주소는 허용 목록만 · CSP connect-src ${readHost || "'none'"} · 저장소 키 ${keys.join(' · ')}`)
+  console.log(`번들 검사 통과(${readMode ? `사진 읽기 빌드${readHost ? ' · 읽기 서버 ' + readHost : ' · 서버 없음'}` : genMode ? `즉석 생성 빌드${genHost ? ' · 생성 서버 ' + genHost : ' · 서버 없음(가짜 생성)'}` : '기본 빌드'}): JS ${files.js.length} · CSS ${files.css.length} · 네트워크 API ${readMode ? 'photoRead 청크의 fetch만' : '0'} · 바깥 주소는 허용 목록만 · CSP connect-src ${readHost || "'none'"} · 저장소 키 ${keys.join(' · ')}`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()

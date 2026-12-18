@@ -25,3 +25,6 @@ declare module 'virtual:app-licenses' {
 declare const __DIORAMA__: boolean
 // 서비스 줄 P33(D8): 인트로 영상 파일 두 개가 public/intro/에 있는 빌드인지(vite.config.ts define)
 declare const __INTRO__: boolean
+// 서비스 줄 P34: 디오라마 즉석 생성 빌드인지(DIORAMA_GEN=1)와 생성 서버 호스트(DIORAMA_GEN_HOST — 없으면 '' = 가짜 생성)
+declare const __DIORAMA_GEN__: boolean
+declare const __DIORAMA_GEN_HOST__: string

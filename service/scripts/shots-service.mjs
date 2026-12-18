@@ -49,6 +49,8 @@ const BASE = {
   read: process.env.READ_URL ?? 'http://localhost:4573/',
   // 서비스 줄 P33: 인트로 파일을 넣은 빌드(public/intro/ 두 파일 → npx vite build --outDir dist-intro → preview --port 4673)
   intro: process.env.INTRO_URL ?? 'http://localhost:4673/',
+  // 서비스 줄 P34: 즉석 생성 빌드(DIORAMA_GEN=1 npx vite build --outDir dist-gen → preview --port 4773) — 서버 없음 = 가짜 생성
+  gen: process.env.GEN_URL ?? 'http://localhost:4773/',
 }
 const out = join(root, 'shots', 'loop')
 mkdirSync(out, { recursive: true })
