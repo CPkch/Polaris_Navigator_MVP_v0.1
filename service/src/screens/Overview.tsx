@@ -122,7 +122,7 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
           {notice}
         </p>
       )}
-      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} atlas />
+      <Treemap industries={input} onStock={onCompany} diorama={diorama ? { ...diorama, numbers } : undefined} atlas height={300} />
 
       <section className="ov-section">
         <h2 className="ov-section__title">{copy.S5.industries}</h2>

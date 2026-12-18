@@ -6,6 +6,14 @@ import Guide from '../components/Guide'
 import { copy, copyService } from '../copy'
 import { START_INFO_PAGES, type InfoPage } from '../router'
 import { Icon } from '../icons'
+import Treemap from '../components/Treemap'
+import { tone } from '../data'
+import { fill } from '../text'
+import { demo, groupTotals, type GroupTotal } from '../demo'
+import { treemapInput } from '../holdings'
+import { summarize } from '../portfolioFacts'
+import { industryDisplay } from '../tmlayout'
+import { industryColors } from '../industryColor'
 
 // S1 시작(#/start, Figma 2002:671) · S2 사진 선택 시트(#/start/sheet, 2002:681).
 // S2는 S1을 그대로 두고 그 위에 아래 시트를 올린다. 시트가 있는 동안 뒤 화면은 inert(누를 수 없고 화면 읽기에서도 빠짐),
@@ -23,6 +31,8 @@ export interface StartProps {
   // 서비스 줄 P30(새 모습 D5): 이 기기에 저장된 포트폴리오가 있으면(다시 온 사람) 주 버튼이 「내 포트폴리오 보기」
   hasMine?: boolean
   onMine?: () => void
+  // 서비스 줄 P32: 저장된 포트폴리오의 산업 묶음(요약 카드: 종목 수 · 산업 수 · 누적 막대 · 상위 산업). 없으면 카드 없음
+  mineGroups?: GroupTotal[]
 }
 
 // 이름표 옆 표식(인라인 SVG): 땅 색 네 칸 + 표식 점. 글자 · 로고 없음
@@ -48,7 +58,7 @@ function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
-export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo, onPhotoRead, hasMine = false, onMine }: StartProps) {
+export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onManual, onInfo, onPhotoRead, hasMine = false, onMine, mineGroups }: StartProps) {
   const [mounted, setMounted] = useState(sheet) // 시트가 화면에 있다(내려가는 200ms 포함)
   const [closing, setClosing] = useState(false) // 내려가는 중
   const timer = useRef(0)
@@ -121,6 +131,11 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
 
   // 주 버튼은 하나(P31): 저장된 포트폴리오 → 내 포트폴리오 보기, 사진 읽기 빌드 → 사진으로 넣기, 그 밖 → 직접 입력
   const primary: 'continue' | 'photoRead' | 'manual' = hasMine && onMine ? 'continue' : onPhotoRead ? 'photoRead' : 'manual'
+  const summary = (() => {
+    if (!hasMine || !mineGroups || mineGroups.length === 0) return null
+    const input = treemapInput(mineGroups)
+    return summarize(mineGroups, industryDisplay(input), industryColors(input))
+  })()
 
   return (
     <>
@@ -138,6 +153,40 @@ export default function Start({ sheet, onOpenSheet, onCloseSheet, onAlbum, onMan
           }
           sheetClassName="s1-sheet"
         >
+          {/* P32: 다시 온 사람 — 저장된 포트폴리오 요약(숫자는 #/mine 산업별 비중과 같은 값) / 처음 온 사람 — 예시 포트폴리오 트리맵(그림만, 길은 아래 「예시로 보기」) */}
+          {summary ? (
+            <section className="sk-card s1-summary" data-slot="start.summary" aria-label={fill(copyService.start.summary, { n: String(summary.stocks), m: String(summary.industries) })}>
+              <h2 className="s1-summary__title">{fill(copyService.start.summary, { n: String(summary.stocks), m: String(summary.industries) })}</h2>
+              <div className="s1-bars" aria-hidden="true">
+                {summary.bars.map((b) => (
+                  <span key={b.id} className="s1-bars__seg" style={{ ...tone(b.color), width: `${(b.share * 100).toFixed(2)}%` }} />
+                ))}
+              </div>
+              <ul className="s1-summary__list">
+                {summary.top.map((i) => (
+                  <li key={i.id} className="s1-summary__row">
+                    <span className="sk-lrow__dot" style={tone(i.color)} aria-hidden="true" />
+                    <span className="s1-summary__name">{i.name}</span>
+                    <span className="s1-summary__stocks">{i.stocks.join(' · ')}</span>
+                    <span className="s1-summary__pct">{i.text}%</span>
+                  </li>
+                ))}
+                {summary.restCount > 0 && (
+                  <li className="s1-summary__row">
+                    <span className="sk-lrow__dot s1-summary__dot--rest" aria-hidden="true" />
+                    <span className="s1-summary__name">{fill(copyService.start.rest, { n: String(summary.restCount) })}</span>
+                    <span className="s1-summary__stocks" />
+                    <span className="s1-summary__pct">{summary.restText}%</span>
+                  </li>
+                )}
+              </ul>
+            </section>
+          ) : (
+            <div className="s1-example" data-slot="start.exampleMap" aria-hidden="true">
+              <span className="sk-tag sk-tag--plain s1-example__tag">{copyService.start.exampleTag}</span>
+              <Treemap industries={treemapInput(groupTotals(demo))} atlas height={168} />
+            </div>
+          )}
           {/* 주 버튼 하나(원칙 6): 다시 온 사람 = 내 포트폴리오 보기 / 사진 읽기 빌드 = 사진으로 넣기 / 그 밖 = 직접 포트폴리오 입력하기. 줄 목록에는 주 버튼이 아닌 길만(P31) */}
           {primary === 'continue' && onMine ? (
             <button type="button" className="btn" data-slot="start.continue" onClick={onMine}>

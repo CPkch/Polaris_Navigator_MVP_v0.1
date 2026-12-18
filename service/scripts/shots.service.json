@@ -5228,5 +5228,351 @@
       ],
       "full": false
     }
+  ],
+  "P32": [
+    {
+      "name": "start-fresh-example",
+      "base": "preview",
+      "path": "#/start",
+      "widths": [
+        320,
+        390
+      ],
+      "expectSelector": "[data-slot=\"start.exampleMap\"] .tm .tm-cell",
+      "expectNoSelector": [
+        "[data-slot=\"start.summary\"]",
+        ".guide-label"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "start-returning-summary",
+      "base": "preview",
+      "path": "#/start",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectSelector": "[data-slot=\"start.summary\"] .s1-bars__seg",
+      "expectText": [
+        "종목 8개 · 산업 6개",
+        "그 밖 산업 3개",
+        "내 포트폴리오 보기"
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"start.exampleMap\"]"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "input-line-cards",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectSelector": ".sk-row--line [data-slot=\"input.weight\"]",
+      "expectText": [
+        "비중 49.2%",
+        "원",
+        "트리맵 보기"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "input-change-then-search",
+      "base": "preview",
+      "path": "#/input",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-slot=\"input.chosen\"][data-ticker=\"000660\"]"
+        },
+        {
+          "fill": [
+            "#in-stock-2",
+            "하이닉스"
+          ]
+        }
+      ],
+      "expectSelector": "[data-slot=\"input.results\"] [data-pick=\"000660\"]",
+      "expectNoSelector": [
+        "[data-slot=\"input.chosen\"][data-ticker=\"000660\"]"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-with-peers",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        390
+      ],
+      "steps": [
+        {
+          "click": ".sk-rowlist .sk-lrow[data-stock=\"105560\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"pending.facts\"]"
+        }
+      ],
+      "expectText": [
+        "KB금융",
+        "같은 산업의 내 종목",
+        "신한지주",
+        "내 비중"
+      ],
+      "expectSelector": "[data-slot=\"pending.peers\"]",
+      "expectNoSelector": [
+        ".sk-slot"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "mine-treemap-300",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "expectSelector": ".tm[style*=\"height: 300px\"]",
+      "checks": [
+        "treemap",
+        "tap",
+        "paths"
+      ],
+      "full": false
+    }
   ]
 }
