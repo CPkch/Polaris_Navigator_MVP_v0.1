@@ -1,4 +1,4 @@
-import { AMOUNT_MAX_CHARS, prettyAmount } from '../portfolio'
+import { AMOUNT_MAX_CHARS, parseAmount, prettyAmount } from '../portfolio'
 import { useRef, useState } from 'react'
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
@@ -6,6 +6,8 @@ import { copyService, fill } from '../copy'
 import { validateAmounts } from '../portfolio'
 import { MAX_ROWS, type MineRow, type StockChoice } from '../mine'
 import { searchStocks } from '../stockSearch'
+import { Icon } from '../icons'
+import { rowWeights } from '../portfolioFacts'
 
 // 직접 입력(#/input, 서비스 줄 L03, 스케치). 줄마다 종목 찾기 + 평가금액(원) → 「트리맵 보기」에서 검사(portfolio.validateAmounts)
 // → 통과하면 내 포트폴리오 오버뷰(#/mine). 금액은 비중을 내는 데만 쓰고 다음 화면에는 비중만 보인다.
@@ -40,6 +42,8 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
   const [queries, setQueries] = useState<Record<number, string>>({}) // 줄마다 찾는 글자(고르면 비움)
   const list = rows.length > 0 ? rows : [EMPTY]
   const listed = new Set(choices.map((c) => c.ticker))
+  const industryOf = new Map(choices.map((ch) => [ch.ticker, ch.industryName]))
+  const weights = rowWeights(list, parseAmount) // P32: 줄마다 「비중 p%」(지금 적힌 금액으로 — 금액은 보이지 않음)
 
   const change = (next: MineRow[]) => {
     onChange(next)
@@ -105,18 +109,19 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
           const q = queries[i] ?? ''
           const hits = r.ticker === '' && q.trim() !== '' ? searchStocks(q, choices, RESULT_LIMIT) : []
           return (
-            <li key={i} className="sk-row" data-slot="input.row">
-              <label className="sk-label" htmlFor={`in-stock-${i}`}>
-                {t.stock}
-              </label>
+            <li key={i} className="sk-row sk-row--line" data-slot="input.row">
               {r.ticker !== '' ? (
-                // 고른 줄: 이름(목록에 없는 저장 종목은 「이름 (목록에 없음)」, P07b) + 바꾸기
-                <div className="sk-chosen" id={`in-stock-${i}`} data-slot="input.chosen" data-ticker={r.ticker}>
-                  <span className="sk-chosen__name">{listed.has(r.ticker) ? nameOf(r) : fill(t.unlisted, { name: nameOf(r) })}</span>
-                  <button type="button" className="sk-btn sk-chosen__change" data-slot="input.change" onClick={() => unpick(i)}>
+                // 고른 줄(P32 한 줄 카드): 이름 + 「산업 · 비중」 부제. 누르면 종목을 바꾼다(찾기 칸으로). 이름이 목록에 없으면 「(목록에 없음)」
+                <button type="button" className="sk-row__name" id={`in-stock-${i}`} data-slot="input.chosen" data-ticker={r.ticker} onClick={() => unpick(i)}>
+                  <span className="sk-row__title">{listed.has(r.ticker) ? nameOf(r) : fill(t.unlisted, { name: nameOf(r) })}</span>
+                  <span className="sk-row__sub">
+                    {industryOf.get(r.ticker) && <span>{industryOf.get(r.ticker)}</span>}
+                    {weights.get(i) && <span data-slot="input.weight">{fill(t.weightHint, { p: weights.get(i) as string })}</span>}
+                  </span>
+                  <span className="sk-sr-only" data-slot="input.change">
                     {t.change}
-                  </button>
-                </div>
+                  </span>
+                </button>
               ) : (
                 <input
                   id={`in-stock-${i}`}
@@ -136,8 +141,35 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
                   }}
                 />
               )}
-              <button type="button" className="sk-btn sk-row__remove" onClick={() => remove(i)}>
-                {t.remove}
+              <label className="sk-amount" htmlFor={`in-amount-${i}`}>
+                <span className="sk-sr-only">{t.amount}</span>
+                <input
+                  id={`in-amount-${i}`}
+                  className="sk-input sk-input--amount"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={AMOUNT_MAX_CHARS}
+                  value={r.value}
+                  aria-invalid={bad && r.ticker !== '' ? true : undefined}
+                  onChange={(e) => set(i, { value: e.target.value })}
+                  // 서비스 줄 P21: 칸에서 나가면 천 단위 쉼표(값이 그대로일 때만 — portfolio.prettyAmount)
+                  onBlur={(e) => {
+                    const pretty = prettyAmount(e.target.value)
+                    if (pretty !== e.target.value) set(i, { value: pretty })
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') submit()
+                  }}
+                />
+                <span className="sk-unit" aria-hidden="true">
+                  {t.unit}
+                </span>
+              </label>
+              <button type="button" className="sk-iconbtn sk-row__remove" aria-label={t.remove} onClick={() => remove(i)}>
+                <Icon name="trash" size={20} />
               </button>
               {r.ticker === '' && q.trim() !== '' && (
                 <div className="sk-results" id={`in-results-${i}`} data-slot="input.results">
@@ -159,58 +191,37 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
                   )}
                 </div>
               )}
-              <label className="sk-label" htmlFor={`in-amount-${i}`}>
-                {t.amount}
-              </label>
-              <input
-                id={`in-amount-${i}`}
-                className="sk-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                maxLength={AMOUNT_MAX_CHARS}
-                value={r.value}
-                aria-invalid={bad && r.ticker !== '' ? true : undefined}
-                onChange={(e) => set(i, { value: e.target.value })}
-                // 서비스 줄 P21: 칸에서 나가면 천 단위 쉼표(값이 그대로일 때만 — portfolio.prettyAmount)
-                onBlur={(e) => {
-                  const pretty = prettyAmount(e.target.value)
-                  if (pretty !== e.target.value) set(i, { value: pretty })
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') submit()
-                }}
-              />
             </li>
           )
         })}
       </ol>
-      <button type="button" className="sk-btn sk-btn--wide" data-slot="input.add" onClick={add} disabled={list.length >= MAX_ROWS}>
-        {t.add}
-      </button>
-      {error && (
-        <p className="sk-error" role="alert" data-slot="input.error">
-          {error.reason}
-        </p>
-      )}
-      <button type="button" className="sk-btn sk-btn--wide sk-btn--primary" data-slot="input.submit" onClick={submit}>
-        {t.submit}
-      </button>
-      {saved && (
-        <button
-          type="button"
-          className="sk-btn sk-btn--wide"
-          data-slot="input.clear"
-          onClick={() => {
-            setError(null)
-            onClear()
-          }}
-        >
-          {t.clear}
+      <div className="sk-grid2" data-slot="input.actions">
+        <button type="button" className="sk-btn" data-slot="input.add" onClick={add} disabled={list.length >= MAX_ROWS}>
+          <Icon name="plus" size={18} />
+          {t.add}
         </button>
-      )}
+        <button type="button" className="sk-btn" data-slot="input.import" onClick={() => fileInput.current?.click()}>
+          {t.importFile}
+        </button>
+        {hasAny && (
+          <button type="button" className="sk-btn" data-slot="input.export" onClick={onExport}>
+            {t.exportFile}
+          </button>
+        )}
+        {saved && (
+          <button
+            type="button"
+            className="sk-btn"
+            data-slot="input.clear"
+            onClick={() => {
+              setError(null)
+              onClear()
+            }}
+          >
+            {t.clear}
+          </button>
+        )}
+      </div>
       {/* 서비스 줄 P23: 파일에서 불러오기(고른 파일을 브라우저가 읽음 — 어디로도 보내지 않음) · 파일로 내보내기(기기 저장 창) */}
       <input
         ref={fileInput}
@@ -230,19 +241,20 @@ export default function Input({ rows, choices, nameOf, saved, onChange, onSubmit
           }, () => setFileError(true))
         }}
       />
-      <button type="button" className="sk-btn sk-btn--wide" data-slot="input.import" onClick={() => fileInput.current?.click()}>
-        {t.importFile}
-      </button>
       {fileError && (
         <p className="sk-error" role="alert" data-slot="input.importFailed">
           {t.importFailed}
         </p>
       )}
-      {hasAny && (
-        <button type="button" className="sk-btn sk-btn--wide" data-slot="input.export" onClick={onExport}>
-          {t.exportFile}
-        </button>
+      {error && (
+        <p className="sk-error" role="alert" data-slot="input.error">
+          {error.reason}
+        </p>
       )}
+      <div className="spacer" />
+      <button type="button" className="sk-btn sk-btn--wide sk-btn--primary" data-slot="input.submit" onClick={submit}>
+        {t.submit}
+      </button>
     </Screen>
   )
 }

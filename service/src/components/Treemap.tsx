@@ -31,6 +31,7 @@ export interface TreemapProps {
   diorama?: DioramaControl
   // 서비스 줄 P28(새 모습 「지도책」): 땅 색 칸 · 흰 선 · 먹색 글자. 칸마다 --tone(표식) 옆에 --land(땅)를 준다. 예시 S5는 넘기지 않아 그대로
   atlas?: boolean
+  height?: number // 틀 높이(기본 TM2_DEFAULT.height). 새 모습 오버뷰는 300, 시작 화면 예시는 168(P32)
 }
 
 // 디오라마 스위치(vite define, DIORAMA=0이면 false). 정의되지 않은 곳(시험)에서는 켬
@@ -39,14 +40,14 @@ const DioramaMap = DIORAMA ? lazy(() => import('../diorama/DioramaMap')) : null
 
 const otherLabel = (n: number) => fill(copyService.treemap.other, { n })
 
-export default function Treemap({ industries, onStock, diorama, atlas = false }: TreemapProps) {
+export default function Treemap({ industries, onStock, diorama, atlas = false, height = TM2_DEFAULT.height }: TreemapProps) {
   const paint = atlas ? toneLand : tone
   // 작은 종목 칩의 땅 색: 산업 색이 있을 때만(P31 — 없으면 변수 없이 기본 면)
   const chipColor = (it: { industryId: string; stock: TmCell2['members'][number] }) => colorOf({ kind: 'stock', industryId: it.industryId, members: [it.stock] } as TmCell2)
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(TM2_DEFAULT.width)
 
-  const layout = layoutTreemap2(industries, { width, height: TM2_DEFAULT.height, otherLabel })
+  const layout = layoutTreemap2(industries, { width, height, otherLabel })
   const empty = layout.cells.length === 0 && layout.small.length === 0
 
   useLayoutEffect(() => {
@@ -141,13 +142,13 @@ export default function Treemap({ industries, onStock, diorama, atlas = false }:
         </button>
       )}
       <div className="tm-card">
-        <div className="tm" ref={ref} data-view={canDiorama && diorama.on ? 'diorama' : 'flat'}>
+        <div className="tm" ref={ref} style={{ height }} data-view={canDiorama && diorama.on ? 'diorama' : 'flat'}>
           {canDiorama && diorama.on ? (
             <Suspense fallback={flat}>
               <DioramaMap
                 layout={layout}
                 width={width}
-                height={TM2_DEFAULT.height}
+                height={height}
                 labelOf={labelOf}
                 colorOf={colorOf}
                 rankOf={(id) => colors.get(id)?.rank ?? ''}

@@ -34,6 +34,7 @@ import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
 import { companyWeight, type CompanyFrom } from './companyWeight'
+import { peersOf } from './portfolioFacts'
 import { buildMine, decodePortfolioFile, decodeRows, encodePortfolioFile, encodeRows, nameFor, portfolioFileName, safeCopy, withNames, type MineRow } from './mine'
 import { maskIdentifiers } from './maskText'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
@@ -314,6 +315,7 @@ export default function App() {
           code={viewTicker}
           industry={choices.find((c) => c.ticker === viewTicker)?.industryName}
           weight={companyWeight(viewTicker, from, demo.holdings, mineShown) ?? undefined}
+          peers={from === 'mine' && mineData ? peersOf(viewTicker, groupTotals(mineData)) : undefined}
           onBack={back}
         />
       )
@@ -331,6 +333,7 @@ export default function App() {
             onPhotoRead={PhotoRead ? () => go({ name: 'read', step: 'consent' }) : undefined}
             hasMine={mineData !== null}
             onMine={() => go({ name: 'mine' })}
+            mineGroups={mineData ? groupTotals(mineData) : undefined}
           />
         )
       case 'read':

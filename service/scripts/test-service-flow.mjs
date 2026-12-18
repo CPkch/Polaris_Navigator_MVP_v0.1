@@ -25,8 +25,9 @@ import { choicesFromList, parseStockList, PROVISIONAL_NOTE } from '../src/stocks
 import { industryColors, IND_PALETTE, IND_REST } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
-import { stockDisplay } from '../src/tmlayout.ts'
+import { industryDisplay, stockDisplay } from '../src/tmlayout.ts'
 import { companyWeight, parseFrom } from '../src/companyWeight.ts'
+import { peersOf, rowWeights, summarize } from '../src/portfolioFacts.ts'
 import { checkBundle, KEY_PREFIXES, NETWORK_APIS, NOT_KEYS, sourceUrlsOf } from './check-bundle.mjs'
 import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
 import { APP_PACKAGES, collectLicenses, licenseUrls } from './collect-licenses.mjs'
@@ -1142,4 +1143,55 @@ test('P23 X12: 파일 내보내기 → 불러오기 왕복, 이름은 날짜만,
   const sample = readFileSync(new URL('../src/dev/portfolio_sample.json', import.meta.url), 'utf8')
   assert.equal(decodePortfolioFile(sample).ok, true)
   assert.equal(decodePortfolioFile(readFileSync(new URL('../src/dev/portfolio_bad.json', import.meta.url), 'utf8')).ok, false)
+})
+
+// ── 서비스 줄 P32: 포트폴리오에서 바로 읽히는 사실(portfolioFacts.ts) ──
+test('P32 summarize: 종목 · 산업 수, 막대는 모든 산업(몫 합 1), 상위 3 + 그 밖(표시 숫자 합 100.0)', () => {
+  const groups = groupTotals(demo)
+  const input = treemapInput(groups)
+  const s = summarize(groups, industryDisplay(input), industryColors(input))
+  assert.equal(s.stocks, 5)
+  assert.equal(s.industries, 4)
+  assert.equal(s.bars.length, 4)
+  assert.ok(Math.abs(s.bars.reduce((a, b) => a + b.share, 0) - 1) < 1e-9)
+  assert.equal(s.top.length, 3)
+  assert.equal(s.top[0].name, '반도체')
+  assert.deepEqual(s.top[0].stocks, ['삼성전자', 'SK하이닉스'])
+  assert.equal(s.restCount, 1)
+  const total = s.top.reduce((a, i) => a + Math.round(Number(i.text) * 10), 0) + Math.round(Number(s.restText) * 10)
+  assert.equal(total, 1000)
+  // 산업이 3개 이하면 그 밖 없음
+  const fewG = groups.slice(0, 2)
+  const fewIn = treemapInput(fewG)
+  const few = summarize(fewG, industryDisplay(fewIn), industryColors(fewIn))
+  assert.equal(few.restCount, 0)
+  assert.equal(few.restText, '0.0')
+  assert.equal(summarize([], new Map(), new Map()).stocks, 0)
+})
+
+test('P32 rowWeights: 적힌 금액으로 줄마다 비중(소수 한 자리), 종목 없는 줄 · 숫자 아닌 줄 · 0은 뺌, 전부 비면 빈 맵', () => {
+  const w = rowWeights(
+    [
+    { ticker: '005930', value: '3,000,000' },
+    { ticker: '000660', value: '1000000' },
+    { ticker: '', value: '500' },
+    { ticker: '035720', value: 'abc' },
+    { ticker: '005380', value: '0' },
+    ],
+    parseAmount,
+  )
+  assert.equal(w.get(0), '75.0')
+  assert.equal(w.get(1), '25.0')
+  assert.equal(w.has(2), false)
+  assert.equal(w.has(3), false)
+  assert.equal(w.has(4), false)
+  assert.equal(rowWeights([{ ticker: '005930', value: '' }], parseAmount).size, 0)
+})
+
+test('P32 peersOf: 같은 산업 묶음의 다른 종목 이름(비중 큰 순), 없으면 빈 배열', () => {
+  const groups = groupTotals(demo)
+  assert.deepEqual(peersOf('000660', groups), ['삼성전자'])
+  assert.deepEqual(peersOf('005930', groups), ['SK하이닉스'])
+  assert.deepEqual(peersOf('035720', groups), [])
+  assert.deepEqual(peersOf('999999', groups), [])
 })

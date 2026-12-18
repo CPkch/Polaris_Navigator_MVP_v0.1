@@ -11,10 +11,11 @@ export interface PendingProps {
   code: string // 종목 코드
   industry?: string // 종목 목록의 산업 이름(목록에 없으면 없음)
   weight?: string // 내 비중(내 포트폴리오 · 예시에서 왔을 때만, 트리맵과 같은 숫자 — companyWeight.ts)
+  peers?: string[] // 같은 산업의 내 종목 이름(내 포트폴리오에서 왔을 때만, portfolioFacts.peersOf — P32)
   onBack: () => void
 }
 
-export default function Pending({ name, code, industry, weight, onBack }: PendingProps) {
+export default function Pending({ name, code, industry, weight, peers, onBack }: PendingProps) {
   const t = copyService.pending
   return (
     <Screen
@@ -25,27 +26,49 @@ export default function Pending({ name, code, industry, weight, onBack }: Pendin
           <div className="sk-topbar">
             <NavBack onBack={onBack} />
           </div>
-          <h1 className="sk-title" data-slot="pending.title">
+          {/* P32: 산업 칩 + 종목 코드 → 이름(28) → 「내 비중」 한 줄 */}
+          <div className="pd-head" data-slot="pending.head">
+            {industry && <span className="sk-tag sk-tag--plain">{industry}</span>}
+            <span className="pd-head__code" data-slot="pending.code">
+              {code}
+            </span>
+          </div>
+          <h1 className="sk-title pd-title" data-slot="pending.title">
             {name}
           </h1>
+          {weight !== undefined && (
+            <p className="pd-weight" data-slot="pending.weight">
+              {fill(t.weight, { weight })}
+            </p>
+          )}
         </>
       }
     >
-      <dl className="sk-facts" data-slot="pending.facts">
-        <dt>{t.code}</dt>
-        <dd data-slot="pending.code">{code}</dd>
+      {/* 사실 표: 이름표 왼쪽 · 값 오른쪽 · 줄 사이 선. 값은 종목 목록 · 내 포트폴리오에서만 */}
+      <dl className="sk-facts sk-facts--table" data-slot="pending.facts">
+        <div className="sk-facts__row">
+          <dt>{t.code}</dt>
+          <dd>{code}</dd>
+        </div>
         {industry && (
-          <>
+          <div className="sk-facts__row">
             <dt>{t.industry}</dt>
             <dd data-slot="pending.industry">{industry}</dd>
-          </>
+          </div>
+        )}
+        {weight !== undefined && (
+          <div className="sk-facts__row">
+            <dt>{t.weight.replace(' {weight}%', '')}</dt>
+            <dd>{weight}%</dd>
+          </div>
+        )}
+        {peers && peers.length > 0 && (
+          <div className="sk-facts__row">
+            <dt>{t.peers}</dt>
+            <dd data-slot="pending.peers">{peers.join(' · ')}</dd>
+          </div>
         )}
       </dl>
-      {weight !== undefined && (
-        <p className="sk-status" data-slot="pending.weight">
-          {fill(t.weight, { weight })}
-        </p>
-      )}
       <p className="sk-status" data-slot="pending.status">
         {t.status}
       </p>
