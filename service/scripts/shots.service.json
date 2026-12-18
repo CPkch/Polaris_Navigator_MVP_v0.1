@@ -6065,7 +6065,8 @@
       "expectNoSelector": [
         "[data-slot=\"intro.play\"]"
       ],
-      "note": "P39: 영상이 8초라 끝날 때까지 5초 기다린 뒤 8초 안에 ended를 본다"
+      "note": "P39: 영상이 8초라 끝날 때까지 5초 기다린 뒤 8초 안에 ended를 본다",
+      "onlyIf": "no-loop"
     },
     {
       "name": "intro-autoplay-blocked",
@@ -6106,6 +6107,33 @@
         "tap"
       ],
       "full": false
+    },
+    {
+      "name": "intro-loop-keeps-playing",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "widths": [
+        390
+      ],
+      "onlyIf": "loop",
+      "noIntroGuard": true,
+      "steps": [
+        {
+          "wait": 22500
+        }
+      ],
+      "expectSelector": [
+        "[data-slot=\"intro.stage\"][data-phase=\"playing\"]",
+        "[data-slot=\"intro.start\"]",
+        "[data-slot=\"intro.sound\"]"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false,
+      "disclaimer": 1,
+      "note": "P41: 왕복 영상(20.4초)은 한 바퀴 뒤에도 재생 중이고 시작 · 소리 버튼이 있다",
+      "motion": "allow"
     }
   ],
   "P36": [

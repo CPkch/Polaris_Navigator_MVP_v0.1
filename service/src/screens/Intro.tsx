@@ -34,6 +34,19 @@ export default function Intro({ onDone }: IntroProps) {
     onDone(how)
   }
   const showsVideo = phase === 'loading' || phase === 'playing' || phase === 'ended' || phase === 'poster'
+  // P41: 왕복 영상이면 사람이 건너뛰기 · 시작하기를 누를 때까지 반복. 소리 없는 영상에서는 소리 버튼을 숨긴다.
+  const meta = typeof __INTRO_META__ === 'undefined' ? { loop: false, audio: true } : __INTRO_META__
+  // 탭이 가려지면 멈추고 다시 보이면 이어 간다(재생 중일 때만)
+  useEffect(() => {
+    const onVis = () => {
+      const v = video.current
+      if (!v || mode === 'still') return
+      if (document.hidden) v.pause()
+      else if (phase === 'playing') void v.play().catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [mode, phase])
 
   // 자동 재생: 소리 없이. 막히면(play() 거절) 첫 장면 그림 + 재생 버튼. 동작 줄이기(still)에서는 켜지 않는다
   useEffect(() => {
@@ -66,6 +79,7 @@ export default function Intro({ onDone }: IntroProps) {
           src={INTRO_FILES.video}
           poster={INTRO_FILES.poster}
           muted
+          loop={meta.loop}
           playsInline
           preload={mode === 'still' ? 'none' : 'auto'}
           onPlaying={() => step('playing')}
@@ -100,7 +114,7 @@ export default function Intro({ onDone }: IntroProps) {
             {t.start}
           </button>
         </div>
-        {showsVideo && phase !== 'poster' && (
+        {showsVideo && phase !== 'poster' && meta.audio && (
           <button
             type="button"
             className="intro__sound"

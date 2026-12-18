@@ -37,7 +37,14 @@ if (!lap) {
   process.exit(2)
 }
 const config = JSON.parse(readFileSync(join(root, 'scripts/shots.service.json'), 'utf8'))
-const targets = (config[lap] ?? []).filter((t) => only.length === 0 || only.includes(t.name))
+// P41: 인트로 표시 파일(public/intro/intro.json)의 loop — 왕복(반복) 영상이면 onlyIf: 'no-loop' 랩은 건너뛰고 onlyIf: 'loop' 랩만 돈다(없으면 반대)
+let introLoop = false
+try {
+  introLoop = JSON.parse(readFileSync(new URL('../public/intro/intro.json', import.meta.url), 'utf8')).loop === true
+} catch {
+  /* 표시 없음 = 한 번 재생 */
+}
+const targets = (config[lap] ?? []).filter((t) => (only.length === 0 || only.includes(t.name)) && (!t.onlyIf || (t.onlyIf === 'loop') === introLoop))
 if (targets.length === 0) {
   console.error(`${lap}: 대상 없음`)
   process.exit(2)

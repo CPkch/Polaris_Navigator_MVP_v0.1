@@ -21,6 +21,15 @@ const photoReadHost = photoRead ? (process.env.PHOTO_READ_HOST ?? '') : ''
 const dioramaGen = process.env.DIORAMA_GEN === '1'
 const dioramaGenHost = dioramaGen ? (process.env.DIORAMA_GEN_HOST ?? '') : ''
 // 서비스 줄 P33(D8): 인트로 영상 자리 — public/intro/intro.mp4 · intro_poster.webp 둘 다 있을 때만 켠다. 영상이 1,000,000바이트를 넘으면 빌드를 멈춘다.
+// P41: intro:add 가 놓는 표시 파일(저장소에 안 올라감). 없거나 못 읽으면 기본값(한 번 재생 · 소리 있음으로 봄)
+function introMeta(): { loop: boolean; audio: boolean } {
+  try {
+    const j = JSON.parse(readFileSync(resolve('public', 'intro', 'intro.json'), 'utf8')) as { loop?: unknown; audio?: unknown }
+    return { loop: j.loop === true, audio: j.audio !== false }
+  } catch {
+    return { loop: false, audio: true }
+  }
+}
 function introEnabled(): boolean {
   const sizeOf = (p: string): number | null => {
     try {
@@ -58,6 +67,7 @@ export default defineConfig({
     __PHOTO_READ__: photoRead,
     __PHOTO_READ_HOST__: JSON.stringify(photoReadHost),
     __INTRO__: introEnabled(),
+    __INTRO_META__: JSON.stringify(introMeta()), // P41: 왕복(반복 재생) · 소리 여부 — public/intro/intro.json, 없으면 한 번 재생 · 소리 버튼 보임
     __DIORAMA_GEN__: dioramaGen,
     __DIORAMA_GEN_HOST__: JSON.stringify(dioramaGenHost),
   },
