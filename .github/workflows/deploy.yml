@@ -1,5 +1,6 @@
-# main에 푸시하면 v1~v5와 release-1.0을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 해서 병합 전에 리눅스 빌드가 되는지 본다.
-# 주소: <pages>/v1/ … <pages>/v5/, <pages>/release-1.0/ — 루트는 release-1.0(0.8v 시연판, 이전 이름 v6)으로 보낸다(바꾸려면 아래 url=./release-1.0/).
+# main에 푸시하면 v1~v5, release-1.0, release-2.0을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 해서 병합 전에 리눅스 빌드가 되는지 본다.
+# 주소: <pages>/v1/ … <pages>/v5/, <pages>/release-1.0/, <pages>/release-2.0/ — 루트는 release-1.0(0.8v 시연판, 이전 이름 v6)으로 보낸다(바꾸려면 아래 url=./release-1.0/).
+# release-2.0 = service/ 폴더(실제 서비스 줄, 「지도책」 모습)의 기본 빌드. 폴더 이름은 그대로 두고 주소만 release-2.0으로 낸다.
 # 인터넷 없이 여는 시연 파일: <pages>/release-1.0/Polaris_release-1.0_offline.zip
 # 저장소 Settings → Pages → Source가 "GitHub Actions"여야 한다.
 name: Deploy to GitHub Pages
@@ -40,6 +41,7 @@ jobs:
             v4/package-lock.json
             v5/package-lock.json
             release-1.0/package-lock.json
+            service/package-lock.json
 
       - name: Build v1
         working-directory: v1
@@ -65,6 +67,10 @@ jobs:
         working-directory: release-1.0
         run: npm ci && npm run build && npm run build:file
 
+      - name: Build release-2.0 (service)
+        working-directory: service
+        run: npm ci && npm run build
+
       - name: Assemble site
         run: |
           mkdir site
@@ -75,6 +81,7 @@ jobs:
           cp -r v5/dist site/v5
           cp -r release-1.0/dist site/release-1.0
           (cd release-1.0/dist-file && zip -q -X ../../site/release-1.0/Polaris_release-1.0_offline.zip Polaris_release-1.0_demo.html demo_guide_off.html)
+          cp -r service/dist site/release-2.0
           cat > site/index.html <<'EOF'
           <!doctype html>
           <html lang="ko">
@@ -84,7 +91,7 @@ jobs:
               <title>Polaris Navigator</title>
             </head>
             <body>
-              <a href="./release-1.0/">Polaris Navigator release-1.0 (0.8v 시연)</a> · <a href="./release-1.0/?guide=off">안내 끔</a> · <a href="./release-1.0/Polaris_release-1.0_offline.zip">인터넷 없이 여는 파일(zip)</a> · <a href="./v5/">v5</a> · <a href="./v4/">v4</a> · <a href="./v3/">v3</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
+              <a href="./release-2.0/">Polaris Navigator release-2.0</a> · <a href="./release-1.0/">release-1.0 (0.8v 시연)</a> · <a href="./release-1.0/?guide=off">안내 끔</a> · <a href="./release-1.0/Polaris_release-1.0_offline.zip">인터넷 없이 여는 파일(zip)</a> · <a href="./v5/">v5</a> · <a href="./v4/">v4</a> · <a href="./v3/">v3</a> · <a href="./v2/">v2</a> · <a href="./v1/">v1</a>
             </body>
           </html>
           EOF
@@ -95,6 +102,11 @@ jobs:
           test "$(ls site/release-1.0/images/*.webp | wc -l)" -eq 6
           unzip -l site/release-1.0/Polaris_release-1.0_offline.zip | grep -q Polaris_release-1.0_demo.html
           grep -q 'url=./release-1.0/' site/index.html
+
+      - name: Check release-2.0 files
+        run: |
+          test -f site/release-2.0/index.html
+          grep -q 'href="./release-2.0/"' site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
