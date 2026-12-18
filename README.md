@@ -4,6 +4,7 @@
 
 | 폴더 | 내용 |
 |---|---|
+| `service/` | **release-2.0.** release-1.0을 복사해 실제 서비스로 키우는 줄(12/15~, 「지도책」 모습). 결정 기록은 `service/DECISIONS.md` · `service/LOOP_LOG.md`. 주소는 `…/release-2.0/` |
 | `release-1.0/` | **지금 시연판(최종본에 가까운 판, 이전 이름 v6).** 「0.8v 목업 · 시연 마스터」(11/16) 기준. 사진 → 인식 → 오버뷰 → 디오라마 → 기업 분석 → 대화 → 한 문장 → 정리. 사진 읽기와 AI 대화는 정해진 대본. 결정 기록은 `release-1.0/DECISIONS.md` |
 | `v5/` | Figma 0.3v 흐름 목업(11/16, 얼림) |
 | `v4/` | Sprint 2까지(대화창 · 퀴즈 · 디오라마, 11/8) |
@@ -14,6 +15,7 @@
 
 ## 시연 (설치 없이)
 
+- **release-2.0 (service):** https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-2.0/
 - **바로 열기:** https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/ → release-1.0으로 넘어간다. 컴퓨터든 휴대폰이든 브라우저만 있으면 된다.
   - 안내 라벨 없이(사용자 시험용): https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/?guide=off
 - **인터넷 없이:** https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/Polaris_release-1.0_offline.zip 을 받아 압축을 풀고 `Polaris_release-1.0_demo.html`을 더블클릭한다(그림 · 글꼴 포함, 파일 하나).
@@ -33,8 +35,9 @@ npm run dev
 
 ## 배포
 
-`main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 v1~v5와 release-1.0을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 한다.
+`main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 v1~v5, release-1.0, release-2.0(`service/`)을 빌드해 GitHub Pages에 올린다. PR에서는 빌드만 한다.
 
+- release-2.0: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-2.0/ (`service/` 폴더)
 - release-1.0: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/release-1.0/ (루트 주소도 여기로 이동)
 - v5: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v5/ · v4: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v4/ · v3: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v3/ · v2: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v2/ · v1: https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/v1/
 
