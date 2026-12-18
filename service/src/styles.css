@@ -1487,6 +1487,7 @@ button.tm-cell:focus-visible {
   box-shadow: var(--guide-glow), var(--sh-pill);
 }
 
+/* 마스터 S7 규칙(고르지 않은 알약 숨김). 서비스 줄은 P38 D1로 .diorama__pill--faint(sketch.css)를 쓰고 이 규칙은 안 쓴다 — 고정판과의 대조용으로 남김 */
 .diorama__pill--hidden {
   opacity: 0;
   visibility: hidden;
