@@ -12,6 +12,8 @@
 | `v1/` | 옛 범위, A안 목록형(피그마 파일 1, v4 페이지). 비교용으로 남김 |
 | `docs/` | 마스터 첨부(`master-0.8v/`) · Figma 지도 · 열린 문제 · 계획서, 옛 범위의 기준 문서 — 빌드 스펙(`POLARIS_MVP_SPEC.md`), 원본 데이터(`samsung.json`) |
 
+논문 기준: 태그 release-1.0-thesis(e05c019, 시연판) · release-2.0-thesis(e63d0b9, 최종본). /release-2.0/ 주소는 그 뒤로 계속 바뀐다.
+
 ## 시연 (설치 없이)
 
 - **바로 열기:** https://cpkch.github.io/Polaris_Navigator_MVP_v0.1/ → release-1.0으로 넘어간다. 컴퓨터든 휴대폰이든 브라우저만 있으면 된다.

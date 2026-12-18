@@ -111,8 +111,12 @@ export default function Overview({ data, mode = 'demo', notice, shares: given, d
           <div className="sk-topbar">
             <NavBack onBack={onBack} />
           </div>
-          {/* 서비스 줄 P10 · P30: 화면 제목(보이는 h1) — 예시 포트폴리오 · 내 포트폴리오 */}
-          <h1 className="sk-title">{rows ? copyService.titles.mine : copyService.titles.overview}</h1>
+          {/* 서비스 줄 P10 · P30 · P43: 화면 제목(보이는 h1)은 두 길 모두 「내 포트폴리오」. 예시 길에는 제목 옆에 「예시」 표시(시작 화면 트리맵의 표시와 같은 모양, copy_service.start.exampleTag) */}
+          <div className="ov-title">
+            <h1 className="sk-title">{rows ? copyService.titles.mine : copyService.titles.overview}</h1>
+            {/* 표시는 h1 밖에(문서 제목 · 화면 읽기 제목은 「내 포트폴리오」 그대로) */}
+            {!rows && <span className="sk-tag sk-tag--plain ov-title__tag" data-slot="overview.exampleTag">{copyService.start.exampleTag}</span>}
+          </div>
           {d.asOf && <Subtitle text={fill(copy.S5.asOf, { asOf: d.asOf })} />}
         </>
       }

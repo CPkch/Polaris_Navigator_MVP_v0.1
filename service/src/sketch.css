@@ -1590,3 +1590,17 @@
 .atlas .diorama__pill--faint .diorama__pill-share {
   font-weight: 500;
 }
+
+/* P43 — 예시 길 오버뷰 제목 옆 「예시」 표시(시작 화면 트리맵의 .sk-tag--plain과 같은 모양). 제목과 같은 줄, 간격 8, 글자 크기는 표시 기본(제목 글자를 따라 커지지 않게) */
+.ov-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ov-title .sk-title {
+  margin: 0;
+}
+.ov-title__tag {
+  font: 500 13px/16px var(--font);
+}

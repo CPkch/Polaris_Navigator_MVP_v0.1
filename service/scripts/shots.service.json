@@ -6643,5 +6643,68 @@
       ],
       "full": true
     }
+  ],
+  "P43": [
+    {
+      "name": "overview-demo-example-tag",
+      "base": "preview",
+      "path": "#/overview",
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectSelector": [
+        "[data-slot=\"overview.exampleTag\"]",
+        "h1.sk-title"
+      ],
+      "expectText": [
+        "내 포트폴리오",
+        "예시"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "overview-mine-no-tag",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-16T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "7000000",
+                "name": "삼성전자"
+              },
+              {
+                "ticker": "000660",
+                "value": "3000000",
+                "name": "SK하이닉스"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        390
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"overview.exampleTag\"]"
+      ],
+      "expectText": [
+        "내 포트폴리오"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
   ]
 }
