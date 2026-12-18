@@ -5,7 +5,7 @@ import { DEFAULT_TICKER, hasCompanyData } from './companies'
 import { CompanyContext } from './companyContext'
 import { answerNo, answerYes, offerState, press } from './chatScript'
 import { readCompanyState, stateKeys, writeCompanyState, type CompanyState } from './companyState'
-import { canGoBack, entryFrom, historyIndex, isAppEntry, isPendingRoute, openFirst, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
+import { INTRO, canGoBack, entryFrom, historyIndex, isAppEntry, isPendingRoute, openFirst, parentOf, parseHash, pushRoute, replaceRoute, routeTicker, START, toHash, type Route } from './router'
 import { clearSession, initGuide, KEYS, read, write } from './session'
 import { GuideMode } from './components/Guide'
 import Start from './screens/Start'
@@ -35,6 +35,9 @@ import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
 import { companyWeight, type CompanyFrom } from './companyWeight'
 import { peersOf } from './portfolioFacts'
+import { INTRO_SEEN_KEY, introParam, shouldShowIntro } from './intro'
+// 서비스 줄 P33: 인트로 화면은 파일이 있는 빌드에서만 따로 받는다(기본 빌드 묶음에 영상 경로 · 화면 코드가 들어가지 않게)
+const Intro = INTRO ? lazy(() => import('./screens/Intro')) : null
 import { buildMine, decodePortfolioFile, decodeRows, encodePortfolioFile, encodeRows, nameFor, portfolioFileName, safeCopy, withNames, type MineRow } from './mine'
 import { maskIdentifiers } from './maskText'
 import { clearMine, loadMine, safeLocalStorage, saveMine } from './mineStore'
@@ -58,6 +61,25 @@ const scriptOf = (ticker: string) => (companyViewOf(ticker) ?? defaultCompany).v
 // 서비스 줄 P25(사진 읽기 STEP 2): 사진 읽기 빌드(PHOTO_READ=1)에서만 모듈을 지연 로딩한다. 기본 빌드는 false → 죽은 가지라 번들에 없음
 // (번들 검사 기본 모드가 fetch 0 · photoRead 청크 0을 본다). 진입 파일 이름이 청크 이름이 된다(photoRead-*.js).
 const PhotoRead = PHOTO_READ ? lazy(() => import('./photoRead/photoRead')) : null
+
+// 서비스 줄 P33(D8): 처음 열 때 인트로를 보일지 — 파일이 있는 빌드 · 이 기기에서 안 봤음 · 시작 화면으로 들어옴(또는 ?intro=on). ?intro=off는 점검 도구용
+function introSeen(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return true // 저장소를 못 쓰면 매번 보이지 않게 봤음으로 침
+  }
+}
+function markIntroSeen(): void {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1')
+  } catch {
+    /* 저장이 막힌 환경에서는 건너뜀 */
+  }
+}
+function introFirst(first: Route): boolean {
+  return shouldShowIntro({ enabled: INTRO, seen: introSeen(), param: introParam(window.location.search, window.location.hash), routeName: first.name })
+}
 
 function initialRoute(): Route {
   return parseHash(window.location.hash, TICKER)
@@ -204,9 +226,14 @@ export default function App() {
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
     // 서비스 줄 P12: 바로 연 주소(앱이 만들지 않은 항목)가 시작 화면이 아니면 아래에 부모 화면 항목을 넣는다 — 폰의 뒤로가 앱을 닫지 않게(G22)
-    const first = initialRoute()
+    const first0 = initialRoute()
+    const first: Route = first0.name !== 'intro' && introFirst(first0) ? { name: 'intro' } : first0
+    if (first !== first0) {
+      replaceRoute(first)
+      setRoute(first)
+    }
     // 「준비중」 화면(회사 자료 없는 종목)의 부모 = 오버뷰 — 같은 종목의 부모도 「준비중」이라(back()과 같은 규칙)
-    if (!isAppEntry() && first.name !== 'start')
+    if (!isAppEntry() && first.name !== 'start' && first.name !== 'intro')
       openFirst(first, isPendingRoute(first, hasCompany, TICKER) ? { name: 'overview' } : parentOf(first, routeTicker(first, TICKER) ?? TICKER))
     else replaceRoute(first)
     const onPop = () => {
@@ -320,6 +347,19 @@ export default function App() {
         />
       )
     switch (view.name) {
+      case 'intro':
+        // 서비스 줄 P33: 끝나면(건너뛰기 · 시작하기 · 못 불러옴) 봤음으로 적고 시작 화면(저장된 포트폴리오가 있으면 내 포트폴리오)으로 바꿔 넣는다
+        if (!Intro) return <NotFound onHome={() => swap(START)} />
+        return (
+          <Suspense fallback={null}>
+            <Intro
+              onDone={() => {
+                markIntroSeen()
+                swap(mineData ? { name: 'mine' } : START)
+              }}
+            />
+          </Suspense>
+        )
       case 'start':
       case 'sheet':
         return (
@@ -388,7 +428,7 @@ export default function App() {
         // 서비스 줄 P13: 자료 출처 · 오픈소스 라이선스 화면(버전 정보에서 감)
         if (view.page === 'sources') return <InfoSources companies={sourcesOfAll} stockList={stockListInfo(stockList)} onBack={back} />
         if (view.page === 'licenses') return <InfoLicenses onBack={back} />
-        return <Info page={view.page} onBack={back} onWipe={wipeDevice} onInfo={(page) => go({ name: 'info', page })} />
+        return <Info page={view.page} onBack={back} onWipe={wipeDevice} onInfo={(page) => go({ name: 'info', page })} onIntro={INTRO ? () => go({ name: 'intro' }) : undefined} />
       case 'input':
         return (
           <Input

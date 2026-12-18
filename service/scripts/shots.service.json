@@ -5574,5 +5574,146 @@
       ],
       "full": false
     }
+  ],
+  "P33": [
+    {
+      "name": "intro-first-visit",
+      "base": "intro",
+      "path": "#/start",
+      "noIntroGuard": true,
+      "widths": [
+        390
+      ],
+      "expectHash": "#/intro",
+      "expectSelector": ".intro [data-slot=\"intro.start\"]",
+      "expectText": [
+        "건너뛰기",
+        "시작하기"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-poster-mode",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "widths": [
+        320,
+        390
+      ],
+      "expectSelector": "[data-slot=\"intro.stage\"][data-phase=\"poster\"] [data-slot=\"intro.play\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-autoplay",
+      "base": "intro",
+      "path": "#/intro?intro=on",
+      "motion": "allow",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"playing\"], [data-slot=\"intro.stage\"][data-phase=\"ended\"]"
+        }
+      ],
+      "expectSelector": "[data-slot=\"intro.stage\"]:not([data-phase=\"poster\"]):not([data-phase=\"loading\"])",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "intro-skip-then-start",
+      "base": "intro",
+      "path": "#/start",
+      "noIntroGuard": true,
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"intro.skip\"]"
+        },
+        {
+          "click": "[data-slot=\"intro.skip\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"start.ways\"]"
+        },
+        {
+          "reload": true
+        },
+        {
+          "waitFor": "[data-slot=\"start.ways\"]"
+        }
+      ],
+      "expectHash": "#/start",
+      "expectNoSelector": [
+        ".intro"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "intro-replay-from-version",
+      "base": "intro",
+      "path": "#/info/version",
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": "[data-slot=\"info.version.intro\"]"
+        },
+        {
+          "waitFor": ".intro"
+        }
+      ],
+      "expectHash": "#/intro",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "intro-off-param",
+      "base": "intro",
+      "path": "?intro=off#/start",
+      "noIntroGuard": true,
+      "widths": [
+        390
+      ],
+      "expectHash": "#/start",
+      "expectNoSelector": [
+        ".intro"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "default-build-no-intro",
+      "base": "preview",
+      "path": "#/intro",
+      "widths": [
+        390
+      ],
+      "expectText": [
+        "없는 주소"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
   ]
 }

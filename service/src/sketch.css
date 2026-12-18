@@ -1365,3 +1365,108 @@
   color: var(--sk-ink);
   overflow-wrap: anywhere;
 }
+
+/* ════ P33 — 인트로(D8): 이 화면만 어두움. 윗줄 56 · 영상 영역(남는 높이) · 진행 막대 3 · 노랑 주 버튼 · 고지 ════ */
+.atlas--dark {
+  --sk-paper: var(--sk-ink);
+  --sk-face: var(--sk-dark-box);
+  --sk-text: #ffffff;
+  --sk-ink-2: var(--sk-dark-text-2);
+  --sk-ink-3: var(--sk-dark-text-2);
+  --ink: #ffffff;
+  --text-2: var(--sk-dark-text-2);
+  --text-warm: var(--sk-dark-text-2);
+  background: var(--sk-ink);
+  color: #ffffff;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.intro__top {
+  padding: 0 var(--side);
+}
+.intro__brand {
+  margin: 0;
+  font: inherit;
+}
+.atlas--dark .brand-pill,
+.atlas--dark .sk-textlink {
+  color: #ffffff;
+}
+.intro__stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: #0f1714;
+}
+.intro__video {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #0f1714;
+}
+.intro__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--sk-accent);
+  color: var(--sk-ink);
+}
+.intro__sound {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--sk-dark-box);
+  color: #ffffff;
+  font: 700 18px/1 var(--font);
+}
+.intro__bar {
+  height: 3px;
+  background: var(--sk-dark-box);
+}
+.intro__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--sk-accent);
+}
+.intro__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px var(--side) max(16px, env(safe-area-inset-bottom, 0px));
+}
+.btn--accent {
+  background: var(--sk-accent);
+  color: var(--sk-ink);
+}
+.atlas--dark .disclaimer {
+  color: var(--sk-dark-text-2);
+}
+.atlas--dark .sk-textlink:focus-visible,
+.atlas--dark .btn:focus-visible,
+.atlas--dark .intro__sound:focus-visible,
+.atlas--dark .intro__play:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
+}

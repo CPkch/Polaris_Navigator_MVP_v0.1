@@ -20,6 +20,7 @@
 // - 늘 보는 것(P14b): 화면 글자에 「undefined」 · 「NaN」 · 「[object」가 없어야 함(자료 칸이 빠진 채 그려진 흔적 — 가짜 회사 S7에서 「출처 · undefined」를 봄)
 // - seed: {local: {키: 값}, session: {키: 값}} — 처음 열기 전에 저장소에 넣는다. blockStorage: true면 localStorage를 막는다.
 // - blockJs: true면 앱 글(.js)을 받지 않는다(「읽는 중」 상태, L07). 그때 생기는 불러오기 오류는 세지 않는다.
+// - motion: 'allow'면 기기 「움직임 줄이기」 끔(기본은 켬 — 인트로 자동 재생 시험용, P33). noIntroGuard: true면 인트로 「봤음」을 미리 넣지 않음(처음 방문 시험)
 // - forceDark: true면 기기 다크 모드 + 강제 다크(Chromium --blink-settings=forceDarkModeEnabled=true — WebView의 자동 어둡게 하기와 같은 장치)로
 //   열고, 보이는 화면의 평균 밝기가 128 이상(밝은 화면 그대로)인지 본다(P08 — index.html meta color-scheme "only light").
 // 결과: shots/loop/<스텝>-<이름>-<폭>.png(git이 무시) + shots/loop/<스텝>-report.json. 문제가 있으면 exit 1.
@@ -46,6 +47,8 @@ const BASE = {
   alt: process.env.ALT_URL ?? 'http://localhost:4473/',
   // 서비스 줄 P25: 사진 읽기 빌드(PHOTO_READ=1 npx vite build --outDir dist-read → npx vite preview --outDir dist-read --port 4573)
   read: process.env.READ_URL ?? 'http://localhost:4573/',
+  // 서비스 줄 P33: 인트로 파일을 넣은 빌드(public/intro/ 두 파일 → npx vite build --outDir dist-intro → preview --port 4673)
+  intro: process.env.INTRO_URL ?? 'http://localhost:4673/',
 }
 const out = join(root, 'shots', 'loop')
 mkdirSync(out, { recursive: true })
@@ -286,7 +289,9 @@ for (const t of targets) {
     continue
   }
   for (const width of t.widths ?? [390, 320]) {
-    const ctx = await (t.forceDark ? darkBrowser : browser).newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: 'reduce', ...(t.forceDark ? { colorScheme: 'dark' } : {}) })
+    const ctx = await (t.forceDark ? darkBrowser : browser).newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', reducedMotion: t.motion === 'allow' ? 'no-preference' : 'reduce', ...(t.forceDark ? { colorScheme: 'dark' } : {}) })
+    // 서비스 줄 P33: 인트로가 랩에 끼어들지 않게(인트로 랩은 ?intro=on 으로 직접 연다)
+    if (!t.noIntroGuard) await ctx.addInitScript(() => { try { localStorage.setItem('polaris-service-intro-v1', '1') } catch {} })
     if (t.blockStorage) {
       await ctx.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } })

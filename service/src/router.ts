@@ -11,6 +11,7 @@ export type InfoPage = (typeof INFO_PAGES)[number]
 export const START_INFO_PAGES = ['terms', 'privacy', 'contact', 'version'] as const satisfies readonly InfoPage[]
 
 export type Route =
+  | { name: 'intro' } // 서비스 줄 P33(D8): 인트로 영상(파일이 있는 빌드에서만, __INTRO__)
   | { name: 'start' } // S1
   | { name: 'sheet' } // S2 — S1 위에 시트
   | { name: 'album' } // S2b
@@ -35,6 +36,8 @@ export type ReadStep = 'consent' | 'photo' | 'confirm'
 export const PHOTO_READ: boolean = typeof __PHOTO_READ__ !== 'undefined' && __PHOTO_READ__ === true
 
 export const START: Route = { name: 'start' }
+// 인트로를 넣는 빌드인지(vite define __INTRO__ — public/intro/intro.mp4 · intro_poster.webp가 둘 다 있을 때). 정의되지 않은 곳(시험)에서는 켬
+export const INTRO: boolean = typeof __INTRO__ === 'undefined' || __INTRO__ === true
 
 // 종목 코드(6자리 숫자 · 대문자)
 const TICKER_RE = /^[0-9A-Z]{6}$/
@@ -60,6 +63,8 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
   const badTicker = parts[1] !== undefined && !TICKER_RE.test(parts[1])
   if (badTicker && ['company', 'analysis', 'chat', 'quiz', 'done'].includes(parts[0])) return { name: 'notfound', path }
   switch (parts[0]) {
+    case 'intro':
+      return INTRO && parts.length === 1 ? { name: 'intro' } : { name: 'notfound', path }
     case 'start':
       return parts[1] === 'sheet' ? { name: 'sheet' } : START
     case 'album':
@@ -113,6 +118,8 @@ export function parseHash(hash: string, defaultTicker = '005930'): Route {
 export function toHash(route: Route): string {
   const e = encodeURIComponent
   switch (route.name) {
+    case 'intro':
+      return '#/intro'
     case 'start':
       return '#/start'
     case 'sheet':
@@ -146,6 +153,8 @@ export function toHash(route: Route): string {
 // 주소로 바로 열었을 때 뒤로 버튼이 갈 곳(마스터 3장 표). 앱 안 기록이 있으면 기록으로 뒤로 간다.
 export function parentOf(route: Route, ticker = '005930'): Route {
   switch (route.name) {
+    case 'intro':
+      return START
     case 'start':
     case 'sheet':
     case 'album':

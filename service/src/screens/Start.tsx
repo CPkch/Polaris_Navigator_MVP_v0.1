@@ -7,6 +7,7 @@ import { copy, copyService } from '../copy'
 import { START_INFO_PAGES, type InfoPage } from '../router'
 import { Icon } from '../icons'
 import Treemap from '../components/Treemap'
+import AtlasMark from '../components/AtlasMark'
 import { tone } from '../data'
 import { fill } from '../text'
 import { demo, groupTotals, type GroupTotal } from '../demo'
@@ -33,22 +34,6 @@ export interface StartProps {
   onMine?: () => void
   // 서비스 줄 P32: 저장된 포트폴리오의 산업 묶음(요약 카드: 종목 수 · 산업 수 · 누적 막대 · 상위 산업). 없으면 카드 없음
   mineGroups?: GroupTotal[]
-}
-
-// 이름표 옆 표식(인라인 SVG): 땅 색 네 칸 + 표식 점. 글자 · 로고 없음
-function AtlasMark() {
-  return (
-    <svg className="s1-mark" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="1" y="1" width="15" height="17" rx="3" fill="var(--ind-land-1)" />
-      <rect x="17" y="1" width="10" height="9" rx="3" fill="var(--ind-land-2)" />
-      <rect x="17" y="11" width="10" height="7" rx="3" fill="var(--ind-land-3)" />
-      <rect x="1" y="19" width="26" height="8" rx="3" fill="var(--ind-land-4)" />
-      <rect x="4" y="4" width="5" height="5" rx="1" fill="var(--ind-1)" />
-      <rect x="20" y="3" width="4" height="4" rx="1" fill="var(--ind-2)" />
-      <rect x="20" y="12" width="4" height="4" rx="1" fill="var(--ind-3)" />
-      <rect x="4" y="21" width="4" height="4" rx="1" fill="var(--ind-4)" />
-    </svg>
-  )
 }
 
 // 시트가 닫힌 직후 이 시간 동안은 드롭존 누름(손가락 · 마우스)을 받지 않는다 — 어두운 곳을 두 번 누르면 닫히자마자 다시 열리던 문제(v5).
