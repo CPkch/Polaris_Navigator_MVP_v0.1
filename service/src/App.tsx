@@ -33,7 +33,7 @@ import { stockList } from './stockList'
 import { demo, groupTotals } from './demo'
 import { treemapInput } from './holdings'
 import { stockDisplay } from './tmlayout'
-import { companyWeight, type CompanyFrom } from './companyWeight'
+import { companyWeight, pendingWeight, type CompanyFrom } from './companyWeight'
 import { peersOf } from './portfolioFacts'
 import { INTRO_SEEN_KEY, introParam, shouldShowIntro } from './intro'
 import { canGenerate } from './dioramaGen/contract'
@@ -349,8 +349,8 @@ export default function App() {
           name={nameOf({ ticker: viewTicker })}
           code={viewTicker}
           industry={choices.find((c) => c.ticker === viewTicker)?.industryName}
-          weight={companyWeight(viewTicker, from, demo.holdings, mineShown) ?? undefined}
-          peers={from === 'mine' && mineData ? peersOf(viewTicker, groupTotals(mineData)) : undefined}
+          weight={pendingWeight(viewTicker, from, demo.holdings, mineShown) ?? undefined}
+          peers={from !== 'demo' && mineData ? peersOf(viewTicker, groupTotals(mineData)) : undefined}
           gen={genFor(viewTicker)}
           onBack={back}
         />

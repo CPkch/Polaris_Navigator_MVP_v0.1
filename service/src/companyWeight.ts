@@ -25,3 +25,15 @@ export function companyWeight(
   if (from === 'mine') return mineShown?.get(ticker)?.text ?? null
   return null
 }
+
+// 서비스 줄 P36a: 설명 없는 회사(준비중) 화면의 「내 비중」. 포트폴리오에서 눌러 들어오면 from='mine', 새로 고침 · 주소로 바로 열면 from=null인데
+// 기기에 저장된 포트폴리오(mineShown)가 있으면 세 길 모두 같은 값을 보여야 한다. 예시 길(from='demo')은 시연 값. 저장된 것이 없으면 null(가짜 값 금지).
+export function pendingWeight(
+  ticker: string,
+  from: CompanyFrom | null,
+  demoHoldings: readonly DemoHolding[],
+  mineShown: ReadonlyMap<string, { text: string }> | null,
+): string | null {
+  if (from === 'demo') return companyWeight(ticker, 'demo', demoHoldings, mineShown)
+  return mineShown?.get(ticker)?.text ?? null
+}

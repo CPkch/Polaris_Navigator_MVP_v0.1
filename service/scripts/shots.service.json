@@ -6094,5 +6094,251 @@
       ],
       "full": false
     }
+  ],
+  "P36": [
+    {
+      "name": "pending-weight-click",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": ".sk-rowlist .sk-lrow[data-stock=\"105560\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"pending.facts\"]"
+        }
+      ],
+      "expectText": [
+        "내 비중 0.4%"
+      ],
+      "expectSelector": "[data-slot=\"pending.weight\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-weight-reload",
+      "base": "preview",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": ".sk-rowlist .sk-lrow[data-stock=\"105560\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"pending.facts\"]"
+        },
+        {
+          "reload": true
+        },
+        {
+          "waitFor": "[data-slot=\"pending.facts\"]"
+        }
+      ],
+      "expectHash": "#/company/105560",
+      "expectText": [
+        "내 비중 0.4%"
+      ],
+      "expectSelector": "[data-slot=\"pending.weight\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "pending-weight-direct",
+      "base": "preview",
+      "path": "#/company/105560",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        360,
+        390
+      ],
+      "expectText": [
+        "내 비중 0.4%",
+        "같은 산업의 내 종목"
+      ],
+      "expectSelector": "[data-slot=\"pending.weight\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "pending-no-saved-no-weight",
+      "base": "preview",
+      "path": "#/company/105560",
+      "widths": [
+        390
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"pending.weight\"]",
+        "[data-slot=\"pending.peers\"]"
+      ],
+      "expectSelector": "[data-slot=\"pending.facts\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "source-dark-card-contrast",
+      "base": "preview",
+      "path": "#/source/verdict",
+      "widths": [
+        320,
+        390
+      ],
+      "expectSelector": ".source__claim-label",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "tap-text-links",
+      "base": "preview",
+      "path": "#/company/005930",
+      "widths": [
+        390
+      ],
+      "expectSelector": ".source-line",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
   ]
 }

@@ -26,7 +26,7 @@ import { industryColors, IND_PALETTE, IND_REST } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { industryDisplay, stockDisplay } from '../src/tmlayout.ts'
-import { companyWeight, parseFrom } from '../src/companyWeight.ts'
+import { companyWeight, parseFrom, pendingWeight } from '../src/companyWeight.ts'
 import { peersOf, rowWeights, summarize } from '../src/portfolioFacts.ts'
 import { checkBundle, KEY_PREFIXES, NETWORK_APIS, NOT_KEYS, sourceUrlsOf } from './check-bundle.mjs'
 import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
@@ -1194,4 +1194,14 @@ test('P32 peersOf: 같은 산업 묶음의 다른 종목 이름(비중 큰 순),
   assert.deepEqual(peersOf('005930', groups), ['SK하이닉스'])
   assert.deepEqual(peersOf('035720', groups), [])
   assert.deepEqual(peersOf('999999', groups), [])
+})
+
+// ── 서비스 줄 P36a: 설명 없는 회사의 「내 비중」 — 눌러 들어오기(mine) · 새로 고침 · 주소로 바로 열기(null) 모두 같은 값, 저장된 것이 없으면 없음
+test('P36a pendingWeight: 세 길 같은 값, 예시 길은 시연 값, 저장 없으면 null', () => {
+  const shown = new Map([['105560', { text: '0.4' }], ['005930', { text: '70' }]])
+  assert.equal(pendingWeight('105560', 'mine', demo.holdings, shown), '0.4')
+  assert.equal(pendingWeight('105560', null, demo.holdings, shown), '0.4', '새로 고침 · 주소로 바로 열기')
+  assert.equal(pendingWeight('005930', 'demo', demo.holdings, shown), '40', '예시 길은 시연 값')
+  assert.equal(pendingWeight('105560', null, demo.holdings, null), null, '저장된 포트폴리오 없음 → 줄 없음')
+  assert.equal(pendingWeight('999999', null, demo.holdings, shown), null, '포트폴리오에 없는 종목')
 })
