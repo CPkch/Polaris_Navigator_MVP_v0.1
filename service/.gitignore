@@ -1,0 +1,20 @@
+# service/ 전용(루트 .gitignore의 node_modules/ · dist/ · shots/ · dist-file/ · release/는 그대로 적용됨)
+.env
+.env.*
+test-results/
+playwright-report/
+dist-alt/
+# 플레이스토어 서명 키 · 포장 결과(서비스 줄 P02 — 키는 저장소 밖 암호 관리자에 둔다)
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+keystore.properties
+android/app/release/
+*.aab
+*.apk
+
+# 검수 시트(scripts/review-sheet.mjs가 만듦 — 판정은 저장소 밖에서, P17)
+review/
+dist-read/

@@ -1,0 +1,142 @@
+{
+  "_note": "서비스 줄(service/)에서 새로 만든 화면 · 부품의 글자. 스케치 규칙: 화면 제목 1개, 입력칸 이름표, 버튼 글자, 오류 한 줄까지만. 금지어 검사 대상.",
+  "treemap": {
+    "other": "그 밖 {n}개",
+    "drawn": "트리맵에 그린 몫 {map}% · 작은 종목 {n}개 {small}%",
+    "empty": "종목이 없어요"
+  },
+  "pending": {
+    "_note": "서비스 줄 P20 · P32: 회사 설명이 아직 없는 종목의 화면 — 이미 가진 사실(코드 · 산업 · 내 비중 · 같은 산업의 내 종목)을 이름표와 함께, 지어낸 문장 없음",
+    "status": "준비중",
+    "code": "종목 코드",
+    "industry": "산업",
+    "weight": "내 비중 {weight}%",
+    "peers": "같은 산업의 내 종목"
+  },
+  "start": {
+    "_note": "S1 시작 화면(서비스 줄 L03 · P30): 사진을 받지 않으므로 사진 길은 「예시로 보기」. 큰 제목은 사실에 맞는 임시 글자(사람이 나중에 고침). continue = 저장된 포트폴리오가 있는 사람의 주 버튼(P30 D5).",
+    "title": "보유 종목으로\n산업 쏠림 보기",
+    "example": "예시로 보기",
+    "continue": "내 포트폴리오 보기",
+    "summary": "종목 {n}개 · 산업 {m}개",
+    "rest": "그 밖 산업 {n}개",
+    "exampleTag": "예시"
+  },
+  "input": {
+    "title": "직접 입력",
+    "stock": "종목",
+    "amount": "평가금액(원)",
+    "pick": "종목 고르기",
+    "searchHint": "이름 · 코드 · 초성",
+    "noResult": "찾는 종목이 없어요",
+    "change": "바꾸기",
+    "unlisted": "{name} (목록에 없음)",
+    "add": "종목 추가",
+    "remove": "지우기",
+    "submit": "트리맵 보기",
+    "errors": {
+      "empty": "종목을 하나 이상 넣어 주세요",
+      "pick": "{n}번째 줄 종목을 골라 주세요",
+      "missing": "{name} 평가금액을 넣어 주세요",
+      "notNumber": "{name} 평가금액은 숫자로 넣어 주세요",
+      "negative": "{name} 평가금액은 0보다 커야 해요",
+      "zero": "{name} 평가금액은 0보다 커야 해요",
+      "duplicate": "같은 종목이 두 줄에 있어요: {name}",
+      "tooBig": "{name} 평가금액이 너무 커요"
+    },
+    "clear": "저장한 포트폴리오 지우기",
+    "importFile": "파일에서 불러오기",
+    "exportFile": "파일로 내보내기",
+    "importFailed": "불러올 수 없는 파일이에요",
+    "unit": "원",
+    "weightHint": "비중 {p}%"
+  },
+  "mine": {
+    "saveFailed": "이 기기에 저장하지 못했어요",
+    "unlisted": "목록에 없는 종목",
+    "hasSummary": "설명 있음"
+  },
+  "titles": {
+    "_note": "서비스 줄 P10 · P30: 화면 제목(h1). reading · analysis는 숨은 제목(화면 읽기 프로그램 · 문서 제목용, 보이지 않음). overview · mine은 P30부터 보이는 제목(.sk-title)",
+    "reading": "사진 읽는 중",
+    "overview": "예시 포트폴리오",
+    "mine": "내 포트폴리오",
+    "analysis": "{name} 기업 분석"
+  },
+  "boot": {
+    "loading": "읽는 중",
+    "noscript": "자바스크립트를 켜야 열려요"
+  },
+  "notFound": {
+    "title": "없는 주소예요",
+    "home": "처음으로"
+  },
+  "error": {
+    "_note": "그리기 오류 대체 화면(서비스 줄 P01): 제목 1 + 버튼 1",
+    "title": "화면을 열지 못했어요",
+    "home": "처음으로"
+  },
+  "info": {
+    "terms": "이용약관",
+    "privacy": "개인정보 처리방침",
+    "contact": "문의",
+    "version": "버전 정보",
+    "sources": "자료 출처",
+    "licenses": "오픈소스 라이선스",
+    "wipe": "이 기기의 내 자료 모두 지우기",
+    "wipeConfirm": "한 번 더 누르면 모두 지워요",
+    "wipeDone": "이 기기의 내 자료를 지웠어요",
+    "wipeFailed": "지우지 못했어요",
+    "versionLine": "버전 {version} · {commit} · {date}"
+  },
+  "infoNav": "안내",
+  "sources": {
+    "_note": "서비스 줄 P13: 자료 출처 화면 이름표. 값(문서 이름 · 날짜 · 주소)은 자료 파일에서 읽음",
+    "companies": "회사 자료",
+    "stockList": "종목 목록",
+    "checked": "확인한 날 {date}",
+    "asOf": "기준일 {date}",
+    "count": "{n}종목",
+    "industryCount": "{n}개 산업"
+  },
+  "photoRead": {
+    "_note": "서비스 줄 P25(사진 읽기 STEP 2): 동의 → 사진 고르기 · 가리기 · 미리보기 → 읽기 → 확인. 동의 문구 본문(consentBody)은 사람이 씀 — 비어 있으면 읽기 서버가 있는 빌드에서 「동의하고 계속」을 막는다. STEP 2는 가짜 읽기(시연 표)",
+    "start": "사진으로 넣기",
+    "title": "사진으로 넣기",
+    "consentBody": "",
+    "consentMissing": "동의 문구가 아직 없어요",
+    "agree": "동의하고 계속",
+    "manualInstead": "직접 입력하기",
+    "photoTitle": "사진 가리기",
+    "pick": "사진 고르기",
+    "canvas": "고른 사진",
+    "boxes": "상자",
+    "keepBox": "표 영역",
+    "maskBox": "가릴 곳",
+    "clearBoxes": "상자 지우기",
+    "apply": "가리기 적용",
+    "sizeLine": "보낼 그림 {w}×{h} · {kb}KB",
+    "redo": "다시 고르기",
+    "send": "이 사진으로 읽기",
+    "reading": "읽는 중",
+    "errOpen": "이 사진은 열 수 없어요",
+    "errNoKeep": "표 영역 상자를 먼저 그려 주세요",
+    "errPaint": "가리기를 확인하지 못했어요",
+    "errBig": "사진이 너무 커요",
+    "errRead": "종목 표를 찾지 못했어요",
+    "errOff": "지금은 사진 읽기를 쓸 수 없어요",
+    "confirmTitle": "읽은 종목",
+    "recheck": "다시 확인",
+    "unlisted": "목록에 없음 · 직접 고르기",
+    "unreadLine": "못 읽은 줄 {n}개",
+    "none": "읽은 줄이 없어요",
+    "accept": "입력 줄로 넣기"
+  },
+  "diorama": {
+    "_note": "서비스 줄 P26: #/mine 트리맵 카드 위 버튼 하나(디오라마 켬 · 끔 — 글자로 상태를 보임). 켜도 꺼도 숫자 · 배치는 같고 그림만 바뀜",
+    "toggle": "디오라마 · {state}",
+    "on": "켬",
+    "off": "끔",
+    "svgLabel": "디오라마 트리맵"
+  }
+}

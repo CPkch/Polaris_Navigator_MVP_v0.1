@@ -1,0 +1,1367 @@
+/* 서비스 줄(service/) 새 모습 「지도책」 스타일 — service/CLAUDE.md 「새 모습 규칙」(12/18).
+   종이 바탕 · 먹초록 글자 · 산업 땅 색(칸 · 칩) · 표식 색(점 · 건물) · 인라인 SVG 아이콘. 그러데이션 · 움직임 없음.
+   색 값은 이 맨 위 --sk-* · --ind-land-* 변수에만 둔다(디자이너가 이 블록만 갈아 끼우면 전체가 따라온다). 클래스는 sk- 로 시작.
+   옛 「새 화면 스케치 규칙」(흰 바탕 · 회색 선 상자)의 부품 이름은 그대로 두고 .atlas 범위에서 값만 덮는다. */
+:root {
+  /* 서비스 줄 P08: 밝은 화면만(index.html meta color-scheme와 같은 뜻 — 입력칸 · 고르기 상자 같은 기본 부품도 밝게). 다크 모드는 F35 결정 뒤 */
+  color-scheme: only light;
+  --sk-bg: #ffffff;
+  --sk-line: #8e8e93; /* 1px 회색 선. 흰 바탕 대비 3.3:1 — 입력칸 · 상자 경계가 보이게 */
+  --sk-text: var(--ink); /* 먹색 */
+  --sk-text-2: var(--text-2); /* 회색 글자(흰 바탕 대비 5.1:1) */
+  --sk-tap: 44px; /* 누르는 자리 최소 */
+
+  /* ── 새 모습 「지도책」(서비스 줄 P28, 12/18 디자인 지시서 4절). 값은 여기에만. .atlas 범위의 화면에서 쓴다 ── */
+  --sk-paper: #f1f3ef; /* 바탕(종이) — 먹색 글자와 14.8:1 */
+  --sk-face: #ffffff; /* 면: 카드 · 입력칸 */
+  --sk-pressed: #e7ebe4; /* 목록 줄 사이 선 · 눌린 바탕 */
+  --sk-ink: #17211d; /* 글자 기본 · 주 버튼 바탕 */
+  --sk-ink-2: #46524c; /* 보조 글자(바탕 7.3:1) */
+  --sk-ink-3: #5f6b65; /* 설명 글자 · 고지(바탕 4.98:1) */
+  --sk-line-soft: #d5dad3; /* 구분선 */
+  --sk-line-chip: #c9d0c8; /* 칩 · 타일 테두리 */
+  --sk-line-strong: #8c968f; /* 입력칸 · 보조 버튼 테두리(흰 면 3.05:1) */
+  --sk-accent: #f5c64a; /* 강조(노랑): 표 영역 테두리 · 진행 막대 */
+  --sk-accent-soft: #fbe7a9; /* 찾은 글자 바탕 · 「다시 확인」 딱지 */
+  --sk-row-mark: #fff8e1; /* 다시 확인할 줄의 바탕 */
+  --sk-dark-box: #2e3a35;
+  --sk-dark-text-2: #c9d2cb;
+  /* 산업 색 쌍 — 땅(칸 · 칩 바탕). 표식(점 · 막대 · 건물)은 styles.css --ind-1~6, 배정 규칙은 industryColor.ts 그대로. 잇는 함수는 atlasColor.ts */
+  --ind-land-1: #bde3d5;
+  --ind-land-2: #f4d7a8;
+  --ind-land-3: #cbd5f5;
+  --ind-land-4: #ddcdf0;
+  --ind-land-5: #dce3a6;
+  --ind-land-6: #e3d6c8;
+  --ind-land-rest: #dde1dc;
+  --ind-mark-rest: #59625c;
+}
+
+/* ── 공통 스케치 부품(L02~) ── */
+/* 새 화면의 시트: 흰 바탕 */
+.sk-sheet {
+  background: var(--sk-bg);
+}
+
+/* 화면 제목 1개 */
+.sk-title {
+  margin: 12px 0 0;
+  font: var(--t-title);
+  color: var(--sk-text);
+  overflow-wrap: anywhere;
+}
+
+/* 그림 · 꾸밈 자리: 점선 상자 + 자리 이름 */
+.sk-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  border: 1px dashed var(--sk-line);
+  color: var(--sk-text-2);
+  font: var(--t-label);
+}
+
+
+/* 상태 한 줄(준비중 · 빈 값 · 읽는 중 · 실패) */
+.sk-status {
+  font: var(--t-body);
+  color: var(--sk-text-2);
+}
+
+/* ── 트리맵 아래 「작은 종목」 줄(L01 고침 A): 트리맵에 칸을 못 낸 종목. 머리(개수 · 합계) + 이름 · 숫자 칩, 누르는 자리 44 ── */
+.sk-small {
+  margin-top: 12px;
+}
+
+.sk-small__head {
+  margin: 0 0 8px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+
+.sk-small__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-small__item {
+  max-width: 100%;
+}
+
+.sk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-caption);
+  text-align: left;
+}
+
+.sk-chip__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-chip__pct {
+  flex: none;
+  color: var(--sk-text-2);
+}
+
+/* ── 직접 입력(#/input, L03): 줄마다 상자 — 「종목」 / 고르기 + 지우기 / 「평가금액(원)」 / 입력칸 ── */
+.sk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+}
+
+/* 이름표는 칸 위 한 줄, 고르기 옆에 지우기, 금액 칸은 한 줄을 다 쓴다(320 화면에서도 「1,234,567,890」이 다 보이게) */
+.sk-row > .sk-label {
+  grid-column: 1 / -1;
+}
+
+.sk-row > .sk-label + .sk-input {
+  grid-column: 1 / -1;
+}
+
+.sk-row > .sk-label:not(:first-child) {
+  margin-top: 4px;
+}
+
+.sk-row__remove {
+  font: var(--t-caption);
+}
+
+.sk-label {
+  font: var(--t-caption);
+  color: var(--sk-text-2);
+  white-space: nowrap;
+}
+
+/* 입력 글자 16px(폰이 확대하지 않게), 높이 44 */
+.sk-select,
+.sk-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  border-radius: 0;
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: 400 16px/22px var(--font);
+}
+
+/* 오류 줄: 색 없이 굵은 먹색 테두리로 자리만 */
+.sk-select[aria-invalid='true'],
+.sk-input[aria-invalid='true'] {
+  outline: 2px solid var(--sk-text);
+  outline-offset: -2px;
+}
+
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sk-tap);
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-body-strong);
+  white-space: nowrap;
+}
+
+.sk-btn:active {
+  opacity: 0.7;
+}
+
+.sk-btn:disabled {
+  color: var(--sk-text-2);
+}
+
+.sk-btn--wide {
+  width: 100%;
+}
+
+/* 화면의 주 동작 하나: 색 없이 굵은 먹색 테두리 */
+.sk-btn--primary {
+  border: 2px solid var(--sk-text);
+  font-weight: 700;
+}
+
+/* 오류 한 줄 */
+.sk-error {
+  margin: 0;
+  font: var(--t-body-strong);
+  color: var(--sk-text);
+}
+
+/* ── 회사 판의 스케치 칸(L03): 그림이 없는 종목 — 점선 그림 자리 + 이름 · 비중, 기존 판 칸과 같은 높이 ── */
+.sk-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 124px;
+  padding: 8px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  text-align: left;
+}
+
+.sk-tile:active {
+  opacity: 0.7;
+}
+
+.sk-tile__slot {
+  flex: 1;
+  min-height: 0;
+}
+
+.sk-tile__label {
+  overflow: hidden;
+  font: var(--t-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── S1 「직접 포트폴리오 입력하기」(L03): 기존 자리(누르는 자리 334×98) 안에 스케치 버튼 모양 — 누를 수 있게 보이도록 ── */
+.sk-linked {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sk-tap);
+  padding: 0 16px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-body-strong);
+}
+
+/* ── 「읽는 중」(L07): 앱 글이 오기 전 index.html #root 안의 한 줄(src/boot.ts) ── */
+.sk-boot {
+  padding: 24px;
+}
+
+/* ── 안내 화면으로 가는 줄(L08, 시작 화면 아래): 글자 버튼 넷, 누르는 자리 44 ── */
+.sk-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 4px;
+}
+
+.sk-link {
+  min-width: var(--sk-tap);
+  min-height: var(--sk-tap);
+  padding: 0 8px;
+  color: var(--sk-text-2);
+  font: var(--t-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── 그리기 오류 대체 화면(P01): 앱 부품(Screen) 없이 — 제목 1 + 버튼 1 + 고지 ── */
+.sk-fallback {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--sk-bg);
+}
+.sk-fallback .disclaimer {
+  margin-top: auto;
+}
+
+/* ── 서비스 줄 P10: 숨은 제목 · 화면 바뀔 때 초점 ── */
+/* 화면에는 보이지 않고 화면 읽기 프로그램 · 문서 제목에만 쓰는 제목(큰 제목이 없는 화면의 h1) */
+.sk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* 화면이 바뀌어 앱이 제목으로 옮긴 초점(App.tsx) — 누르는 것이 아니라 읽기용이라 테두리를 그리지 않는다 */
+[data-route-focus]:focus {
+  outline: none;
+}
+
+/* ── 서비스 줄 P13: 안내 화면 절 · 이름표-값 줄 · 사용 허락 글 ── */
+.sk-section {
+  margin: 0 0 20px;
+}
+.sk-section__title {
+  margin: 0 0 8px;
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+.sk-kv {
+  margin: 0 0 12px;
+}
+.sk-kv__name {
+  margin: 0 0 4px;
+  font: var(--t-body);
+  font-weight: 700;
+  color: var(--sk-text);
+}
+.sk-kv__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-kv__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--sk-line);
+}
+.sk-kv__label {
+  font: var(--t-label);
+  color: var(--sk-text-2);
+}
+.sk-kv__value {
+  font: var(--t-body);
+  color: var(--sk-text);
+  overflow-wrap: anywhere;
+}
+.sk-kv__link {
+  align-self: flex-start;
+}
+.sk-links--left {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+.sk-pre {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--sk-line);
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--sk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--sk-bg);
+}
+
+/* ── 서비스 줄 P14: 그림 없는 회사의 S6 · S7 머리(갈래 줄) ── */
+.sk-hero {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 116px 24px 16px; /* 뒤로 버튼(60 + 40) 아래부터 */
+  background: var(--sk-bg);
+}
+.sk-hero > .back-btn {
+  position: absolute;
+  top: 60px; /* 디오라마의 뒤로 버튼과 같은 높이(상태줄 아래) */
+  left: 24px;
+}
+.sk-seglist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 1px solid var(--sk-line);
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-label);
+}
+.sk-seg--on {
+  border-color: var(--sk-text);
+  border-width: 2px;
+}
+.sk-seg__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seg);
+}
+.sk-seg__share {
+  font-weight: 700;
+}
+
+/* ── 서비스 줄 P19: 종목 찾기 입력(고르기 상자 대신) ── */
+.sk-chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--sk-tap);
+  padding: 0 0 0 12px;
+  border: 1px solid var(--sk-line);
+  font: var(--t-body);
+  color: var(--sk-text);
+}
+.sk-chosen__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-chosen__change {
+  flex: 0 0 auto;
+  border: 0;
+  border-left: 1px solid var(--sk-line);
+  font: var(--t-caption);
+}
+.sk-results {
+  grid-column: 1 / -1;
+}
+.sk-results__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sk-line);
+}
+.sk-results__list > li + li {
+  border-top: 1px solid var(--sk-line);
+}
+.sk-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--sk-tap);
+  padding: 0 12px;
+  border: 0;
+  background: var(--sk-bg);
+  color: var(--sk-text);
+  font: var(--t-body);
+  text-align: left;
+}
+.sk-result__code {
+  flex: 0 0 auto;
+  font: var(--t-caption);
+  color: var(--sk-text-2);
+}
+.sk-results__none {
+  padding: 12px 0 0;
+}
+
+/* ── 서비스 줄 P20: 「준비중」 화면의 사실 줄(이름표 · 값) ── */
+.sk-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+.sk-facts > dt {
+  font: var(--t-caption);
+  color: var(--sk-text-2);
+}
+.sk-facts > dd {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--sk-text);
+}
+
+/* P19b: 찾기 입력은 고르기 상자가 있던 자리(첫 칸, 옆에 지우기). 금액 칸만 한 줄을 다 쓴다 */
+.sk-row > .sk-label + .sk-search {
+  grid-column: 1 / 2;
+}
+
+/* ── 서비스 줄 P23: 파일 입력은 숨기고(버튼이 대신 엶) ── */
+.sk-hidden-file {
+  display: none;
+}
+
+/* ── 사진 읽기(서비스 줄 P25, 스케치): 동의 자리 · 화면 canvas(줄인 사본 그대로, 끌어서 상자) · 모드 버튼 · 읽은 줄 목록 */
+.sk-slot--consent {
+  min-height: 120px;
+}
+.pr-consent {
+  white-space: pre-wrap;
+}
+.pr-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--sk-line);
+  color: var(--sk-text); /* canvas가 상자를 그릴 때 읽는 먹색 */
+  touch-action: none; /* 끌어서 상자 그리기 — 스크롤로 새지 않게 */
+}
+.pr-modes {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pr-modes .sk-btn {
+  flex: 1 1 0;
+}
+.sk-btn[aria-pressed='true'] {
+  border: 2px solid var(--sk-text);
+  font-weight: 700;
+}
+.pr-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.pr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--sk-tap);
+  border-bottom: 1px solid var(--sk-line);
+  font: var(--t-body);
+  color: var(--sk-text);
+}
+.pr-row__name {
+  overflow-wrap: anywhere;
+}
+.pr-row__amount {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.pr-recheck {
+  color: var(--sk-text-2);
+}
+
+/* ── 디오라마 트리맵(서비스 줄 P26, 스케치): 토글 버튼 하나 · 같은 .tm 자리에 SVG. 색은 산업 색(--tone)만, 그늘은 먹색 반투명, 움직임 없음 */
+.dio-toggle {
+  margin-bottom: 8px;
+}
+.dio {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--tm-card);
+}
+.dio-cell {
+  fill: var(--tone, var(--ind-rest));
+  fill-opacity: 0.72;
+  stroke: var(--tm-card);
+  stroke-width: 1;
+}
+.dio-box {
+  fill: none;
+  stroke: var(--tm-card);
+  stroke-width: 2;
+}
+.dio-face {
+  fill: var(--tone, var(--ind-rest));
+  stroke: var(--tm-card);
+  stroke-width: 0.6;
+}
+.dio-shade {
+  fill: var(--ink);
+}
+.dio-shade--left {
+  fill-opacity: 0.3;
+}
+.dio-shade--right {
+  fill-opacity: 0.14;
+}
+.dio-label text {
+  font: 700 11px/1 var(--font);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--sk-face);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.dio-num circle {
+  fill: var(--ink);
+  stroke: var(--sk-face);
+  stroke-width: 1.5px;
+}
+.dio-num text {
+  font: 700 10px/1 var(--font);
+  fill: var(--sk-face);
+  stroke: none;
+}
+/* 아래 판의 번호표(디오라마 켬일 때만) — 구획의 번호와 같은 수 */
+.dio-tile-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--sk-face);
+  font: 700 11px/20px var(--font);
+  text-align: center;
+}
+.sk-tile {
+  position: relative;
+}
+
+
+/* ════ 새 모습 「지도책」(서비스 줄 P28, 12/18 디자인 지시서 4 · 5절) — .atlas 를 단 화면에만. 예시 흐름 화면(18장)은 그대로 ════ */
+.atlas {
+  --sk-bg: var(--sk-face);
+  --sk-text: var(--sk-ink);
+  --sk-text-2: var(--sk-ink-2);
+  --sk-line: var(--sk-line-strong);
+  --ind-rest: var(--ind-mark-rest);
+  /* P30: 기존 화면(S1~S13)의 마스터 토큰을 새 모습 값으로 다시 잇는다 — 화면 파일은 그대로, 값만 바뀜 */
+  --bg-canvas: var(--sk-paper);
+  --bg-sheet: var(--sk-paper);
+  --bg-card: var(--sk-face);
+  --bg-subtle: var(--sk-face);
+  --bg-field: var(--sk-pressed);
+  --ink: var(--sk-ink);
+  --text-2: var(--sk-ink-2);
+  --text-3: var(--sk-ink-3);
+  --text-warm: var(--sk-ink-3);
+  --text-ready: var(--sk-ink-3);
+  --border: var(--sk-line-soft);
+  --border-strong: var(--sk-line-chip);
+  --sh-sheet: none;
+  --sh-button: none;
+  /* P31: 출처 링크 · 선택 표시의 초록(#1f9d55)은 종이 바탕에서 3.13:1 — 표식 1번 짙은 청록(5.8:1)으로. 등락 색 아님 */
+  --accent: var(--ind-1);
+  /* P32: 좌우 여백 20(윗줄 · 제목 · 본문 모두), S8 한 줄 카드 바탕은 눌린 면(12/15 색 A는 옛 바탕용 — 대화 쪽 권고 #E7EBE4) */
+  --side: 20px;
+  --verdict-bg: var(--sk-pressed);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  word-break: keep-all;
+}
+.atlas .headline {
+  font: 700 30px/38px var(--font);
+  letter-spacing: -0.01em;
+}
+.atlas .brand-pill {
+  background: transparent;
+  padding: 0;
+  color: var(--sk-ink);
+  font: 700 15px/20px var(--font);
+}
+/* 시작 화면(D5): 표식 + 이름표 줄 56, 큰 제목, 주 버튼 하나, 나머지 길은 줄 목록 */
+.s1-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+}
+.s1-mark {
+  flex: none;
+  display: block;
+}
+.atlas .s1-top {
+  padding-bottom: 24px;
+}
+.atlas .s1-sheet {
+  padding-top: 8px;
+}
+.atlas .btn {
+  min-height: 54px;
+  border-radius: 16px;
+  font: 700 16px/22px var(--font);
+}
+.s1-ways {
+  width: 100%;
+}
+/* 자리 표시가 남는 곳(사진 읽기 동의 글 — 법률 글은 사람이 채움): [ ] 한 줄 */
+.pr-consent--empty {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--sk-face);
+}
+.atlas .top {
+  gap: 10px;
+  padding: 0 20px 16px;
+}
+.atlas .sheet {
+  gap: 16px;
+  padding-top: 8px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--sk-paper);
+}
+.atlas .disclaimer {
+  padding-bottom: 18px;
+  font: 400 12px/17px var(--font);
+  color: var(--sk-ink-3);
+}
+/* 윗줄 56: 뒤로(44×44, 원 없음) · 오른쪽 글자 링크 */
+.sk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+}
+.atlas .back-btn {
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--sk-ink);
+}
+.sk-textlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--sk-tap);
+  min-height: var(--sk-tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--sk-ink);
+  font: 500 14.5px/20px var(--font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.atlas .sk-title {
+  margin: 0;
+  font: 700 24px/32px var(--font);
+  letter-spacing: -0.01em;
+}
+.atlas .subtitle {
+  margin: 0;
+  font: 400 13px/18px var(--font);
+  color: var(--sk-ink-2);
+}
+/* 버튼: 주 = 먹색 54 · 모서리 16, 보조 = 1px 진한 선 48 · 모서리 14 */
+.atlas .sk-btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-line-strong);
+  border-radius: 14px;
+  background: var(--sk-face);
+  color: var(--sk-ink);
+  font: 700 14.5px/20px var(--font);
+}
+.atlas .sk-btn--primary {
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sk-ink);
+  color: var(--sk-face);
+  font: 700 16px/22px var(--font);
+}
+.atlas .sk-btn--primary:disabled {
+  background: var(--sk-line-chip);
+  color: var(--sk-ink-3);
+}
+.atlas .sk-btn:focus-visible,
+.atlas .sk-lrow:focus-visible,
+.atlas .sk-textlink:focus-visible {
+  outline: 2px solid var(--sk-ink);
+  outline-offset: 2px;
+}
+/* 카드 · 목록 카드와 줄 */
+.sk-card {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.sk-rowlist {
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: var(--sk-face);
+  list-style: none;
+}
+.sk-rowlist > li + li {
+  border-top: 1px solid var(--sk-pressed);
+}
+.sk-lrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--sk-ink);
+  font: var(--t-body);
+  text-align: left;
+}
+.sk-lrow:active {
+  background: var(--sk-pressed);
+}
+.sk-lrow__body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sk-lrow__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sk-lrow__name {
+  min-width: 0;
+  overflow: hidden;
+  font: 700 15px/22px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-lrow__pct {
+  flex: none;
+  font: 700 15px/22px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.sk-lrow__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 400 12px/17px var(--font);
+  color: var(--sk-ink-2);
+}
+.sk-lrow__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tone, var(--ind-mark-rest));
+}
+.sk-lrow__chev {
+  flex: none;
+  color: var(--sk-ink-3);
+}
+/* 번호 원(디오라마 켬일 때 구획 번호 = 목록 번호) */
+.sk-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--sk-ink);
+  color: var(--sk-face);
+  font: 700 11px/20px var(--font);
+}
+/* 딱지: 「설명 있음」(땅 색 1) · 점선(「근거 확인 중」) · 노랑(「다시 확인」) */
+.sk-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--ind-land-1);
+  color: var(--sk-ink);
+  font: 500 12px/16px var(--font);
+  white-space: nowrap;
+}
+.sk-tag--dashed {
+  height: 22px;
+  border: 1px dashed var(--sk-line-strong);
+  background: transparent;
+}
+.sk-tag--mark {
+  background: var(--sk-accent-soft);
+}
+/* 칩(작은 종목): 흰 면 + 표식 점(P32: 땅 색 바탕을 빼 본문보다 튀지 않게). 누르는 자리 44 규칙이 앞선다(D151) — 높이 44 · 모서리 22 */
+.atlas .sk-chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--sk-line-chip);
+  border-radius: 22px;
+  background: var(--sk-face);
+  color: var(--sk-ink-2);
+  font: 500 12.5px/16px var(--font);
+}
+.atlas .sk-chip::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tone, var(--ind-mark-rest));
+}
+.atlas .sk-chip__pct {
+  color: var(--sk-ink);
+  font-weight: 700;
+}
+.atlas .sk-small__head {
+  font: 400 12.5px/18px var(--font);
+  color: var(--sk-ink-2);
+}
+/* 입력칸 · 찾기 칸 */
+.atlas .sk-input {
+  border: 1px solid var(--sk-line-strong);
+  border-radius: 12px;
+  background: var(--sk-face);
+  font: 500 16px/22px var(--font);
+}
+.atlas .sk-input[aria-invalid='true'] {
+  outline: 1.5px solid var(--sk-ink);
+  outline-offset: -1.5px;
+}
+.atlas .sk-status {
+  font: 400 14px/21px var(--font);
+  color: var(--sk-ink-2);
+}
+.atlas .sk-error {
+  font: 500 14px/21px var(--font);
+  color: var(--sk-ink);
+}
+/* 트리맵 카드: 흰 면 · 땅 색 칸 · 칸 사이 안쪽 1px 흰 선 · 먹색 글자. 좌표 · 크기는 배치 값 그대로 */
+.atlas .tm-card {
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.atlas .tm {
+  border-radius: 0;
+}
+.atlas .tm-cell {
+  background: var(--land, var(--tone));
+  box-shadow: inset 0 0 0 1px var(--sk-face);
+  color: var(--sk-ink);
+}
+.atlas .tm-cell__ind {
+  color: var(--sk-ink-2);
+}
+.atlas .tm-ind {
+  box-shadow: inset 0 0 0 2px var(--sk-face);
+}
+/* 디오라마 토글 알약: 오른쪽, 높이 44, 글자 + 스위치(38×22). 끔 = 진한 선, 켬 = 먹색 선 */
+.atlas .dio-toggle {
+  width: auto;
+  min-height: 44px;
+  margin: 0 0 8px auto;
+  padding: 0 12px 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--sk-line-strong);
+  font: 700 13.5px/18px var(--font);
+  gap: 10px;
+}
+.atlas .dio-toggle[aria-pressed='true'] {
+  border-color: var(--sk-ink);
+}
+.sk-switch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--sk-line-strong);
+}
+.sk-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--sk-face);
+}
+[aria-pressed='true'] > .sk-switch {
+  background: var(--sk-ink);
+}
+[aria-pressed='true'] > .sk-switch::after {
+  left: 18px;
+}
+/* 디오라마 그림: 흰 면 위 땅 색 구획, 건물은 표식 색 */
+.atlas .dio {
+  background: var(--sk-face);
+}
+.atlas .dio-cell {
+  fill: var(--land, var(--tone));
+  fill-opacity: 1;
+  stroke: var(--sk-face);
+}
+.atlas .dio-box {
+  stroke: var(--sk-face);
+  stroke-width: 2;
+}
+.atlas .dio-face {
+  fill: var(--tone, var(--ind-mark-rest));
+  stroke: var(--sk-face);
+}
+.atlas .dio-label text {
+  fill: var(--sk-ink);
+  stroke: var(--sk-face);
+}
+.atlas .dio-num circle {
+  fill: var(--sk-ink);
+}
+/* 산업별 비중 줄: 점은 네모(10, 모서리 3) */
+.atlas .ov-list {
+  border-radius: 20px;
+}
+.atlas .ov-row {
+  border-bottom-color: var(--sk-pressed);
+}
+.atlas .ov-row__dot {
+  border-radius: 3px;
+}
+.atlas .ov-section__title {
+  font: 700 17px/24px var(--font);
+  color: var(--sk-ink);
+}
+.atlas .ov-row__name,
+.atlas .ov-row__weight {
+  color: var(--sk-ink);
+}
+.atlas .ov-row__stocks {
+  color: var(--sk-ink-2);
+}
+.atlas .ov-edit {
+  color: var(--sk-ink-2);
+}
+
+/* ── 새 모습 D4 · D6(P29): 직접 입력 · 회사 설명 없음 · 안내 — 줄 상자는 흰 카드, 칸 · 결과 목록은 모서리 12 ── */
+.atlas .sk-row {
+  gap: 6px 8px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.atlas .sk-row__remove {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: 500 13px/18px var(--font);
+}
+.atlas .sk-chosen {
+  border: 1px solid var(--sk-line-strong);
+  border-radius: 12px;
+  background: var(--sk-face);
+}
+.atlas .sk-chosen__change {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--sk-line-strong);
+  border-radius: 0 12px 12px 0;
+  background: none;
+  font: 500 13px/18px var(--font);
+}
+.atlas .sk-results__list {
+  overflow: hidden;
+  border: 1px solid var(--sk-line-soft);
+  border-radius: 12px;
+  background: var(--sk-face);
+}
+.atlas .sk-results__list > li + li {
+  border-top-color: var(--sk-pressed);
+}
+.atlas .sk-result:active {
+  background: var(--sk-pressed);
+}
+.atlas .sk-result__code {
+  color: var(--sk-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .sk-facts {
+  gap: 8px 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--sk-face);
+}
+.atlas .sk-facts > dt {
+  font: 400 13px/20px var(--font);
+}
+.atlas .sk-facts > dd {
+  font: 500 15px/20px var(--font);
+}
+.atlas .sk-kv__row {
+  border-top-color: var(--sk-line-soft);
+}
+.atlas .sk-pre {
+  border-color: var(--sk-line-soft);
+  border-radius: 12px;
+}
+.atlas .sk-link {
+  color: var(--sk-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ════ P32 — 시작 요약 카드 · 예시 트리맵 · 직접 입력 한 줄 카드 · 설명 없는 회사 머리 · 사실 표 ════ */
+.s1-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px 10px;
+}
+.s1-summary__title {
+  margin: 0;
+  font: 700 19px/26px var(--font);
+  color: var(--sk-ink);
+}
+.s1-bars {
+  display: flex;
+  gap: 1px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--sk-pressed);
+}
+.s1-bars__seg {
+  flex: none;
+  height: 100%;
+  background: var(--tone, var(--ind-mark-rest));
+}
+.s1-summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s1-summary__row {
+  display: grid;
+  grid-template-columns: 10px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.s1-summary__name {
+  font: 500 14.5px/20px var(--font);
+  color: var(--sk-ink);
+  white-space: nowrap;
+}
+.s1-summary__stocks {
+  overflow: hidden;
+  font: 400 12px/17px var(--font);
+  color: var(--sk-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s1-summary__pct {
+  font: 700 15px/20px var(--font);
+  color: var(--sk-ink);
+  font-variant-numeric: tabular-nums;
+}
+.s1-summary__dot--rest {
+  background: var(--ind-mark-rest);
+}
+.s1-example {
+  position: relative;
+}
+.s1-example__tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+.sk-tag--plain {
+  background: var(--sk-pressed);
+  color: var(--sk-ink-2);
+}
+/* 직접 입력 한 줄 카드: [이름 · 부제 | 금액 118 원 | 지우기 44] (320에서도 한 줄) */
+.atlas .sk-row--line {
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 68px;
+  padding: 8px 4px 8px 14px;
+  border-radius: 16px;
+}
+.atlas .sk-rows {
+  gap: 8px;
+}
+.sk-row__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sk-ink);
+  text-align: left;
+}
+.sk-row__name:active {
+  opacity: 0.7;
+}
+.sk-row__title {
+  max-width: 100%;
+  overflow: hidden;
+  font: 700 15.5px/22px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-row__sub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 12px/17px var(--font);
+  color: var(--sk-ink-2);
+  white-space: nowrap;
+}
+.sk-row__sub > span + span::before {
+  content: ' · ';
+}
+.atlas .sk-row--line > .sk-search {
+  grid-column: 1;
+  min-width: 0;
+}
+.sk-amount {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.atlas .sk-input--amount {
+  width: 104px;
+  padding: 0 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sk-unit {
+  flex: none;
+  font: 400 14px/20px var(--font);
+  color: var(--sk-ink-2);
+}
+.sk-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--sk-ink-3);
+}
+.sk-iconbtn:active {
+  background: var(--sk-pressed);
+}
+.atlas .sk-row--line > .sk-results {
+  grid-column: 1 / -1;
+}
+.sk-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sk-grid2 > .sk-btn {
+  gap: 6px;
+  padding: 0 10px;
+  font: 700 14px/20px var(--font);
+}
+/* 좁은 화면(320): 이름 줄 전체 폭, 그 아래 금액 칸 + 지우기 — 금액 8자리가 잘리지 않게 */
+@media (max-width: 339px) {
+  .atlas .sk-row--line {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    row-gap: 6px;
+  }
+  .atlas .sk-row--line > .sk-row__name,
+  .atlas .sk-row--line > .sk-search {
+    grid-column: 1 / -1;
+  }
+  .atlas .sk-row--line > .sk-amount {
+    grid-column: 1;
+    justify-content: flex-end;
+  }
+  .atlas .sk-row--line > .sk-row__remove {
+    grid-column: 2;
+  }
+  .atlas .sk-input--amount {
+    width: 132px;
+  }
+}
+.sk-grid2 > .sk-btn {
+  min-height: 48px;
+  padding: 6px 10px;
+  white-space: normal;
+  line-height: 18px;
+}
+/* 설명 없는 회사: 칩 + 코드 → 이름 28 → 내 비중 */
+.pd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-head__code {
+  font: 400 12.5px/18px var(--font);
+  color: var(--sk-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .pd-title {
+  font: 700 28px/36px var(--font);
+}
+.pd-weight {
+  margin: 0;
+  font: 400 14px/21px var(--font);
+  color: var(--sk-ink-2);
+}
+/* 사실 표: 줄마다 이름표 왼쪽 · 값 오른쪽 · 사이 선 */
+.atlas .sk-facts--table {
+  display: block;
+  padding: 4px 16px;
+}
+.sk-facts__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 12px 0;
+}
+.sk-facts__row + .sk-facts__row {
+  border-top: 1px solid var(--sk-pressed);
+}
+.sk-facts__row > dt {
+  flex: none;
+  font: 400 13.5px/20px var(--font);
+  color: var(--sk-ink-2);
+}
+.sk-facts__row > dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  font: 700 14.5px/20px var(--font);
+  color: var(--sk-ink);
+  overflow-wrap: anywhere;
+}

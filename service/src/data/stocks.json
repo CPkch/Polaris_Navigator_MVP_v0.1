@@ -1,0 +1,303 @@
+{
+  "_note": "임시 표본, 출처 확정 전 — 손으로 넣은 33종목(코드 · 이름 · 산업 모두 대조 전, 산업은 임시 표기). 실제 서비스 목록은 출처 · 이용 조건을 사람이 확인한 뒤 같은 칸으로 이 파일을 바꿔 끼운다(src/stocks.ts parseStockList가 검사).",
+  "version": 1,
+  "stocks": [
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "industryId": "semi",
+      "industryName": "반도체",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "industryId": "semi",
+      "industryName": "반도체",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "009150",
+      "name": "삼성전기",
+      "industryId": "elec",
+      "industryName": "전자",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "066570",
+      "name": "LG전자",
+      "industryId": "elec",
+      "industryName": "전자",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "373220",
+      "name": "LG에너지솔루션",
+      "industryId": "batt",
+      "industryName": "2차전지",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "006400",
+      "name": "삼성SDI",
+      "industryId": "batt",
+      "industryName": "2차전지",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "003670",
+      "name": "포스코퓨처엠",
+      "industryId": "batt",
+      "industryName": "2차전지",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "051910",
+      "name": "LG화학",
+      "industryId": "chem",
+      "industryName": "화학",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "005380",
+      "name": "현대차",
+      "industryId": "auto",
+      "industryName": "자동차",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "000270",
+      "name": "기아",
+      "industryId": "auto",
+      "industryName": "자동차",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "012330",
+      "name": "현대모비스",
+      "industryId": "auto",
+      "industryName": "자동차",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "035420",
+      "name": "NAVER",
+      "industryId": "net",
+      "industryName": "인터넷",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "035720",
+      "name": "카카오",
+      "industryId": "net",
+      "industryName": "인터넷",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "105560",
+      "name": "KB금융",
+      "industryId": "fin",
+      "industryName": "금융",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "055550",
+      "name": "신한지주",
+      "industryId": "fin",
+      "industryName": "금융",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "086790",
+      "name": "하나금융지주",
+      "industryId": "fin",
+      "industryName": "금융",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "323410",
+      "name": "카카오뱅크",
+      "industryId": "fin",
+      "industryName": "금융",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "032830",
+      "name": "삼성생명",
+      "industryId": "ins",
+      "industryName": "보험",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "000810",
+      "name": "삼성화재",
+      "industryId": "ins",
+      "industryName": "보험",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "207940",
+      "name": "삼성바이오로직스",
+      "industryId": "bio",
+      "industryName": "바이오",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "068270",
+      "name": "셀트리온",
+      "industryId": "bio",
+      "industryName": "바이오",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "005490",
+      "name": "POSCO홀딩스",
+      "industryId": "steel",
+      "industryName": "철강",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "017670",
+      "name": "SK텔레콤",
+      "industryId": "tel",
+      "industryName": "통신",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "030200",
+      "name": "KT",
+      "industryId": "tel",
+      "industryName": "통신",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "015760",
+      "name": "한국전력",
+      "industryId": "util",
+      "industryName": "전력",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "096770",
+      "name": "SK이노베이션",
+      "industryId": "energy",
+      "industryName": "에너지",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "010950",
+      "name": "S-Oil",
+      "industryId": "energy",
+      "industryName": "에너지",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "329180",
+      "name": "HD현대중공업",
+      "industryId": "ship",
+      "industryName": "조선",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "012450",
+      "name": "한화에어로스페이스",
+      "industryId": "defense",
+      "industryName": "방산",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "259960",
+      "name": "크래프톤",
+      "industryId": "game",
+      "industryName": "게임",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "036570",
+      "name": "엔씨소프트",
+      "industryId": "game",
+      "industryName": "게임",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "352820",
+      "name": "하이브",
+      "industryId": "ent",
+      "industryName": "엔터",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    },
+    {
+      "code": "090430",
+      "name": "아모레퍼시픽",
+      "industryId": "beauty",
+      "industryName": "화장품",
+      "asOf": "2026-12-15",
+      "source": "임시 표본(손으로 넣음, 출처 확정 전)",
+      "provisional": true
+    }
+  ]
+}
