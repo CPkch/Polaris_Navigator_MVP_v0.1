@@ -1503,3 +1503,48 @@
 .sk-hero .gen {
   margin-bottom: 12px;
 }
+
+/* ════ P36b — 예시 흐름의 글자 링크: 누르는 자리를 ::after 대신 실제 상자로(글자 크기 · 자리 그대로, 안쪽 여백 + 같은 크기의 음수 바깥 여백).
+   보이는 상자가 있는 버튼(디오라마 알약 · 퀴즈 칩 · 한 줄 카드 아래 알약)은 상자를 키우면 모양이 바뀌므로 ::after 그대로 둔다(점검 도구가 ::after를 센다). ════ */
+.atlas .source-line {
+  padding: 14px 8px;
+  margin: -14px -8px;
+}
+.atlas .source-line::after {
+  content: none;
+}
+.atlas .ov-edit {
+  padding: 13px 11px;
+  margin: -13px -11px;
+}
+.atlas .ov-edit::after {
+  content: none;
+}
+.atlas .analysis__section-link {
+  padding: 13px 12px;
+  margin: -13px -12px;
+}
+.atlas .analysis__section-link::after {
+  content: none;
+}
+.atlas .how__more {
+  padding: 13px 8px;
+  margin: -13px -8px;
+}
+.atlas .how__more::after {
+  content: none;
+}
+/* 시트(BottomSheet)는 .screen 밖(포털)에 그려져 .atlas 아래가 아니다 — 서비스 줄 전용 파일이므로 그냥 전역 */
+.s2-cancel {
+  padding: 11px 24px;
+  margin: -11px -24px;
+}
+.s2-cancel::after {
+  content: none;
+}
+
+/* ════ P36c — 출처 화면 어두운 카드의 13px 글자: .atlas의 --text-warm(#5F6B65)은 먹색 위 2.96:1 → 어두운 면 보조 글자색(#C9D2CB, 10.4:1) ════ */
+.atlas .source__claim-label,
+.atlas .source__path {
+  color: var(--sk-dark-text-2);
+}
