@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { withBootLine, withNoScript } from './src/boot'
 import { appCsp, REFERRER_POLICY } from './src/csp'
 import { collectLicenses } from './scripts/collect-licenses.mjs'
+import { checkIntroFiles, INTRO_FILES } from './src/intro'
 
 // 서비스 줄 L04: 종목 목록 파일을 빌드 때 넣는다. 기본은 src/data/stocks.json, STOCK_LIST=경로 로 다른 목록을 바꿔 끼운다.
 const stockList = resolve(process.env.STOCK_LIST ?? 'src/data/stocks.json')
@@ -16,6 +17,24 @@ const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
 // 서비스 줄 P25: 사진 읽기 빌드(PHOTO_READ=1)인지와 읽기 서버 호스트(PHOTO_READ_HOST, STEP 3). 기본 빌드는 모듈이 번들에 없고 #/read는 「없는 주소」
 const photoRead = process.env.PHOTO_READ === '1'
 const photoReadHost = photoRead ? (process.env.PHOTO_READ_HOST ?? '') : ''
+// 서비스 줄 P34: 디오라마 즉석 생성 빌드(DIORAMA_GEN=1)와 생성 서버 호스트(DIORAMA_GEN_HOST). 기본 빌드는 모듈이 번들에 없고 그림 자리도 없다
+const dioramaGen = process.env.DIORAMA_GEN === '1'
+const dioramaGenHost = dioramaGen ? (process.env.DIORAMA_GEN_HOST ?? '') : ''
+// 서비스 줄 P33(D8): 인트로 영상 자리 — public/intro/intro.mp4 · intro_poster.webp 둘 다 있을 때만 켠다. 영상이 1,000,000바이트를 넘으면 빌드를 멈춘다.
+function introEnabled(): boolean {
+  const sizeOf = (p: string): number | null => {
+    try {
+      return statSync(resolve('public', p)).size
+    } catch {
+      return null
+    }
+  }
+  const r = checkIntroFiles({ video: sizeOf(INTRO_FILES.video), poster: sizeOf(INTRO_FILES.poster) })
+  for (const n of r.notes) console.warn('[intro] ' + n)
+  if (r.problems.length) throw new Error(r.problems.join('\n'))
+  return r.enabled
+}
+
 function buildCommit(): string {
   try {
     const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -38,6 +57,9 @@ export default defineConfig({
     __DIORAMA__: process.env.DIORAMA !== '0',
     __PHOTO_READ__: photoRead,
     __PHOTO_READ_HOST__: JSON.stringify(photoReadHost),
+    __INTRO__: introEnabled(),
+    __DIORAMA_GEN__: dioramaGen,
+    __DIORAMA_GEN_HOST__: JSON.stringify(dioramaGenHost),
   },
   plugins: [
     react(),
@@ -64,7 +86,7 @@ export default defineConfig({
       name: 'security-meta',
       apply: 'build',
       transformIndexHtml: () => [
-        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: appCsp(photoReadHost) }, injectTo: 'head-prepend' },
+        { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: appCsp(photoReadHost, dioramaGenHost) }, injectTo: 'head-prepend' },
         { tag: 'meta', attrs: { name: 'referrer', content: REFERRER_POLICY }, injectTo: 'head-prepend' },
       ],
     },

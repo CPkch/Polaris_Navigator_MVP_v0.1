@@ -1,6 +1,11 @@
 import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
+import { lazy, Suspense } from 'react'
 import { copyService, fill } from '../copy'
+
+// 서비스 줄 P34: 즉석 생성 디오라마(DIORAMA_GEN=1 빌드에서만 모듈이 있음 — 기본 빌드는 자리도 없다)
+export const DIORAMA_GEN: boolean = typeof __DIORAMA_GEN__ !== 'undefined' && __DIORAMA_GEN__ === true
+const GenDiorama = DIORAMA_GEN ? lazy(() => import('../dioramaGen/GenDiorama')) : null
 
 // 「준비중」 화면(서비스 줄 L02, 스케치): 회사 요약이 아직 없는 종목의 회사 주소(#/company/:ticker).
 // 되돌려 보내지 않고 이 화면을 보인다. 글자: 제목(종목 이름 — 사용자 · 목록 값) + 이미 가진 사실(종목 코드 · 산업 · 내 비중, P20 — 제안 C01 ·
@@ -10,12 +15,13 @@ export interface PendingProps {
   name: string // 종목 이름(모르면 코드)
   code: string // 종목 코드
   industry?: string // 종목 목록의 산업 이름(목록에 없으면 없음)
-  weight?: string // 내 비중(내 포트폴리오 · 예시에서 왔을 때만, 트리맵과 같은 숫자 — companyWeight.ts)
-  peers?: string[] // 같은 산업의 내 종목 이름(내 포트폴리오에서 왔을 때만, portfolioFacts.peersOf — P32)
+  weight?: string // 내 비중(예시 길은 시연 값, 그 밖은 기기 저장 포트폴리오의 트리맵 숫자 — companyWeight.ts, P36a · P37). 저장 없으면 없음
+  peers?: string[] // 같은 산업의 내 종목 이름(기기 저장 포트폴리오가 있고 예시 길이 아닐 때, portfolioFacts.peersOf — P32 · P36a)
+  gen?: { industryId: string } // 서비스 줄 P34: 즉석 생성 그림 자리(App이 canGenerate로 고름). 없으면 자리 없음
   onBack: () => void
 }
 
-export default function Pending({ name, code, industry, weight, peers, onBack }: PendingProps) {
+export default function Pending({ name, code, industry, weight, peers, gen, onBack }: PendingProps) {
   const t = copyService.pending
   return (
     <Screen
@@ -44,6 +50,11 @@ export default function Pending({ name, code, industry, weight, peers, onBack }:
         </>
       }
     >
+      {gen && GenDiorama && (
+        <Suspense fallback={null}>
+          <GenDiorama ticker={code} industryId={gen.industryId} />
+        </Suspense>
+      )}
       {/* 사실 표: 이름표 왼쪽 · 값 오른쪽 · 줄 사이 선. 값은 종목 목록 · 내 포트폴리오에서만 */}
       <dl className="sk-facts sk-facts--table" data-slot="pending.facts">
         <div className="sk-facts__row">

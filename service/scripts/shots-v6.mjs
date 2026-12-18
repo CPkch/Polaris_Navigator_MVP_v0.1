@@ -31,6 +31,8 @@ async function open(seed = {}, opts = {}) {
     locale: 'ko-KR',
     reducedMotion: opts.reducedMotion ?? 'no-preference',
   })
+  // 서비스 줄 P33: 인트로(파일이 있는 빌드)가 점검에 끼어들지 않게 「봤음」을 미리 넣는다
+  await context.addInitScript(() => { try { localStorage.setItem('polaris-service-intro-v1', '1') } catch {} })
   await context.addInitScript((s) => {
     for (const [k, v] of Object.entries(s)) sessionStorage.setItem(k, v)
   }, seed)

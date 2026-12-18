@@ -26,7 +26,7 @@ import { industryColors, IND_PALETTE, IND_REST } from '../src/industryColor.ts'
 import stocksRaw from '../src/data/stocks.json' with { type: 'json' }
 import stocksAlt from '../src/dev/stocks_alt.json' with { type: 'json' }
 import { industryDisplay, stockDisplay } from '../src/tmlayout.ts'
-import { companyWeight, parseFrom } from '../src/companyWeight.ts'
+import { companyWeight, parseFrom, pendingWeight } from '../src/companyWeight.ts'
 import { peersOf, rowWeights, summarize } from '../src/portfolioFacts.ts'
 import { checkBundle, KEY_PREFIXES, NETWORK_APIS, NOT_KEYS, sourceUrlsOf } from './check-bundle.mjs'
 import { choseong, normalize, searchStocks } from '../src/stockSearch.ts'
@@ -599,7 +599,7 @@ test('P06 문서 제목: 화면의 큰 제목 · 앱 이름(줄바꿈 · 겹 빈
 })
 
 // ── P07: 회사 화면 「내 비중」(F01) ──
-test('P07 F01: 회사 화면 「내 비중」 — 내 포트폴리오에서 오면 트리맵과 같은 숫자, 예시에서 오면 시연 값, 바로 연 주소면 없음', () => {
+test('P07 F01 · P37: 회사 화면 「내 비중」 — 예시에서 오면 시연 값, 그 밖은 기기 저장 포트폴리오의 트리맵 숫자, 저장 없으면 없음', () => {
   // 삼성전자가 70%가 되게(700만 · 300만): 전에는 S6이 늘 시연 값 「내 비중 40%」였다
   const check = validateAmounts(entries([{ ticker: '005930', value: '7,000,000' }, { ticker: '000660', value: '3000000' }]), E)
   assert.equal(check.ok, true)
@@ -607,7 +607,8 @@ test('P07 F01: 회사 화면 「내 비중」 — 내 포트폴리오에서 오�
   assert.equal(shown.get('005930').text, '70')
   assert.equal(companyWeight('005930', 'mine', demo.holdings, shown), '70')
   assert.equal(companyWeight('005930', 'demo', demo.holdings, shown), '40', '예시 흐름은 마스터 S6 「내 비중 40%」 그대로')
-  assert.equal(companyWeight('005930', null, demo.holdings, shown), null, '어디서 왔는지 모르면 숨김')
+  assert.equal(companyWeight('005930', null, demo.holdings, shown), '70', 'P37: 어디서 왔는지 몰라도(새로 고침 · 바로 연 주소) 기기 저장 값이 있으면 같은 값')
+  assert.equal(companyWeight('005930', null, demo.holdings, null), null, 'P37: 저장된 것도 없고 예시 길도 아니면 숨김(가짜 값 금지)')
   assert.equal(companyWeight('005930', 'mine', demo.holdings, null), null, '내 포트폴리오가 검사를 통과하지 않았으면 숨김')
   // 소수 비중도 트리맵 숫자 그대로(L03 시험과 같은 53.3)
   const three = validateAmounts(entries([{ ticker: '005930', value: '2,800,000' }, { ticker: '035720', value: '2100000' }, { ticker: '373220', value: '350000' }]), E)
@@ -1194,4 +1195,26 @@ test('P32 peersOf: 같은 산업 묶음의 다른 종목 이름(비중 큰 순),
   assert.deepEqual(peersOf('005930', groups), ['SK하이닉스'])
   assert.deepEqual(peersOf('035720', groups), [])
   assert.deepEqual(peersOf('999999', groups), [])
+})
+
+// ── 서비스 줄 P36a: 설명 없는 회사의 「내 비중」 — 눌러 들어오기(mine) · 새로 고침 · 주소로 바로 열기(null) 모두 같은 값, 저장된 것이 없으면 없음
+test('P36a pendingWeight: 세 길 같은 값, 예시 길은 시연 값, 저장 없으면 null', () => {
+  const shown = new Map([['105560', { text: '0.4' }], ['005930', { text: '70' }]])
+  assert.equal(pendingWeight('105560', 'mine', demo.holdings, shown), '0.4')
+  assert.equal(pendingWeight('105560', null, demo.holdings, shown), '0.4', '새로 고침 · 주소로 바로 열기')
+  assert.equal(pendingWeight('005930', 'demo', demo.holdings, shown), '40', '예시 길은 시연 값')
+  assert.equal(pendingWeight('105560', null, demo.holdings, null), null, '저장된 포트폴리오 없음 → 줄 없음')
+  assert.equal(pendingWeight('999999', null, demo.holdings, shown), null, '포트폴리오에 없는 종목')
+})
+
+// ── 서비스 줄 P37(H58-b): 회사 화면(삼성전자)의 「내 비중」도 설명 없는 회사와 같은 규칙 — 세 길 같은 값, 예시 길은 시연 값, 저장 없으면 숨김
+test('P37 companyWeight = pendingWeight: 세 길(mine · null) 같은 값, demo는 시연 값, 저장 없으면 null', () => {
+  const shown = new Map([['005930', { text: '49.2' }], ['105560', { text: '0.4' }]])
+  assert.equal(pendingWeight, companyWeight, '규칙 한 곳')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, shown), '49.2', '눌러 들어오기')
+  assert.equal(companyWeight('005930', null, demo.holdings, shown), '49.2', '새로 고침 · 주소로 바로 열기')
+  assert.equal(companyWeight('005930', 'demo', demo.holdings, shown), '40', '예시 흐름은 마스터 S6 그대로(저장 값이 있어도)')
+  assert.equal(companyWeight('005930', 'mine', demo.holdings, null), null)
+  assert.equal(companyWeight('005930', null, demo.holdings, null), null)
+  assert.equal(companyWeight('000660', null, demo.holdings, shown), null, '저장 포트폴리오에 없는 종목')
 })

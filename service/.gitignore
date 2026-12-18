@@ -18,3 +18,11 @@ android/app/release/
 # 검수 시트(scripts/review-sheet.mjs가 만듦 — 판정은 저장소 밖에서, P17)
 review/
 dist-read/
+dist-intro/
+dist-gen/
+
+# 인트로 영상 두 파일(P35) — 공개 저장소 · 영상 도구 이용 조건 확인 전. README · .gitkeep만 추적
+public/intro/*.mp4
+public/intro/*.mov
+public/intro/*.webm
+public/intro/*.webp
