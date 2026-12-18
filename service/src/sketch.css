@@ -1438,7 +1438,7 @@
   border: 0;
   border-radius: 22px;
   background: var(--sk-dark-box);
-  color: var(--sk-face);
+  color: var(--sk-text); /* 어두운 화면에서 --sk-face는 버튼 바탕과 같은 색이라 글자색 토큰으로(P35b) */
 }
 .intro__bar {
   height: 3px;
