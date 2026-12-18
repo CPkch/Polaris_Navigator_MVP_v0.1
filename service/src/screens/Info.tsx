@@ -3,7 +3,7 @@ import Screen from '../components/Screen'
 import NavBack from '../components/NavBack'
 import { copyService } from '../copy'
 import { fill } from '../text'
-import type { InfoPage } from '../router'
+import { INTRO, type InfoPage } from '../router'
 
 // 안내 화면 자리(서비스 줄 L08, 스케치): 이용약관 · 개인정보 처리방침 · 문의 · 버전 정보.
 // 본문(법률 판단이 필요한 글)은 쓰지 않는다(LOOP_PLAN 「멈출 것」) — 제목과 「준비중」 한 줄. 사람이 나중에 채운다.
@@ -13,11 +13,12 @@ export interface InfoProps {
   onBack: () => void
   onWipe: () => boolean // 이 기기의 내 자료를 모두 지운다(지웠으면 true)
   onInfo: (page: InfoPage) => void // 서비스 줄 P13: 버전 정보 → 자료 출처 · 오픈소스 라이선스 (push)
+  onIntro?: () => void // 서비스 줄 P33: 「인트로 다시 보기」(파일이 있는 빌드에서만 보임)
 }
 
 const BUILD = { version: __APP_VERSION__, commit: __BUILD_COMMIT__, date: __BUILD_DATE__ }
 
-export default function Info({ page, onBack, onWipe, onInfo }: InfoProps) {
+export default function Info({ page, onBack, onWipe, onInfo, onIntro }: InfoProps) {
   const t = copyService.info
   const [armed, setArmed] = useState(false)
   const [result, setResult] = useState<boolean | null>(null)
@@ -49,6 +50,11 @@ export default function Info({ page, onBack, onWipe, onInfo }: InfoProps) {
                 {t[p]}
               </button>
             ))}
+            {INTRO && onIntro && (
+              <button type="button" className="sk-link" data-slot="info.version.intro" onClick={onIntro}>
+                {copyService.intro.replay}
+              </button>
+            )}
           </nav>
         </>
       ) : (

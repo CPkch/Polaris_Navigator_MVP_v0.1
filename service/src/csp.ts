@@ -10,6 +10,8 @@ export const APP_CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
+  // 서비스 줄 P33: 인트로 영상(public/intro/)은 같은 출처의 정적 파일만
+  "media-src 'self'",
   "font-src 'self' data:",
   // 서비스 줄 P09: 앱은 어떤 요청도 하지 않는다(fetch · XHR · WebSocket · sendBeacon 0 — 번들 검사가 봄). 'self'였던 것을 'none'으로
   "connect-src 'none'",
