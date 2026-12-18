@@ -59,16 +59,6 @@ export default function Intro({ onDone }: IntroProps) {
 
   return (
     <div className="screen atlas atlas--dark intro" data-route-root="intro">
-      <header className="sk-topbar intro__top">
-        <h1 className="s1-brand intro__brand">
-          <AtlasMark />
-          <BrandPill />
-          <span className="sk-sr-only">{t.title}</span>
-        </h1>
-        <button type="button" className="sk-textlink intro__skip" data-slot="intro.skip" onClick={() => finish('skip')}>
-          {t.skip}
-        </button>
-      </header>
       <div className="intro__stage" data-slot="intro.stage" data-phase={phase}>
         <video
           ref={video}
@@ -89,11 +79,27 @@ export default function Intro({ onDone }: IntroProps) {
             finish('failed')
           }}
         />
-        {phase === 'poster' && (
-          <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
-            <Icon name="arrow-right" size={28} />
+        <header className="intro__top">
+          <button type="button" className="sk-textlink intro__skip" data-slot="intro.skip" onClick={() => finish('skip')}>
+            {t.skip}
           </button>
-        )}
+        </header>
+        {/* 이름표와 시작하기는 영상 위 화면 가운데(P39) */}
+        <div className="intro__center">
+          <h1 className="s1-brand intro__brand">
+            <AtlasMark />
+            <BrandPill />
+            <span className="sk-sr-only">{t.title}</span>
+          </h1>
+          {phase === 'poster' && (
+            <button type="button" className="intro__play" data-slot="intro.play" aria-label={t.play} onClick={play}>
+              <Icon name="arrow-right" size={28} />
+            </button>
+          )}
+          <button type="button" className="btn btn--accent intro__start" data-slot="intro.start" onClick={() => finish('start')}>
+            {t.start}
+          </button>
+        </div>
         {showsVideo && phase !== 'poster' && (
           <button
             type="button"
@@ -107,13 +113,10 @@ export default function Intro({ onDone }: IntroProps) {
           </button>
         )}
       </div>
-      <div className="intro__bar" aria-hidden="true">
-        <span className="intro__bar-fill" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="intro__actions">
-        <button type="button" className="btn btn--accent" data-slot="intro.start" onClick={() => finish('start')}>
-          {t.start}
-        </button>
+      <div className="intro__foot">
+        <div className="intro__bar" aria-hidden="true">
+          <span className="intro__bar-fill" style={{ width: `${pct}%` }} />
+        </div>
         <Disclaimer />
       </div>
     </div>

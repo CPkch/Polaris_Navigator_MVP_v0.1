@@ -6043,6 +6043,9 @@
       ],
       "steps": [
         {
+          "wait": 5000
+        },
+        {
           "waitFor": "[data-slot=\"intro.stage\"][data-phase=\"ended\"]"
         },
         {
@@ -6056,7 +6059,8 @@
       "full": true,
       "expectNoSelector": [
         "[data-slot=\"intro.play\"]"
-      ]
+      ],
+      "note": "P39: 영상이 8초라 끝날 때까지 5초 기다린 뒤 8초 안에 ended를 본다"
     },
     {
       "name": "intro-autoplay-blocked",
