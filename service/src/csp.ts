@@ -23,10 +23,16 @@ export const APP_CSP = [
 
 // 서비스 줄 P25(사진 읽기): 읽기 서버 호스트가 정해진 빌드(PHOTO_READ=1 · PHOTO_READ_HOST, STEP 3)만 connect-src를 그 출처 하나로.
 // 호스트가 없으면(STEP 2 가짜 읽기 · 기본 빌드) 'none' 그대로. 번들 검사(scripts/check-bundle.mjs)가 같은 규칙으로 본다.
-export function appCsp(readHost = ''): string {
-  if (readHost === '') return APP_CSP
-  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(readHost)) throw new Error(`읽기 서버 호스트는 https://host[:port] 꼴이어야 한다: ${readHost}`)
-  return APP_CSP.replace("connect-src 'none'", `connect-src ${readHost}`)
+// 서비스 줄 P34: 디오라마 생성 서버(DIORAMA_GEN_HOST)도 같은 방식 — connect-src에 더하고, 서버가 주는 그림 주소를 위해 img-src에도 더한다.
+export function appCsp(readHost = '', genHost = ''): string {
+  const hostRe = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i
+  if (readHost !== '' && !hostRe.test(readHost)) throw new Error(`읽기 서버 호스트는 https://host[:port] 꼴이어야 한다: ${readHost}`)
+  if (genHost !== '' && !hostRe.test(genHost)) throw new Error(`생성 서버 호스트는 https://host[:port] 꼴이어야 한다: ${genHost}`)
+  const hosts = [...new Set([readHost, genHost].filter((h) => h !== ''))]
+  if (hosts.length === 0) return APP_CSP
+  let out = APP_CSP.replace("connect-src 'none'", `connect-src ${hosts.join(' ')}`)
+  if (genHost !== '') out = out.replace("img-src 'self' data:", `img-src 'self' data: ${genHost}`)
+  return out
 }
 
 // 바깥 링크(출처 3곳)를 열 때 이 앱 주소를 넘기지 않는다(링크에는 이미 rel=noreferrer).

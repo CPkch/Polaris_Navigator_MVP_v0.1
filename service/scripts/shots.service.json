@@ -5715,5 +5715,267 @@
       ],
       "full": false
     }
+  ],
+  "P34": [
+    {
+      "name": "gen-pending-drawing",
+      "base": "gen",
+      "path": "#/company/105560",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "expectSelector": "[data-slot=\"gen.diorama\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "gen-pending-done",
+      "base": "gen",
+      "path": "#/company/105560",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        320,
+        390
+      ],
+      "steps": [
+        {
+          "waitFor": "[data-slot=\"gen.diorama\"][data-phase=\"done\"] img"
+        }
+      ],
+      "expectText": [
+        "AI가 그린 그림",
+        "KB금융"
+      ],
+      "expectSelector": "[data-slot=\"gen.label\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "gen-from-mine-row",
+      "base": "gen",
+      "path": "#/mine",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "steps": [
+        {
+          "click": ".sk-rowlist .sk-lrow[data-stock=\"207940\"]"
+        },
+        {
+          "waitFor": "[data-slot=\"gen.diorama\"][data-phase=\"done\"] img"
+        }
+      ],
+      "expectText": [
+        "삼성바이오로직스",
+        "AI가 그린 그림"
+      ],
+      "checks": [
+        "tap"
+      ],
+      "full": true
+    },
+    {
+      "name": "gen-samsung-own-image-no-gen",
+      "base": "gen",
+      "path": "#/company/005930",
+      "widths": [
+        390
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"gen.diorama\"]"
+      ],
+      "expectSelector": ".diorama",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    },
+    {
+      "name": "default-build-no-gen",
+      "base": "preview",
+      "path": "#/company/105560",
+      "seed": {
+        "local": {
+          "polaris-service-mine-v1": {
+            "v": 1,
+            "savedAt": "2026-12-17T00:00:00.000Z",
+            "rows": [
+              {
+                "ticker": "005930",
+                "value": "10000000"
+              },
+              {
+                "ticker": "035720",
+                "value": "6000000"
+              },
+              {
+                "ticker": "000660",
+                "value": "4000000"
+              },
+              {
+                "ticker": "105560",
+                "value": "90000"
+              },
+              {
+                "ticker": "055550",
+                "value": "70000"
+              },
+              {
+                "ticker": "207940",
+                "value": "60000"
+              },
+              {
+                "ticker": "005490",
+                "value": "50000"
+              },
+              {
+                "ticker": "017670",
+                "value": "40000"
+              }
+            ]
+          }
+        }
+      },
+      "widths": [
+        390
+      ],
+      "expectNoSelector": [
+        "[data-slot=\"gen.diorama\"]"
+      ],
+      "expectSelector": "[data-slot=\"pending.facts\"]",
+      "checks": [
+        "tap"
+      ],
+      "full": false
+    }
   ]
 }

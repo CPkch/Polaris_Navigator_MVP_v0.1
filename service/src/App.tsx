@@ -36,6 +36,8 @@ import { stockDisplay } from './tmlayout'
 import { companyWeight, type CompanyFrom } from './companyWeight'
 import { peersOf } from './portfolioFacts'
 import { INTRO_SEEN_KEY, introParam, shouldShowIntro } from './intro'
+import { canGenerate } from './dioramaGen/contract'
+import { DIORAMA_GEN } from './screens/Pending'
 // 서비스 줄 P33: 인트로 화면은 파일이 있는 빌드에서만 따로 받는다(기본 빌드 묶음에 영상 경로 · 화면 코드가 들어가지 않게)
 const Intro = INTRO ? lazy(() => import('./screens/Intro')) : null
 import { buildMine, decodePortfolioFile, decodeRows, encodePortfolioFile, encodeRows, nameFor, portfolioFileName, safeCopy, withNames, type MineRow } from './mine'
@@ -329,6 +331,12 @@ export default function App() {
     return r.ok
   }
 
+  // 서비스 줄 P34: 즉석 생성 그림 자리 — 빌드가 켜져 있고, 사람이 둔 그림(v08.diorama)이 없고, 가릴 목록에 없는 종목만. 산업 id는 종목 목록에서(모르면 other)
+  const genFor = (ticker: string): { industryId: string } | undefined => {
+    const own = Boolean(companyViewOf(ticker)?.v08.diorama)
+    if (!canGenerate(ticker, { enabled: DIORAMA_GEN, hasOwnImage: own })) return undefined
+    return { industryId: choices.find((ch) => ch.ticker === ticker)?.industryId ?? 'other' }
+  }
   const toSource = (t: SourceTarget) => go(sourceRoute(t, viewTicker))
   const analysis: Route = { name: 'analysis', ticker: viewTicker, how: null }
   const quizRoute: Route = { name: 'quiz', ticker: viewTicker }
@@ -343,6 +351,7 @@ export default function App() {
           industry={choices.find((c) => c.ticker === viewTicker)?.industryName}
           weight={companyWeight(viewTicker, from, demo.holdings, mineShown) ?? undefined}
           peers={from === 'mine' && mineData ? peersOf(viewTicker, groupTotals(mineData)) : undefined}
+          gen={genFor(viewTicker)}
           onBack={back}
         />
       )
@@ -499,6 +508,7 @@ export default function App() {
             ticker={view.ticker}
             seg={view.seg}
             weight={companyWeight(view.ticker, from, demo.holdings, mineShown) ?? undefined}
+            gen={genFor(view.ticker)}
             onBack={back}
             onSegment={(id) =>
               view.seg ? swap({ name: 'company', ticker: view.ticker, seg: id }) : go({ name: 'company', ticker: view.ticker, seg: id })

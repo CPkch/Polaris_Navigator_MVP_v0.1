@@ -22,6 +22,7 @@ export interface CompanyProps {
   // 예시 = 시연 값, 내 포트폴리오 = 트리맵과 같은 숫자). 없으면(바로 연 주소) 부제는 기준 줄(v08.basisShort)만(P07d —
   // 같은 자료 글자라 새 글자가 아니고, 시트 위치도 마스터와 같게 남는다).
   weight?: string
+  gen?: { industryId: string } // 서비스 줄 P34: 그림(v08.diorama) 없는 회사의 즉석 생성 자리(App이 고름)
   onBack: () => void
   onSegment: (id: string) => void // 알약 · 핀 → S7(S6에서는 push, S7에서는 replace — App이 고른다)
   onCloseSegment: () => void // 고른 알약 · 핀 다시 · 손잡이 → S6 (back)
@@ -70,7 +71,7 @@ function Handle({ onClose }: { onClose: () => void }) {
   )
 }
 
-export default function Company({ seg, weight, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
+export default function Company({ ticker, seg, weight, gen, onBack, onSegment, onCloseSegment, onAnalyze, onSource }: CompanyProps) {
   const { data, v08, segmentOf, segTone } = useCompany()
   const segment = segmentOf(seg)
 
@@ -85,7 +86,7 @@ export default function Company({ seg, weight, onBack, onSegment, onCloseSegment
       <NavBack onBack={onBack} size={40} className="diorama__back" />
     </Diorama>
   ) : (
-    <SegmentList selected={segment ? segment.id : null} onSelect={onSegment} onClose={onCloseSegment}>
+    <SegmentList selected={segment ? segment.id : null} onSelect={onSegment} onClose={onCloseSegment} gen={gen ? { ticker, industryId: gen.industryId } : undefined}>
       <NavBack onBack={onBack} size={40} />
     </SegmentList>
   )
