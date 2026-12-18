@@ -159,13 +159,13 @@ export default function Diorama({
         {data.segments.map((seg) => {
           const pos = pillsOnHero[seg.id] ?? { left: 12, top: 0 }
           const isSel = seg.id === selected
-          const hidden = selected !== null && !isSel
+          const hidden = selected !== null && !isSel // P38 D1: 서비스 줄에서는 숨기지 않고 연하게(.diorama__pill--faint)
           return (
             <Guide key={seg.id} active={guideSeg === seg.id} overlap={0}>
               <button
                 type="button"
                 data-pill={seg.id}
-                className={hidden ? 'diorama__pill diorama__pill--hidden' : 'diorama__pill'}
+                className={hidden ? 'diorama__pill diorama__pill--faint' : 'diorama__pill'}
                 style={{ left: pos.left, right: pos.right, top: pos.top, ...segTone(seg.id) }}
                 aria-label={`${seg.name} ${seg.share}`}
                 aria-pressed={isSel}
